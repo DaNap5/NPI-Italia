@@ -1,5 +1,7 @@
 ## Setup
 
+Make sure to have read all the documents from Confluence!
+
 Once you have clonned this repository on your machine:
 1. Install VSCode.
 2. Install on VSCode the "Flutter" extension.
