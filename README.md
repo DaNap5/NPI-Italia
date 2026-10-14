@@ -68,7 +68,7 @@ source ~/.bashrc
 
 Run: 
 ```bash
-android sdk --sdk_root=$HOME/Android/Sdk "platform-tools" "platforms;android-43" "build-tools;34.0.0"
+android --sdk="$HOME/Android/Sdk" sdk install platform-tools platforms/android-36 build-tools/34.0.0
 ```
 
 Run: 
