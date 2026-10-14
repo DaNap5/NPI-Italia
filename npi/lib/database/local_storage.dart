@@ -97,4 +97,21 @@ class LocalStorage {
 
     return false;
   }
+
+  // Recupera los datos del usuario username de la lista de usuarios almacenados
+  // Si no lo encuentra devuelve null.
+  Future<Map<String, dynamic>?> obtenerUsuarioPorUsername(
+  String username,
+) async {
+  final users = await _getUsers();
+
+  for (final user in users) {
+    if ((user['username'] as String).toLowerCase() ==
+        username.trim().toLowerCase()) {
+      return user;
+    }
+  }
+
+  return null;
+}
 }

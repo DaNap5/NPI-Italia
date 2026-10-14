@@ -268,6 +268,13 @@ class _RegisterPageState extends State<RegisterPage> {
                     border: OutlineInputBorder(),
                     alignLabelWithHint: true,
                   ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Debes introducir tu información académica';
+                    }
+
+                    return null;
+                  },  
                 ),
 
                 const SizedBox(height: 24),
