@@ -31,9 +31,9 @@ class LoginPage extends StatelessWidget {
             const SizedBox(height: 24),
 
             const TextField(
-              keyboardType: TextInputType.emailAddress,
+              keyboardType: TextInputType.text,
               decoration: InputDecoration(
-                labelText: 'Correo electrónico',
+                labelText: 'Nombre de Usuario',
                 border: OutlineInputBorder(),
               ),
             ),
