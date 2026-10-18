@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../database/user_accounts.dart';
-import 'login_page.dart';
+import '../../database/user_session.dart';
+import 'user_page.dart';
 
 // --------------------------------------------------
 // REGISTRATION SCREEN
@@ -78,9 +79,15 @@ class _RegisterPageState extends State<RegisterPage> {
           const SnackBar(content: Text('Usuario registrado correctamente')),
         );
 
-        // To login screen.
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const LoginPage()),
+        final String username = _usernameController.text.trim();
+
+        // Stores the session
+        UserSession().storeUserSession(username);
+
+        // To user screen.
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => UserPage(username: username)),
+          (routes) => false,
         );
       } else {
         // The username corresponds to another user.

@@ -79,8 +79,9 @@ class _LoginPageState extends State<LoginPage> {
       await UserSession().storeUserSession(username);
 
       // Open the user's profile.
-      Navigator.of(context).pushReplacement(
+      Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => UserPage(username: username)),
+        (routes) => false,
       );
     } catch (e) {
       if (!mounted) return;
