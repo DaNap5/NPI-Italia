@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/database/user_session.dart';
+
 import 'package:npi/screens/unregistered_page.dart';
+import 'package:npi/screens/user_account/user_page.dart';
+
+import 'package:npi/screens/schedules/main.dart';
+import 'package:npi/screens/events/main.dart';
+import 'package:npi/screens/orientation/main.dart';
 
 import '../database/user_accounts.dart';
 
@@ -33,7 +39,7 @@ class _RegisteredPageState extends State<RegisteredPage> {
   }
 
   // --------------------------------------------------
-  // RESTORE USER DATA
+  // LOGOUT
   // --------------------------------------------------
 
   Future<void> _logout() async {
@@ -56,7 +62,7 @@ class _RegisteredPageState extends State<RegisteredPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mi perfil'),
+        title: const Text(''),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -115,8 +121,8 @@ class _RegisteredPageState extends State<RegisteredPage> {
 
                 const SizedBox(height: 16),
 
-                const Text(
-                  '¡Bienvenido!',
+                Text(
+                  '¡Bienvenido ${nombreCompleto.isNotEmpty ? nombreCompleto : nombreUsuario}!',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
@@ -124,49 +130,85 @@ class _RegisteredPageState extends State<RegisteredPage> {
                 const SizedBox(height: 8),
 
                 Text(
-                  nombreCompleto.isNotEmpty ? nombreCompleto : nombreUsuario,
+                  '¿Qué hacemos hoy?',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20),
+                  style: TextStyle(fontSize: 20),
                 ),
 
                 const SizedBox(height: 32),
 
-                // Username.
+                // Schedules.
                 Card(
+                  color: Colors.red,
                   child: ListTile(
-                    leading: const Icon(Icons.person),
-                    title: const Text('Nombre de usuario'),
-                    subtitle: Text(nombreUsuario),
+                    leading: const Icon(Icons.calendar_month_outlined),
+                    title: const Text('Horarios'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SchedulesMainPage(),
+                        ),
+                      );
+                    },
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                // Full name.
+                // Events.
                 Card(
+                  color: Colors.green,
                   child: ListTile(
-                    leading: const Icon(Icons.badge),
-                    title: const Text('Nombre y apellidos'),
-                    subtitle: Text(
-                      nombreCompleto.isNotEmpty
-                          ? nombreCompleto
-                          : 'No especificado',
-                    ),
+                    leading: const Icon(Icons.diversity_1),
+                    title: const Text('Eventos'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => EventsMainPage(),
+                        ),
+                      );
+                    },
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
-                // Academic Information.
+                // Orientation.
                 Card(
+                  color: Colors.blue,
                   child: ListTile(
-                    leading: const Icon(Icons.school),
-                    title: const Text('Información académica'),
-                    subtitle: Text(
-                      informacionAcademica.isNotEmpty
-                          ? informacionAcademica
-                          : 'No se ha introducido información académica.',
-                    ),
+                    leading: const Icon(Icons.map_outlined),
+                    title: const Text('Orientación'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OrientationMainPage(),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 64),
+
+                // Orientation.
+                Card(
+                  color: Colors.grey,
+                  child: ListTile(
+                    leading: const Icon(Icons.account_circle),
+                    title: const Text('Ver mi Perfil'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              UserPage(username: nombreUsuario),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],

@@ -5,8 +5,8 @@ The screen login can be viewed in the diagram below (see from GitHub in order to
 flowchart LR
     A[Application entrypoint] --> B{Active User Session?}
 
-    B -- Yes --> C[Registered Page]
     B -- No --> D[Unregistered Page]
+    B -- Yes --> C[Registered Page]
 
     D --> |Login| E[Login Page]
     D --> |Register| F[Register Page]
@@ -14,7 +14,14 @@ flowchart LR
     E -->|Creates user session| C
     F -->|Creates user session| C
 
-    C --> |Logout, remove user session| D
+    C -->|Logout, remove user session| D
+
+    C --> G[Horarios]
+    C --> H[Eventos]
+    C --> I[Orientación]
+    C --> J[User Page]
+
+    J -->|Logout, remove user session| D
 ```
 
 ### NPP1-8
