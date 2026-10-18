@@ -46,11 +46,11 @@ manage its state.
 everything's OK User Page is launched, otherwise the user is notified if some info is missing or wrong.
 
 ### Register Page Screen
-- In the file `screens/user_account/register_page.dart` you will all the classes necessary to create Register Page and
+- In the file `screens/user_account/register_page.dart` you will find all the classes necessary to create Register Page and
 manage its state.
 
 - It allows the user to register inserting its username, password, name and surname and academic info. The password must be
-inserted to times to ensure the user doesn`t insert it wrongly.
+inserted 2 times to ensure the user doesn`t insert it wrongly.
 
 - The `Create account button` is visible. When pressed on everything's checked to ensure the info introduced by the
 user is consistent. If not, user will be informed about what's missing and/or wrong. Otherwise, the new account will be
