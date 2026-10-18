@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../database/user_accounts.dart';
 
 // --------------------------------------------------
-// PANTALLA DEL USUARIO REGISTRADO
+// REGISTERED USER SCREEN
 // --------------------------------------------------
 
 class UserPage extends StatefulWidget {
@@ -19,18 +19,18 @@ class _UserPageState extends State<UserPage> {
   late Future<Map<String, dynamic>?> _usuarioFuture;
 
   // --------------------------------------------------
-  // RECUPERAR LOS DATOS DEL USUARIO
+  // RESTORE USER DATA
   // --------------------------------------------------
 
   @override
   void initState() {
     super.initState();
 
-    _usuarioFuture = UserAccounts().obtenerUsuarioPorUsername(widget.username);
+    _usuarioFuture = UserAccounts().obtainUserPerUsername(widget.username);
   }
 
   // --------------------------------------------------
-  // INTERFAZ
+  // UI
   // --------------------------------------------------
 
   @override
@@ -40,12 +40,12 @@ class _UserPageState extends State<UserPage> {
       body: FutureBuilder<Map<String, dynamic>?>(
         future: _usuarioFuture,
         builder: (context, snapshot) {
-          // Mientras se recuperan los datos.
+          // While data is beign restored.
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // Si se produce un error.
+          // If an error occurs.
           if (snapshot.hasError) {
             return const Center(
               child: Text(
@@ -57,7 +57,7 @@ class _UserPageState extends State<UserPage> {
 
           final usuario = snapshot.data;
 
-          // Si no se encuentra el usuario.
+          // If the user does not exist.
           if (usuario == null) {
             return const Center(
               child: Text(
@@ -67,7 +67,7 @@ class _UserPageState extends State<UserPage> {
             );
           }
 
-          // Recuperar los datos del perfil.
+          // Restore user data.
           final nombreUsuario = usuario['username'] as String? ?? '';
 
           final nombreCompleto = usuario['nombre_completo'] as String? ?? '';
@@ -75,7 +75,7 @@ class _UserPageState extends State<UserPage> {
           final informacionAcademica =
               usuario['informacion_academica'] as String? ?? '';
 
-          // Mostrar el perfil.
+          // Show the profile.
           return SingleChildScrollView(
             padding: const EdgeInsets.all(24.0),
             child: Column(
@@ -103,7 +103,7 @@ class _UserPageState extends State<UserPage> {
 
                 const SizedBox(height: 32),
 
-                // Nombre de usuario.
+                // Username.
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.person),
@@ -114,7 +114,7 @@ class _UserPageState extends State<UserPage> {
 
                 const SizedBox(height: 12),
 
-                // Nombre completo.
+                // Full name.
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.badge),
@@ -129,7 +129,7 @@ class _UserPageState extends State<UserPage> {
 
                 const SizedBox(height: 12),
 
-                // Información académica.
+                // Academic Information.
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.school),
