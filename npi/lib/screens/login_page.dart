@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../database/local_storage.dart';
+import '../../database/user_accounts.dart';
+import '../../database/user_session.dart';
 import 'user_page.dart';
 
 // --------------------------------------------------
@@ -17,11 +18,9 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _usernameController =
-      TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
 
-  final TextEditingController _passwordController =
-      TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
 
   bool _isLoading = false;
 
@@ -55,8 +54,7 @@ class _LoginPageState extends State<LoginPage> {
       final password = _passwordController.text;
 
       // Verificar las credenciales almacenadas.
-      final credencialesCorrectas =
-          await LocalStorage().verificarUsuario(
+      final credencialesCorrectas = await LocalStorage().verificarUsuario(
         username: username,
         password: password,
       );
@@ -67,9 +65,7 @@ class _LoginPageState extends State<LoginPage> {
       if (!credencialesCorrectas) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Nombre de usuario o contraseña incorrectos.',
-            ),
+            content: Text('Nombre de usuario o contraseña incorrectos.'),
             backgroundColor: Colors.red,
           ),
         );
@@ -77,22 +73,21 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
 
-      // Si las credenciales son correctas, abrir el perfil.
+      // If credentials are correct:
+
+      // Save the session.
+      await UserSession().storeUserSession(username);
+
+      // Open the user's profile.
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => UserPage(
-            username: username,
-          ),
-        ),
+        MaterialPageRoute(builder: (context) => UserPage(username: username)),
       );
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Se ha producido un error al iniciar sesión.',
-          ),
+          content: Text('Se ha producido un error al iniciar sesión.'),
         ),
       );
     } finally {
@@ -111,9 +106,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Iniciar sesión'),
-      ),
+      appBar: AppBar(title: const Text('Iniciar sesión')),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -125,10 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                 const Text(
                   'Accede a tu cuenta',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 24),
@@ -144,8 +134,7 @@ class _LoginPageState extends State<LoginPage> {
                     prefixIcon: Icon(Icons.person),
                   ),
                   validator: (value) {
-                    if (value == null ||
-                        value.trim().isEmpty) {
+                    if (value == null || value.trim().isEmpty) {
                       return 'Introduce tu nombre de usuario';
                     }
 
@@ -177,15 +166,12 @@ class _LoginPageState extends State<LoginPage> {
 
                 // Botón de inicio de sesión.
                 ElevatedButton(
-                  onPressed:
-                      _isLoading ? null : _iniciarSesion,
+                  onPressed: _isLoading ? null : _iniciarSesion,
                   child: _isLoading
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Text('Entrar'),
                 ),
