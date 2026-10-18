@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/database/user_session.dart';
-import 'package:npi/screens/unregistered_page.dart';
+import 'package:npi/database/user_accounts.dart';
 
-import '../../database/user_accounts.dart';
+import 'package:npi/screens/home_page.dart';
 
 // --------------------------------------------------
 // REGISTERED USER SCREEN
@@ -43,7 +43,7 @@ class _UserPageState extends State<UserPage> {
 
     // Routes to welcome page
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const UnregisteredPage()),
+      MaterialPageRoute(builder: (context) => const HomePage()),
       (route) => false,
     );
   }
