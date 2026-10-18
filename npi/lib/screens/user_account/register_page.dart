@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../database/local_storage.dart';
+import '../../database/user_accounts.dart';
 import 'login_page.dart';
 
 // --------------------------------------------------
-// PANTALLA DE REGISTRO
+// REGISTRATION SCREEN
 // --------------------------------------------------
 
 class RegisterPage extends StatefulWidget {
@@ -15,21 +15,21 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  // Clave para validar el formulario.
+  // Key to validate the form.
   final _formKey = GlobalKey<FormState>();
 
-  // Controladores de los campos.
+  // fields' controllers.
   final _usernameController = TextEditingController();
   final _passwordController = TextEditingController();
   final _repeatPasswordController = TextEditingController();
   final _nombreCompletoController = TextEditingController();
   final _informacionAcademicaController = TextEditingController();
 
-  // Estado de la pantalla.
+  // Screen state.
   bool _isLoading = false;
 
   // --------------------------------------------------
-  // LIBERAR LOS CONTROLADORES
+  // FREE THE CONTROLLERS
   // --------------------------------------------------
 
   @override
@@ -44,11 +44,11 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   // --------------------------------------------------
-  // REGISTRAR USUARIO
+  // USER REGISTRATION
   // --------------------------------------------------
 
   Future<void> _registrar() async {
-    // Comprobar que todos los campos son válidos.
+    // Check all the fields are valid.
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -58,61 +58,47 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-      // Crear el objeto que gestiona el almacenamiento local.
-      final storage = LocalStorage();
+      // Create the object shich manages local storage.
+      final storage = UserAccounts();
 
-      // Guardar los datos del usuario.
-      final registrado = await storage.registrarUsuario(
+      // Save user data.
+      final registrado = await storage.registerUser(
         username: _usernameController.text.trim(),
         password: _passwordController.text,
         nombreCompleto: _nombreCompletoController.text.trim(),
         informacionAcademica: _informacionAcademicaController.text.trim(),
       );
 
-      // Comprobar que la pantalla sigue activa.
+      // Check if the screen is active.
       if (!mounted) return;
 
       if (registrado) {
-        // Mostrar mensaje de éxito.
+        // Show success message.
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Usuario registrado correctamente',
-            ),
-          ),
+          const SnackBar(content: Text('Usuario registrado correctamente')),
         );
 
-        // Redirigir a la pantalla de inicio de sesión.
+        // To login screen.
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => const LoginPage(),
-          ),
+          MaterialPageRoute(builder: (context) => const LoginPage()),
         );
       } else {
-        // El nombre de usuario ya está registrado.
+        // The username corresponds to another user.
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Este nombre de usuario ya existe',
-            ),
-          ),
+          const SnackBar(content: Text('Este nombre de usuario ya existe')),
         );
       }
     } catch (e) {
       if (!mounted) return;
 
-      // Gestionar posibles errores de almacenamiento.
+      // Manage posible errors scenarios.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No se ha podido completar el registro',
-          ),
-        ),
+        const SnackBar(content: Text('No se ha podido completar el registro')),
       );
 
       debugPrint('Error durante el registro: $e');
     } finally {
-      // Restablecer el estado de carga.
+      // Restore charging state.
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -122,15 +108,13 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   // --------------------------------------------------
-  // CONSTRUIR LA INTERFAZ
+  // UI BUILDING
   // --------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Registro'),
-      ),
+      appBar: AppBar(title: const Text('Registro')),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: SingleChildScrollView(
@@ -144,18 +128,14 @@ class _RegisterPageState extends State<RegisterPage> {
                 const Text(
                   'Crea tu cuenta',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 24),
 
                 // --------------------------------------
-                // NOMBRE DE USUARIO
+                // USERNAME
                 // --------------------------------------
-
                 TextFormField(
                   controller: _usernameController,
                   decoration: const InputDecoration(
@@ -179,9 +159,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 16),
 
                 // --------------------------------------
-                // CONTRASEÑA
+                // PASSWORD
                 // --------------------------------------
-
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
@@ -206,9 +185,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 16),
 
                 // --------------------------------------
-                // REPETIR CONTRASEÑA
+                // REPEAT PASSWORD
                 // --------------------------------------
-
                 TextFormField(
                   controller: _repeatPasswordController,
                   obscureText: true,
@@ -233,9 +211,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 16),
 
                 // --------------------------------------
-                // NOMBRE Y APELLIDOS
+                // NAME AND SURNAMES
                 // --------------------------------------
-
                 TextFormField(
                   controller: _nombreCompletoController,
                   decoration: const InputDecoration(
@@ -256,9 +233,8 @@ class _RegisterPageState extends State<RegisterPage> {
                 const SizedBox(height: 24),
 
                 // --------------------------------------
-                // INFORMACIÓN ACADÉMICA
+                // ACADEMIC INFORMATION
                 // --------------------------------------
-
                 TextFormField(
                   controller: _informacionAcademicaController,
                   maxLines: 4,
@@ -274,24 +250,21 @@ class _RegisterPageState extends State<RegisterPage> {
                     }
 
                     return null;
-                  },  
+                  },
                 ),
 
                 const SizedBox(height: 24),
 
                 // --------------------------------------
-                // BOTÓN DE REGISTRO
+                // REGISTER BUTTON
                 // --------------------------------------
-
                 ElevatedButton(
                   onPressed: _isLoading ? null : _registrar,
                   child: _isLoading
                       ? const SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Text('Crear cuenta'),
                 ),
