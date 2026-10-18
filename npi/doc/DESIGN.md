@@ -5,7 +5,8 @@ Se ha creado la pantalla de inicio de la aplicación, así como las pantallas de
 la página de inicio de la aplicación.
 
 - El código fuente de cada una de las pantallas se encuentran en los respectivos ficheros situados en el directorio
-`/lib/screens`, ya que cada pantalla tiene una función diferente. En cada uno de los 3 ficheros se define una clase que
+`/lib/screens`, ya que cada pantalla tiene una función diferente. Dentro de la carpeta `/lib/screens/user/account` podemos
+encontrar las pantallas correspondientes a las cuentas de usuario En cada uno de los 3 ficheros se define una clase que
 hereda de `StatelessWidget` y se implementa el método build para construir la interfaz visual de cada pantalla.
 
 - La estructura con la que aparecen los elementos en cada pantalla se ha configurado en el objeto `Scaffold` que
@@ -28,7 +29,7 @@ información introducida por el usuario para registrarse no se almacena en ning�
 ### NPP1-9
 
 - El almacenamiento persistente de la información de los usuarios que se registran en la aplicación se implementa
-en el archivo `local_storage.dart`, dentro del directorio `/lib/database`. Para ello, se ha empleado la libreria
+en el archivo `user_accounts.dart`, dentro del directorio `/lib/database`. Para ello, se ha empleado la libreria
 `SharedPreferences`, que permite almacenar la información de manera persistente en nuestros teléfonos de manera local.
 
 - Por otra parte, en `register_page.dart` la clase que implementa la pantalla de registro pasa a heredar de `StatefulWidget`,
@@ -58,8 +59,8 @@ recuperación de los datos a partir de las credenciales del usuario introducidas
 visual de la página del usuario. La disposición de los elementos que se muestran en pantalla en esta página sigue una
 estructura similar a la de las otras pantallas.
 
-- La recuperación de los datos del usuario se implementa en el método `obtenerUsuarioPorUsername` de la clase `LocalStorage`,
-en el fichero `local_storage.dart`, de forma que desde la clase `_UserPageState` se llama a este método.
+- La recuperación de los datos del usuario se implementa en el método `obtenerUsuarioPorUsername` de la clase `UserAccounts`,
+en el fichero `user_accounts.dart`, de forma que desde la clase `_UserPageState` se llama a este método.
 
 - La clase que implementa la pantalla de login pasa a heredar de `StatefulWidget`, pues ahora es necesario mantener el estado
 de los campos que el usuario introduce al iniciar sesión. En ella se implementan los métodos necesarios para gestionar

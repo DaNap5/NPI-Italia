@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../database/local_storage.dart';
+import '../../database/user_accounts.dart';
 
 // --------------------------------------------------
 // PANTALLA DEL USUARIO REGISTRADO
@@ -9,10 +9,7 @@ import '../database/local_storage.dart';
 class UserPage extends StatefulWidget {
   final String username;
 
-  const UserPage({
-    super.key,
-    required this.username,
-  });
+  const UserPage({super.key, required this.username});
 
   @override
   State<UserPage> createState() => _UserPageState();
@@ -29,8 +26,7 @@ class _UserPageState extends State<UserPage> {
   void initState() {
     super.initState();
 
-    _usuarioFuture = LocalStorage()
-        .obtenerUsuarioPorUsername(widget.username);
+    _usuarioFuture = UserAccounts().obtenerUsuarioPorUsername(widget.username);
   }
 
   // --------------------------------------------------
@@ -40,18 +36,13 @@ class _UserPageState extends State<UserPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mi perfil'),
-      ),
+      appBar: AppBar(title: const Text('Mi perfil')),
       body: FutureBuilder<Map<String, dynamic>?>(
         future: _usuarioFuture,
         builder: (context, snapshot) {
           // Mientras se recuperan los datos.
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
           }
 
           // Si se produce un error.
@@ -77,11 +68,9 @@ class _UserPageState extends State<UserPage> {
           }
 
           // Recuperar los datos del perfil.
-          final nombreUsuario =
-              usuario['username'] as String? ?? '';
+          final nombreUsuario = usuario['username'] as String? ?? '';
 
-          final nombreCompleto =
-              usuario['nombre_completo'] as String? ?? '';
+          final nombreCompleto = usuario['nombre_completo'] as String? ?? '';
 
           final informacionAcademica =
               usuario['informacion_academica'] as String? ?? '';
@@ -94,32 +83,22 @@ class _UserPageState extends State<UserPage> {
               children: [
                 const SizedBox(height: 16),
 
-                const Icon(
-                  Icons.account_circle,
-                  size: 100,
-                ),
+                const Icon(Icons.account_circle, size: 100),
 
                 const SizedBox(height: 16),
 
                 const Text(
                   '¡Bienvenido!',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold),
                 ),
 
                 const SizedBox(height: 8),
 
                 Text(
-                  nombreCompleto.isNotEmpty
-                      ? nombreCompleto
-                      : nombreUsuario,
+                  nombreCompleto.isNotEmpty ? nombreCompleto : nombreUsuario,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                  ),
+                  style: const TextStyle(fontSize: 20),
                 ),
 
                 const SizedBox(height: 32),

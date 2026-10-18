@@ -8,7 +8,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bcrypt/bcrypt.dart';
 
-class LocalStorage {
+class UserAccounts {
   static const String _usersKey = 'usuarios';
 
   // Obtener todos los usuarios almacenados.
@@ -23,21 +23,14 @@ class LocalStorage {
 
     final List<dynamic> decoded = jsonDecode(data);
 
-    return decoded
-        .map((user) => Map<String, dynamic>.from(user))
-        .toList();
+    return decoded.map((user) => Map<String, dynamic>.from(user)).toList();
   }
 
   // Guardar la lista de usuarios.
-  Future<void> _saveUsers(
-    List<Map<String, dynamic>> users,
-  ) async {
+  Future<void> _saveUsers(List<Map<String, dynamic>> users) async {
     final prefs = await SharedPreferences.getInstance();
 
-    await prefs.setString(
-      _usersKey,
-      jsonEncode(users),
-    );
+    await prefs.setString(_usersKey, jsonEncode(users));
   }
 
   // Registrar un usuario nuevo.
@@ -61,10 +54,7 @@ class LocalStorage {
     }
 
     // Guardar un hash de la contraseña.
-    final passwordHash = BCrypt.hashpw(
-      password,
-      BCrypt.gensalt(),
-    );
+    final passwordHash = BCrypt.hashpw(password, BCrypt.gensalt());
 
     users.add({
       'username': username.trim(),
@@ -88,10 +78,7 @@ class LocalStorage {
     for (final user in users) {
       if ((user['username'] as String).toLowerCase() ==
           username.trim().toLowerCase()) {
-        return BCrypt.checkpw(
-          password,
-          user['password_hash'] as String,
-        );
+        return BCrypt.checkpw(password, user['password_hash'] as String);
       }
     }
 
@@ -101,17 +88,17 @@ class LocalStorage {
   // Recupera los datos del usuario username de la lista de usuarios almacenados
   // Si no lo encuentra devuelve null.
   Future<Map<String, dynamic>?> obtenerUsuarioPorUsername(
-  String username,
-) async {
-  final users = await _getUsers();
+    String username,
+  ) async {
+    final users = await _getUsers();
 
-  for (final user in users) {
-    if ((user['username'] as String).toLowerCase() ==
-        username.trim().toLowerCase()) {
-      return user;
+    for (final user in users) {
+      if ((user['username'] as String).toLowerCase() ==
+          username.trim().toLowerCase()) {
+        return user;
+      }
     }
-  }
 
-  return null;
-}
+    return null;
+  }
 }
