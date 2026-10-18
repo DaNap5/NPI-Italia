@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'screens/unregistered_page.dart';
-import 'screens/registered_page.dart';
-
-import 'database/user_session.dart';
+import 'package:npi/screens/home_page.dart';
+import 'package:npi/database/user_session.dart';
 
 void main() async {
   // Needed to user SharedPreferences before runApp()
@@ -28,9 +26,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: activeUsername != null
-          ? RegisteredPage(username: activeUsername!)
-          : const UnregisteredPage(),
+      home: HomePage(username: activeUsername),
     );
   }
 }

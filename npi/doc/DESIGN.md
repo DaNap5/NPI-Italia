@@ -3,26 +3,28 @@
 The screen login can be viewed in the diagram below (see from GitHub in order to view the diagram, or install `Mermaid Preview` VSCode extension)
 ```mermaid
 flowchart LR
-    A[Application entrypoint] --> B{Active User Session?}
+    HPU[Home Page - Unregistered] <--> Horarios
+    HPU <--> Eventos
+    HPU <--> Orientación
 
-    B -- No --> D[Unregistered Page]
-    B -- Yes --> C[Registered Page]
+    HP[Home Page - Registered] <--> Horarios
+    HP <--> Eventos
+    HP <--> Orientación
 
-    D --> |Login| E[Login Page]
-    D --> |Register| F[Register Page]
+    Login --> HP
+    HPU <--> Login
 
-    E -->|Creates user session| C
-    F -->|Creates user session| C
+    Register --> HP
+    HPU <--> Register
 
-    C -->|Logout, remove user session| D
+    HP -->|Logout| HPU
 
-    C --> G[Horarios]
-    C --> H[Eventos]
-    C --> I[Orientación]
-    C --> J[User Page]
+    UP[User Page] <--> HP
 
-    J -->|Logout, remove user session| D
 ```
+
+When `main.dart` is executed, it restores the user session (which can be null) and launches the Home Page, whose
+content changes if there's and active user session.
 
 ### NPP1-8
 
