@@ -71,3 +71,12 @@ campos del formulario se usa un objeto `GlobalKey<FormState>()`, al igual que oc
 
 - Finalmente, si los datos introducidos por el usuario son correctos se lleva al usuario a la pantalla de sesión iniciada,
 usando para ello un objeto de la clase `Navigator`. Si los datos son incorrectos, se informa al usuario de ello.
+
+### User Sessions
+
+- In the file `database/user_session.dart` you will find all the methods necesary to store and restore an user session.
+
+- An user session is created both with login and with register.
+
+- When the application starts, the `main.dart` file checks if there's an active user session and routers to the user page
+or to the login/register page if there is no user

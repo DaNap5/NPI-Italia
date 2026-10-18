@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../database/user_accounts.dart';
+import '../../database/user_session.dart';
 import 'user_page.dart';
 
 // --------------------------------------------------
@@ -72,9 +73,15 @@ class _LoginPageState extends State<LoginPage> {
         return;
       }
 
-      // If credentials are correct, open the user's profile.
-      Navigator.of(context).pushReplacement(
+      // If credentials are correct:
+
+      // Save the session.
+      await UserSession().storeUserSession(username);
+
+      // Open the user's profile.
+      Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => UserPage(username: username)),
+        (routes) => false,
       );
     } catch (e) {
       if (!mounted) return;

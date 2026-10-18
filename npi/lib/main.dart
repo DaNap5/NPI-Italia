@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
-import 'screens/welcome_page.dart';
 
-void main() {
-  runApp(const MyApp());
+import 'screens/welcome_page.dart';
+import 'screens/user_account/user_page.dart';
+
+import 'database/user_session.dart';
+
+void main() async {
+  // Needed to user SharedPreferences before runApp()
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final String? activeUsername = await UserSession().getUserSession();
+
+  runApp(MyApp(activeUsername: activeUsername));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final String? activeUsername;
+
+  const MyApp({super.key, this.activeUsername});
 
   @override
   Widget build(BuildContext context) {
@@ -14,12 +25,12 @@ class MyApp extends StatelessWidget {
       title: 'Mi aplicación',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.blue,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
         useMaterial3: true,
       ),
-      home: const WelcomePage(),
+      home: activeUsername != null
+          ? UserPage(username: activeUsername!)
+          : const WelcomePage(),
     );
   }
 }
