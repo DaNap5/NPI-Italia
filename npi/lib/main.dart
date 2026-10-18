@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'screens/welcome_page.dart';
-import 'screens/user_account/user_page.dart';
+import 'screens/unregistered_page.dart';
+import 'screens/registered_page.dart';
 
 import 'database/user_session.dart';
 
@@ -29,8 +29,8 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: activeUsername != null
-          ? UserPage(username: activeUsername!)
-          : const WelcomePage(),
+          ? RegisteredPage(username: activeUsername!)
+          : const UnregisteredPage(),
     );
   }
 }

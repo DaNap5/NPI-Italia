@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/database/user_session.dart';
-import 'package:npi/screens/welcome_page.dart';
+import 'package:npi/screens/unregistered_page.dart';
 
-import '../../database/user_accounts.dart';
+import '../database/user_accounts.dart';
 
 // --------------------------------------------------
 // REGISTERED USER SCREEN
 // --------------------------------------------------
 
-class UserPage extends StatefulWidget {
+class RegisteredPage extends StatefulWidget {
   final String username;
 
-  const UserPage({super.key, required this.username});
+  const RegisteredPage({super.key, required this.username});
 
   @override
-  State<UserPage> createState() => _UserPageState();
+  State<RegisteredPage> createState() => _RegisteredPageState();
 }
 
-class _UserPageState extends State<UserPage> {
+class _RegisteredPageState extends State<RegisteredPage> {
   late Future<Map<String, dynamic>?> _usuarioFuture;
 
   // --------------------------------------------------
@@ -43,7 +43,7 @@ class _UserPageState extends State<UserPage> {
 
     // Routes to welcome page
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (context) => const WelcomePage()),
+      MaterialPageRoute(builder: (context) => const UnregisteredPage()),
       (route) => false,
     );
   }

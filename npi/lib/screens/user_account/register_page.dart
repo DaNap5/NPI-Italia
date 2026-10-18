@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../database/user_accounts.dart';
 import '../../database/user_session.dart';
-import 'user_page.dart';
+import '../registered_page.dart';
 
 // --------------------------------------------------
 // REGISTRATION SCREEN
@@ -86,7 +86,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
         // To user screen.
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => UserPage(username: username)),
+          MaterialPageRoute(
+            builder: (context) => RegisteredPage(username: username),
+          ),
           (routes) => false,
         );
       } else {

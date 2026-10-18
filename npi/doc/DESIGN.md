@@ -1,3 +1,22 @@
+## Screen Logic
+
+The screen login can be viewed in the diagram below (see from GitHub in order to view the diagram, or install `Mermaid Preview` VSCode extension)
+```mermaid
+flowchart LR
+    A[Application entrypoint] --> B{Active User Session?}
+
+    B -- Yes --> C[Registered Page]
+    B -- No --> D[Unregistered Page]
+
+    D --> |Login| E[Login Page]
+    D --> |Register| F[Register Page]
+
+    E -->|Creates user session| C
+    F -->|Creates user session| C
+
+    C --> |Logout, remove user session| D
+```
+
 ### NPP1-8
 
 Se ha creado la pantalla de inicio de la aplicación, así como las pantallas de login y de registro.
@@ -78,5 +97,5 @@ usando para ello un objeto de la clase `Navigator`. Si los datos son incorrectos
 
 - An user session is created both with login and with register.
 
-- When the application starts, the `main.dart` file checks if there's an active user session and routers to the user page
-or to the login/register page if there is no user
+- When the application starts, the `main.dart` file checks if there's an active user session and routers to the unregistered/registered
+pages.
