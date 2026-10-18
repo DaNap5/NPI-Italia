@@ -5,7 +5,7 @@ import '../../database/user_session.dart';
 import 'user_page.dart';
 
 // --------------------------------------------------
-// PANTALLA DE INICIO DE SESIÓN
+// LOGIN SCREEN
 // --------------------------------------------------
 
 class LoginPage extends StatefulWidget {
@@ -25,7 +25,7 @@ class _LoginPageState extends State<LoginPage> {
   bool _isLoading = false;
 
   // --------------------------------------------------
-  // LIBERAR LOS CONTROLADORES
+  // FREE THE CONTROLLERS
   // --------------------------------------------------
 
   @override
@@ -36,11 +36,11 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // --------------------------------------------------
-  // INICIAR SESIÓN
+  // LOGIN
   // --------------------------------------------------
 
   Future<void> _iniciarSesion() async {
-    // Comprobar que los campos son válidos.
+    // Check fields are valid
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -54,14 +54,14 @@ class _LoginPageState extends State<LoginPage> {
       final password = _passwordController.text;
 
       // Verificar las credenciales almacenadas.
-      final credencialesCorrectas = await LocalStorage().verificarUsuario(
+      final credencialesCorrectas = await UserAccounts().verifyUser(
         username: username,
         password: password,
       );
 
       if (!mounted) return;
 
-      // Si las credenciales son incorrectas, informar al usuario.
+      // If credentials are incorrect, inform the user.
       if (!credencialesCorrectas) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -100,7 +100,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   // --------------------------------------------------
-  // INTERFAZ
+  // UI
   // --------------------------------------------------
 
   @override
@@ -123,7 +123,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 24),
 
-                // Nombre de usuario.
+                // Username.
                 TextFormField(
                   controller: _usernameController,
                   keyboardType: TextInputType.text,
@@ -144,7 +144,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 16),
 
-                // Contraseña.
+                // Password.
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
@@ -164,7 +164,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 24),
 
-                // Botón de inicio de sesión.
+                // Login button.
                 ElevatedButton(
                   onPressed: _isLoading ? null : _iniciarSesion,
                   child: _isLoading
