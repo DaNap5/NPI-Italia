@@ -7,8 +7,8 @@ import 'user_account/register_page.dart';
 // PANTALLA INICIAL
 // --------------------------------------------------
 
-class WelcomePage extends StatelessWidget {
-  const WelcomePage({super.key});
+class UnregisteredPage extends StatelessWidget {
+  const UnregisteredPage({super.key});
 
   @override
   Widget build(BuildContext context) {

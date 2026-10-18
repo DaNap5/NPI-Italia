@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../database/user_accounts.dart';
 import '../../database/user_session.dart';
-import 'user_page.dart';
+import '../registered_page.dart';
 
 // --------------------------------------------------
 // LOGIN SCREEN
@@ -80,7 +80,9 @@ class _LoginPageState extends State<LoginPage> {
 
       // Open the user's profile.
       Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => UserPage(username: username)),
+        MaterialPageRoute(
+          builder: (context) => RegisteredPage(username: username),
+        ),
         (routes) => false,
       );
     } catch (e) {
