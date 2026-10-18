@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:npi/database/user_session.dart';
+import 'package:npi/screens/welcome_page.dart';
+
 import '../../database/user_accounts.dart';
 
 // --------------------------------------------------
@@ -30,13 +33,38 @@ class _UserPageState extends State<UserPage> {
   }
 
   // --------------------------------------------------
+  // RESTORE USER DATA
+  // --------------------------------------------------
+
+  Future<void> _logout() async {
+    await UserSession().logout();
+
+    if (!mounted) return;
+
+    // Routes to welcome page
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const WelcomePage()),
+      (route) => false,
+    );
+  }
+
+  // --------------------------------------------------
   // UI
   // --------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mi perfil')),
+      appBar: AppBar(
+        title: const Text('Mi perfil'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Cerrar sesión',
+            onPressed: _logout,
+          ),
+        ],
+      ),
       body: FutureBuilder<Map<String, dynamic>?>(
         future: _usuarioFuture,
         builder: (context, snapshot) {
