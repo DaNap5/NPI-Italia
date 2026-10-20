@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/database/user_session.dart';
-import 'package:npi/database/user_accounts.dart';
+import 'package:npi/data/user_session.dart';
+import 'package:npi/data/user_accounts.dart';
 
 import 'package:npi/screens/home_page.dart';
 
