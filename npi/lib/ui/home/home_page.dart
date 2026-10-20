@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/data/user_session.dart';
+import 'package:npi/data/repositories/user_session.dart';
 
-import 'package:npi/screens/user_account/user_page.dart';
-import 'package:npi/screens/user_account/login_page.dart';
-import 'package:npi/screens/user_account/register_page.dart';
+import 'package:npi/ui/user/user_page.dart';
+import 'package:npi/ui/auth/login/login_page.dart';
+import 'package:npi/ui/auth/register/register_page.dart';
 
-import 'package:npi/screens/schedules/main.dart';
-import 'package:npi/screens/events/main.dart';
-import 'package:npi/screens/orientation/main.dart';
+import 'package:npi/ui/timetables/main.dart';
+import 'package:npi/ui/events/main.dart';
+import 'package:npi/ui/orientation/main.dart';
 
 // --------------------------------------------------
 // MAIN SCREEN

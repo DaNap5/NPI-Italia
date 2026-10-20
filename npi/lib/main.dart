@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/screens/home_page.dart';
-import 'package:npi/data/user_session.dart';
+import 'package:npi/ui/home/home_page.dart';
+import 'package:npi/data/repositories/user_session.dart';
 
 void main() async {
   // Needed to user SharedPreferences before runApp()
