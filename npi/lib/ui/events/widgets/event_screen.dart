@@ -1,9 +1,9 @@
 // Creates the events page
 import 'package:flutter/material.dart';
 
-import '../../data/repositories/events_repository.dart';
-import 'view_models/events_view_model.dart';
-import 'widgets/events_list.dart';
+import '../../../data/repositories/events_repository.dart';
+import '../view_models/events_view_model.dart';
+import 'events_list.dart';
 
 class EventsMainPage extends StatefulWidget {
   const EventsMainPage({

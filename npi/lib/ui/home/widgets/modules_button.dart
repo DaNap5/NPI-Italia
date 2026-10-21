@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/timetables/main.dart';
-import 'package:npi/ui/events/main.dart';
+import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/orientation/main.dart';
 
 class ModulesButton extends StatelessWidget {
