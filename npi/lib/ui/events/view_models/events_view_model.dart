@@ -1,11 +1,13 @@
 // This file implements View Model of Events Module
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../data/repositories/user_accounts.dart';
+import '../../../data/repositories/user_session.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
 
-class EventsViewModel extends ChangeNotifier {
+class EventsViewModel with ChangeNotifier {
   EventsViewModel({
     required EventsRepository eventsRepository,
     UserAccounts? userAccounts,
@@ -23,14 +25,13 @@ class EventsViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
   Object? get error => _error;
 
-  Future<void> loadEvents({String? username}) async {
+  Future<void> loadEvents() async {
     _isLoading = true;
     _error = null;
     notifyListeners();
-
     try {
       final loadedEvents = await _eventsRepository.getEvents();
-
+      final username = await UserSession().getUserSession(); 
       if (username == null || username.trim().isEmpty) {
         // Usuario no registrado: todos los eventos por fecha.
         _events = _sortChronologically(loadedEvents);
@@ -97,8 +98,6 @@ class EventsViewModel extends ChangeNotifier {
     remainingEvents.sort((a, b) => a.date.compareTo(b.date));
 
     sortedEvents.addAll(remainingEvents);
-    sortedEvents.addAll(remainingEvents);
-
 
     return sortedEvents;
   }
