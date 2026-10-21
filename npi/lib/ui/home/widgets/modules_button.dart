@@ -1,0 +1,82 @@
+import 'package:flutter/material.dart';
+
+import 'package:npi/ui/timetables/main.dart';
+import 'package:npi/ui/events/main.dart';
+import 'package:npi/ui/orientation/main.dart';
+
+class ModulesButton extends StatelessWidget {
+  final String? username;
+
+  const ModulesButton({
+    super.key,
+    required this.username,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Schedules.
+        Card(
+          color: Colors.red,
+          child: ListTile(
+            leading: const Icon(Icons.calendar_month_outlined),
+            title: const Text('Horarios'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      SchedulesMainPage(username: username),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Events.
+        Card(
+          color: Colors.green,
+          child: ListTile(
+            leading: const Icon(Icons.diversity_1),
+            title: const Text('Eventos'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      EventsMainPage(username: username),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        // Orientation.
+        Card(
+          color: Colors.blue,
+          child: ListTile(
+            leading: const Icon(Icons.map_outlined),
+            title: const Text('Orientación'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      OrientationMainPage(username: username),
+                ),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 128),
+      ],
+    );
+  }
+}

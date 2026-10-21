@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/data/repositories/user_accounts.dart';
-import 'package:npi/data/repositories/user_session.dart';
+import 'package:npi/ui/auth/login/view_models/login_view_model.dart';
+import 'package:npi/ui/auth/login/widgets/login_form.dart';
 import 'package:npi/ui/home/home_page.dart';
 
 // --------------------------------------------------
@@ -18,20 +18,27 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _usernameController = TextEditingController();
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
 
-  final TextEditingController _passwordController = TextEditingController();
+  late final LoginViewModel _viewModel;
 
-  bool _isLoading = false;
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = LoginViewModel();
+  }
 
   // --------------------------------------------------
-  // FREE THE CONTROLLERS
+  // DISPOSE
   // --------------------------------------------------
 
   @override
   void dispose() {
     _usernameController.dispose();
     _passwordController.dispose();
+    _viewModel.dispose();
+
     super.dispose();
   }
 
@@ -40,63 +47,49 @@ class _LoginPageState extends State<LoginPage> {
   // --------------------------------------------------
 
   Future<void> _iniciarSesion() async {
-    // Check fields are valid
     if (!_formKey.currentState!.validate()) {
       return;
     }
 
-    setState(() {
-      _isLoading = true;
-    });
+    final username = _usernameController.text.trim();
 
-    try {
-      final username = _usernameController.text.trim();
-      final password = _passwordController.text;
+    final resultado = await _viewModel.login(
+      username: username,
+      password: _passwordController.text,
+    );
 
-      // Verificar las credenciales almacenadas.
-      final credencialesCorrectas = await UserAccounts().verifyUser(
-        username: username,
-        password: password,
-      );
+    if (!mounted) return;
 
-      if (!mounted) return;
+    switch (resultado) {
+      case LoginResult.success:
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(
+            builder: (context) => HomePage(username: username),
+          ),
+          (route) => false,
+        );
+        break;
 
-      // If credentials are incorrect, inform the user.
-      if (!credencialesCorrectas) {
+      case LoginResult.invalidCredentials:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Nombre de usuario o contraseña incorrectos.'),
+            content: Text(
+              'Nombre de usuario o contraseña incorrectos.',
+            ),
             backgroundColor: Colors.red,
           ),
         );
+        break;
 
-        return;
-      }
-
-      // If credentials are correct:
-
-      // Save the session.
-      await UserSession().storeUserSession(username);
-
-      // Open the user's profile.
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (context) => HomePage(username: username)),
-        (routes) => false,
-      );
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Se ha producido un error al iniciar sesión.'),
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      case LoginResult.error:
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Se ha producido un error al iniciar sesión.',
+            ),
+          ),
+        );
+        break;
     }
   }
 
@@ -106,81 +99,27 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Iniciar sesión')),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Accede a tu cuenta',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                ),
-
-                const SizedBox(height: 24),
-
-                // Username.
-                TextFormField(
-                  controller: _usernameController,
-                  keyboardType: TextInputType.text,
-                  autocorrect: false,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre de usuario',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.person),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Introduce tu nombre de usuario';
-                    }
-
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 16),
-
-                // Password.
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Contraseña',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.lock),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Introduce tu contraseña';
-                    }
-
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 24),
-
-                // Login button.
-                ElevatedButton(
-                  onPressed: _isLoading ? null : _iniciarSesion,
-                  child: _isLoading
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Entrar'),
-                ),
-              ],
+    return AnimatedBuilder(
+      animation: _viewModel,
+      builder: (context, child) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Iniciar sesión'),
+          ),
+          body: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24.0),
+              child: LoginForm(
+                formKey: _formKey,
+                usernameController: _usernameController,
+                passwordController: _passwordController,
+                isLoading: _viewModel.isLoading,
+                onSubmit: _iniciarSesion,
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

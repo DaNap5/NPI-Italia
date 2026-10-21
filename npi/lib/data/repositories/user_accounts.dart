@@ -38,6 +38,7 @@ class UserAccounts {
     required String password,
     required String nombreCompleto,
     required String informacionAcademica,
+    required List<String> categoriasPreferidas,
   }) async {
     final users = await _getUsers();
 
@@ -60,6 +61,7 @@ class UserAccounts {
       'password_hash': passwordHash,
       'nombre_completo': nombreCompleto.trim(),
       'informacion_academica': informacionAcademica.trim(),
+      'categorias_preferidas': categoriasPreferidas,
     });
 
     await _saveUsers(users);
