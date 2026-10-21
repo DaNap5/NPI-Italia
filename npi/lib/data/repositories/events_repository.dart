@@ -38,7 +38,7 @@ class EventsRepository {
           'Una oportunidad para disfrutar de música en directo '
           'y descubrir nuevos artistas.',
       location: 'Granada, España',
-      date: DateTime(2026, 11, 20, 20, 0),
+      date: DateTime(2026, 11, 3, 20, 0),
     ),
     Event(
       id: 'event-004',
@@ -49,7 +49,7 @@ class EventsRepository {
           'Taller práctico para aprender técnicas de fotografía, '
           'composición y edición de imágenes.',
       location: 'Centro cultural de Granada',
-      date: DateTime(2026, 11, 22, 11, 0),
+      date: DateTime(2026, 11, 1, 11, 0),
     ),
     Event(
       id: 'event-005',
@@ -60,7 +60,7 @@ class EventsRepository {
           'Introducción a las aplicaciones actuales de la '
           'inteligencia artificial y sus posibilidades de futuro.',
       location: 'Universidad de Granada',
-      date: DateTime(2026, 11, 25, 17, 0),
+      date: DateTime(2026, 11, 30, 17, 0),
       url: Uri.parse('https://www.ugr.es'),
     ),
   ];

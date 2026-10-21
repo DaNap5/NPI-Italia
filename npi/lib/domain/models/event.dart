@@ -6,7 +6,31 @@ enum EventCategory {
   culture,
   education,
   socialevents,
-  other,
+  other;
+
+  // TODO: UPDATE LATER TO ALLOW ENGLISH AND SPANISH
+  String get label {
+    return this.name;
+  }
+
+  String get emoji {
+    switch (this) {
+      case EventCategory.technology:
+        return '💻';
+      case EventCategory.sports:
+        return '⚽';
+      case EventCategory.music:
+        return '🎵';
+      case EventCategory.culture:
+        return '🎨';
+      case EventCategory.education:
+        return '📚';
+      case EventCategory.socialevents:
+        return '🤝';
+      case EventCategory.other:
+        return '📌';
+    }
+  }
 }
 
 class Event {

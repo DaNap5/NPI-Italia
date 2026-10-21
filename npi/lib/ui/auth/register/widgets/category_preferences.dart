@@ -20,8 +20,8 @@ class CategoryPreferences extends StatelessWidget {
 
   final void Function(int oldIndex, int newIndex) onReorder;
 
-  // Returns the category label.
-  String _categoryName(EventCategory category) {
+  // Returns the category label. DEPRECATED, ////DEPRECATED, DO NOT DELETE YET
+  /*String _categoryName(EventCategory category) {
     switch (category) {
       case EventCategory.technology:
         return 'Tecnología';
@@ -38,10 +38,15 @@ class CategoryPreferences extends StatelessWidget {
       case EventCategory.other:
         return 'Otros';
     }
+  }*/
+
+  // Returns the category label.
+  String _categoryName(EventCategory category) {
+    return category.label;
   }
 
-  // Returns the category emoji.
-  String _categoryEmoji(EventCategory category) {
+  // Returns the category emoji. ////DEPRECATED, DO NOT DELETE YET
+  /*String _categoryEmoji(EventCategory category) {
     switch (category) {
       case EventCategory.technology:
         return '💻';
@@ -58,7 +63,14 @@ class CategoryPreferences extends StatelessWidget {
       case EventCategory.other:
         return '📌';
     }
+  }*/
+
+  // Returns the category emoji.
+  String _categoryEmoji(EventCategory category) {
+    return category.emoji;
   }
+
+  
 
   @override
   Widget build(BuildContext context) {
