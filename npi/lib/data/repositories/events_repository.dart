@@ -1,15 +1,15 @@
 // Contains mock static events list, in the future it should include the
 // events we will use in the app
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/widgets.dart';
 
 import '../../domain/models/event.dart';
 
-import 'dart:io';
 import 'package:csv/csv.dart';
 
 class EventsRepository {
   const EventsRepository();
-  static final String csvPath = "./lib/data/services/events_services.csv";
+  static final String assetPath = "assets/expanded_events.csv";
 
 
 
@@ -37,16 +37,10 @@ class EventsRepository {
   }
 
 Future<List<Event>> readCSV() async {
-  final file = File(csvPath);
 
-  //Check if the file exists
-  if (!await file.exists()) {
-
-    throw FileSystemException('CSV file not found', csvPath);
-  }
   try {
     //Read raw string content
-    final String rawContent = await file.readAsString();
+    final String rawContent = await rootBundle.loadString(assetPath);
     //Parse CSV 
     final List<List<dynamic>> rows = csv.decode(rawContent);
     //Return empty list if the file has no data 
@@ -55,8 +49,8 @@ Future<List<Event>> readCSV() async {
     //Skip header row and convert remaining rows to Event instances
     return rows.skip(1).map((row) => Event.fromCsvRow(row)).toList();
   } catch (e) {
-    //debugPrint(e.toString());
-    throw FormatException('Failed to parse CSV file at $csvPath:$e');
+    debugPrint(e.toString());
+    throw FormatException('Failed to parse CSV file at $assetPath:$e');
   }
 }
 
