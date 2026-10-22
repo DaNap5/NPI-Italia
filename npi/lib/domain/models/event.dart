@@ -53,4 +53,23 @@ class Event {
   final String location;
   final DateTime date;
   final Uri? url;
+
+  
+  factory Event.fromCsvRow(List<dynamic> row) {
+    return Event(
+      id: row[0].toString(),
+      title: row[1].toString(),
+      emoji: row[2].toString(),
+      category: EventCategory.values.firstWhere(
+        (e) => e.name == row[3].toString(),
+        orElse: () => EventCategory.technology,
+      ),
+      description: row[4].toString(),
+      location: row[5].toString(),
+      date: DateTime.parse(row[6].toString()),
+      url: row[7] != null && row[7].toString().isNotEmpty 
+          ? Uri.parse(row[7].toString()) 
+          : null,
+    );
+  }
 }
