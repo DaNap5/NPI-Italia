@@ -34,6 +34,11 @@ class LocationRepository {
     }
   }
 
+  LatLng getEtsiitPosition() {
+    // Central point of the ETSIIT, extracted with Google Maps
+    return LatLng(37.197067, -3.624149);
+  }
+
   // Calculates the distance between two positions in meters
   double getDistanceBetween(LatLng start, LatLng end) {
     return _locationService.calculateDistance(

@@ -1,4 +1,4 @@
-import 'package:geolocator/geolocator.dart'
+import 'package:geolocator/geolocator.dart';
 
 class LocationService {
   Future<bool> isGpsActive() async {
@@ -19,7 +19,12 @@ class LocationService {
     );
   }
 
-  double calculateDistance(double startLan, double startLon, double endLat, double endLon) {
+  double calculateDistance(
+    double startLan,
+    double startLon,
+    double endLat,
+    double endLon,
+  ) {
     return Geolocator.distanceBetween(startLan, startLon, endLat, endLon);
   }
 }

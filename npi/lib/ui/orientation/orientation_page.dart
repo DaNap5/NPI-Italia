@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-class OrientationMainPage extends StatelessWidget {
+class OrientationPage extends StatelessWidget {
   final String? username;
-  const OrientationMainPage({super.key, required this.username});
+  const OrientationPage({super.key, required this.username});
 
   @override
   Widget build(BuildContext context) {
