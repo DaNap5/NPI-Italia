@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:npi/ui/user/user_page.dart';
+import 'package:npi/ui/user/widgets/user_screen.dart';
 
 class LoggedInButtons extends StatelessWidget {
   final String username;

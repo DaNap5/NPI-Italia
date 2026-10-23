@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/auth/login/login_page.dart';
-import 'package:npi/ui/auth/register/register_page.dart';
+import 'package:npi/ui/auth/login/widgets/login_page.dart';
+import 'package:npi/ui/auth/register/widgets/register_page.dart';
 
 class UnregisteredButtons extends StatelessWidget {
   const UnregisteredButtons({super.key});

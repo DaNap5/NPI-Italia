@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/timetables/main.dart';
+import 'package:npi/ui/timetables/widgets/timetables_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
-import 'package:npi/ui/orientation/main.dart';
+import 'package:npi/ui/orientation/widgets/orientation_screen.dart';
 
 class ModulesButton extends StatelessWidget {
   final String? username;
