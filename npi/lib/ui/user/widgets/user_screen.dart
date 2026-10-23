@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/data/repositories/user_session.dart';
-import 'package:npi/data/repositories/user_accounts.dart';
+import 'package:npi/data/repositories/user/user_repository.dart';
 
 import 'package:npi/ui/home/home_page.dart';
 
@@ -29,7 +28,7 @@ class _UserPageState extends State<UserPage> {
   void initState() {
     super.initState();
 
-    _usuarioFuture = UserAccounts().obtainUserPerUsername(widget.username);
+    _usuarioFuture = UserRepository().obtainUserPerUsername(widget.username);
   }
 
   // --------------------------------------------------
@@ -37,7 +36,7 @@ class _UserPageState extends State<UserPage> {
   // --------------------------------------------------
 
   Future<void> _logout() async {
-    await UserSession().logout();
+    await UserRepository().logout();
 
     if (!mounted) return;
 

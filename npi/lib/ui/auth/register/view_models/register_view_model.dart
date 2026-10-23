@@ -2,8 +2,7 @@
 
 import 'package:flutter/foundation.dart';
 
-import 'package:npi/data/repositories/user_accounts.dart';
-import 'package:npi/data/repositories/user_session.dart';
+import 'package:npi/data/repositories/user/user_repository.dart';
 import 'package:npi/domain/models/event.dart';
 
 enum RegisterResult {
@@ -14,14 +13,14 @@ enum RegisterResult {
 }
 
 class RegisterViewModel extends ChangeNotifier {
-  final UserAccounts _userAccounts;
-  final UserSession _userSession;
+  final UserRepository _userAccounts;
+  final UserRepository _userSession;
 
   RegisterViewModel({
-    UserAccounts? userAccounts,
-    UserSession? userSession,
-  })  : _userAccounts = userAccounts ?? UserAccounts(),
-        _userSession = userSession ?? UserSession();
+    UserRepository? userAccounts,
+    UserRepository? userSession,
+  })  : _userAccounts = userAccounts ?? UserRepository(),
+        _userSession = userSession ?? UserRepository();
 
   // Registration state.
   bool _isLoading = false;

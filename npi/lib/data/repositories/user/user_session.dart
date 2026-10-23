@@ -2,7 +2,7 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-class UserSession {
+mixin UserSession {
   static const String _sessionKey = 'user_session';
 
   // Store the authenticated user

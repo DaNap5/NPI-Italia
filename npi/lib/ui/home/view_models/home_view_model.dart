@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
-import 'package:npi/data/repositories/user_session.dart';
+import 'package:npi/data/repositories/user/user_repository.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  final UserSession _userSession;
+  final UserRepository _userSession;
 
   HomeViewModel({
-    UserSession? userSession,
-  }) : _userSession = userSession ?? UserSession();
+    UserRepository? userSession,
+  }) : _userSession = userSession ?? UserRepository();
 
   bool _isLoggingOut = false;
 

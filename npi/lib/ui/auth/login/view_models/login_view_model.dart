@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'package:npi/data/repositories/user_accounts.dart';
-import 'package:npi/data/repositories/user_session.dart';
+import 'package:npi/data/repositories/user/user_repository.dart';
 
 enum LoginResult {
   success,
@@ -10,14 +9,11 @@ enum LoginResult {
 }
 
 class LoginViewModel extends ChangeNotifier {
-  final UserAccounts _userAccounts;
-  final UserSession _userSession;
+  final UserRepository _userRepository;
 
   LoginViewModel({
-    UserAccounts? userAccounts,
-    UserSession? userSession,
-  })  : _userAccounts = userAccounts ?? UserAccounts(),
-        _userSession = userSession ?? UserSession();
+    UserRepository? userRepository,
+  })  : _userRepository = userRepository ?? UserRepository();
 
   bool _isLoading = false;
 
@@ -35,7 +31,7 @@ class LoginViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final credentialsCorrect = await _userAccounts.verifyUser(
+      final credentialsCorrect = await _userRepository.verifyUser(
         username: username.trim(),
         password: password,
       );
@@ -44,7 +40,7 @@ class LoginViewModel extends ChangeNotifier {
         return LoginResult.invalidCredentials;
       }
 
-      await _userSession.storeUserSession(username.trim());
+      await _userRepository.storeUserSession(username.trim());
 
       return LoginResult.success;
     } catch (error, stackTrace) {
