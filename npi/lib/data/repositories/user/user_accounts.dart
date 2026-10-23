@@ -7,7 +7,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:bcrypt/bcrypt.dart';
 
-mixin UserAccounts {
+class UserAccounts {
   static const String _usersKey = 'usuarios';
 
   // Get all the stored users.
