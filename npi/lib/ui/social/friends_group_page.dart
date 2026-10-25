@@ -1,24 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/friends/widgets/friends_tab.dart';
-import 'package:npi/ui/friends/widgets/groups_tab.dart';
+import 'package:npi/ui/groups/widgets/groups_tab.dart';
 
-
-class FriendsMainPage extends StatefulWidget {
-  const FriendsMainPage({super.key});
+class FriendsGroupPage extends StatefulWidget {
+  const FriendsGroupPage({super.key});
 
   @override
-  State<FriendsMainPage> createState() => _FriendsMainPageState();
+  State<FriendsGroupPage> createState() => _FriendsGroupPageState();
 }
 
-class _FriendsMainPageState extends State<FriendsMainPage>
+class _FriendsGroupPageState extends State<FriendsGroupPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
-
-  // Datos provisionales para desarrollar la interfaz.
-  // Posteriormente se obtendrán desde el repositorio.
-  final List<String> _friends = [];
-  final List<String> _groups = [];
 
   @override
   void initState() {
@@ -57,9 +51,9 @@ class _FriendsMainPageState extends State<FriendsMainPage>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [
-          FriendsTab(friends: _friends),
-          GroupsTab(groups: _groups),
+        children: const [
+          FriendsTab(),
+          GroupsTab(),
         ],
       ),
     );

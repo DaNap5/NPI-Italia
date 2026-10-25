@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/user/widgets/user_screen.dart';
-import 'package:npi/ui/friends/widgets/friends_page.dart';
+import 'package:npi/ui/social/friends_group_page.dart';
 
 class LoggedInButtons extends StatelessWidget {
   final String username;
@@ -51,7 +51,7 @@ class LoggedInButtons extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => const FriendsMainPage(),
+                  builder: (context) => const FriendsGroupPage(),
                 ),
               );
             },
