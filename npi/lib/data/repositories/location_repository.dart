@@ -10,7 +10,7 @@ class LocationRepository {
   // Obtains the location and translates it into LatLng
   // TODO: LatLng only stores for now (lat, lon)
   // LatLng will serve us later to use maps libraries
-  Future<LatLng?> getCurrentPosition() async {
+  Future<LatLng?> getCurrentLocation() async {
     // If GPS is not active returns null
     final bool isActive = await _locationService.isGpsActive();
     if (!isActive) return null;
@@ -34,18 +34,19 @@ class LocationRepository {
     }
   }
 
-  LatLng getEtsiitPosition() {
+  LatLng getEtsiitLocation() {
     // Central point of the ETSIIT, extracted with Google Maps
     return LatLng(37.197067, -3.624149);
   }
 
   // Calculates the distance between two positions in meters
-  double getDistanceBetween(LatLng start, LatLng end) {
-    return _locationService.calculateDistance(
+  double distanceBetweenMeters(LatLng start, LatLng end) {
+    return _locationService.distanceBetweenMeters(
       start.latitude,
       start.longitude,
       end.latitude,
       end.longitude,
     );
   }
+
 }

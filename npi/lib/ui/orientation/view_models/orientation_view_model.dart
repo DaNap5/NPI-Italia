@@ -1,9 +1,4 @@
-import 'dart:ui';
-
 import 'package:flutter/foundation.dart';
-import 'package:latlong2/latlong.dart';
-
-import 'package:npi/data/repositories/location_repository.dart';
 
 enum ProximityState { inside, near, far }
 
@@ -21,7 +16,7 @@ class OrientationViewModel extends ChangeNotifier {
   static const double _insideThreshold = 180; // Below this meters, inside mode
   static const double _nearThreshold = 1500; // Below this meters, near mode
 
-  void evaluateLocation(double distanceMeters) {
+  void updateProximityFromDistance(double distanceMeters) {
     if (distanceMeters <= _insideThreshold) {
       _proximityState = ProximityState.inside;
     } else if (distanceMeters <= _nearThreshold) {
