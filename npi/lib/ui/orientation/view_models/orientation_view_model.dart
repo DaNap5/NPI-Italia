@@ -36,8 +36,8 @@ class OrientationViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final LatLng? currentLocation =
-          await _locationRepository.getCurrentLocation();
+      final LatLng? currentLocation = await _locationRepository
+          .getCurrentLocation();
 
       if (currentLocation == null) {
         _status = OrientationStatus.unavailable;
@@ -45,8 +45,9 @@ class OrientationViewModel extends ChangeNotifier {
         return;
       }
 
-      _distanceMeters =
-          _locationRepository.distanceToEtsiitMeters(currentLocation);
+      _distanceMeters = _locationRepository.distanceToEtsiitMeters(
+        currentLocation,
+      );
       updateProximityFromDistance(_distanceMeters!);
       _status = OrientationStatus.success;
       notifyListeners();
