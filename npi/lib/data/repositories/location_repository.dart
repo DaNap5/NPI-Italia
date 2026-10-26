@@ -49,4 +49,7 @@ class LocationRepository {
     );
   }
 
+  double distanceToEtsiitMeters(LatLng currentLocation) {
+    return distanceBetweenMeters(currentLocation, getEtsiitLocation());
+  }
 }
