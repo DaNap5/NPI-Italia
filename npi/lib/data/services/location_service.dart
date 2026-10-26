@@ -19,12 +19,12 @@ class LocationService {
     );
   }
 
-  double calculateDistance(
-    double startLan,
+  double distanceBetweenMeters(
+    double startLat,
     double startLon,
     double endLat,
     double endLon,
   ) {
-    return Geolocator.distanceBetween(startLan, startLon, endLat, endLon);
+    return Geolocator.distanceBetween(startLat, startLon, endLat, endLon);
   }
 }
