@@ -1,11 +1,25 @@
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 
 enum ProximityState { inside, near, far }
+
+enum OrientationStatus { idle, loading, success, unavailable, error }
 
 // auto lets the GPS decide the mode
 enum DisplayMode { auto, forcedInside, forcedNear, forcedFar }
 
 class OrientationViewModel extends ChangeNotifier {
+  OrientationViewModel(this._locationRepository);
+
+  final LocationRepository _locationRepository;
+
+  OrientationStatus _status = OrientationStatus.idle;
+  OrientationStatus get status => _status;
+
+  double? _distanceMeters;
+  double? get distanceMeters => _distanceMeters;
+
   ProximityState _proximityState = ProximityState.inside;
   ProximityState get proximityState => _proximityState;
 
@@ -15,6 +29,33 @@ class OrientationViewModel extends ChangeNotifier {
   // Thresholds for view selection
   static const double _insideThreshold = 180; // Below this meters, inside mode
   static const double _nearThreshold = 1500; // Below this meters, near mode
+
+  Future<void> refreshDistance() async {
+    _status = OrientationStatus.loading;
+    _distanceMeters = null;
+    notifyListeners();
+
+    try {
+      final LatLng? currentLocation =
+          await _locationRepository.getCurrentLocation();
+
+      if (currentLocation == null) {
+        _status = OrientationStatus.unavailable;
+        notifyListeners();
+        return;
+      }
+
+      _distanceMeters =
+          _locationRepository.distanceToEtsiitMeters(currentLocation);
+      updateProximityFromDistance(_distanceMeters!);
+      _status = OrientationStatus.success;
+      notifyListeners();
+    } catch (_) {
+      _distanceMeters = null;
+      _status = OrientationStatus.error;
+      notifyListeners();
+    }
+  }
 
   void updateProximityFromDistance(double distanceMeters) {
     if (distanceMeters <= _insideThreshold) {
