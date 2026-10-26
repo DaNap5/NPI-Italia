@@ -42,7 +42,8 @@ Future<List<Event>> readCSV() async {
     //Read raw string content
     final String rawContent = await rootBundle.loadString(assetPath);
     //Parse CSV 
-    final List<List<dynamic>> rows = csv.decode(rawContent);
+    final List<List<dynamic>> rows =
+        const CsvToListConverter().convert(rawContent);
     //Return empty list if the file has no data 
     if (rows.isEmpty) return [];
 

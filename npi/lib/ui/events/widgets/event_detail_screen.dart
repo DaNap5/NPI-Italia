@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
 
-/// A screen that displays the details of a specific event.
-
-/// The [EventDetailScreen] takes an [eventId] as a parameter and fetches the event details 
-/// from the [EventsRepository]. It displays the event's emoji, title, category, location
+/// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {
   const EventDetailScreen({
     super.key,
@@ -20,23 +17,15 @@ class EventDetailScreen extends StatefulWidget {
   State<EventDetailScreen> createState() => _EventDetailScreenState();
 }
 
-/// The state class for [EventDetailScreen]. 
 class _EventDetailScreenState extends State<EventDetailScreen> {
   late Future<Event?> _eventFuture;
 
-/// Initializes the state of the [EventDetailScreen] and fetches the event details using the provided [eventId].
-/// The event details are fetched from the [EventsRepository] and stored in the [_eventFuture] variable.
   @override
   void initState() {
     super.initState();
     _eventFuture = widget.eventsRepository.getEventById(widget.eventId);
   }
 
-
-/// Builds the UI for the [EventDetailScreen].
-/// It uses a [FutureBuilder] to handle the asynchronous fetching of event details.
-/// While the event details are being fetched, a loading indicator is displayed.
-/// If the event details are successfully fetched, they are displayed in a scrollable view.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -50,9 +39,15 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
+          if (snapshot.hasError) {
             return const Center(
               child: Text('No se pudo cargar el evento.'),
+            );
+          }
+
+          if (!snapshot.hasData || snapshot.data == null) {
+            return const Center(
+              child: Text('No se encontró el evento.'),
             );
           }
 
@@ -64,6 +59,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       event.emoji,
@@ -80,8 +76,18 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
+                  'ID: ${event.id}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
                   'Categoría: ${event.category.name}',
                   style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Fecha: ${_formatDate(event.date)}',
+                  style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -90,14 +96,40 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ),
                 const SizedBox(height: 16),
                 Text(
+                  'Descripción',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
                   event.description,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
+                if (event.url != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    'URL',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    event.url.toString(),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+
+    return '$day/$month/${date.year} · $hour:$minute';
   }
 }
