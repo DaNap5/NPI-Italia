@@ -246,4 +246,82 @@ class GroupsRepository {
 
     await _saveGroups(groups);
   }
+
+  Future<void> deleteGroup(String groupId) async {
+    final currentUsername = await _getCurrentUsername();
+    final groups = await _readGroups();
+
+    final groupIndex = groups.indexWhere(
+      (group) => group['id']?.toString() == groupId,
+    );
+
+    if (groupIndex == -1) {
+      throw ArgumentError('No se ha encontrado el grupo.');
+    }
+
+    final group = groups[groupIndex];
+    final creator = group['creator'];
+
+    if (creator is! String ||
+        !_sameUsername(creator, currentUsername)) {
+      throw StateError('Solo el creador puede eliminar el grupo.');
+    }
+
+    groups.removeAt(groupIndex);
+    await _saveGroups(groups);
+  }
+
+  Future<void> leaveGroup(String groupId) async {
+    final currentUsername = await _getCurrentUsername();
+    final groups = await _readGroups();
+
+    final groupIndex = groups.indexWhere(
+      (group) => group['id']?.toString() == groupId,
+    );
+
+    if (groupIndex == -1) {
+      throw ArgumentError('No se ha encontrado el grupo.');
+    }
+
+    final group = groups[groupIndex];
+    final creator = group['creator'];
+
+    if (creator is! String) {
+      throw StateError('El grupo no tiene un creador válido.');
+    }
+
+    final members = List<String>.from(
+      (group['members'] as List? ?? []).whereType<String>(),
+    );
+
+    final isMember = members.any(
+      (member) => _sameUsername(member, currentUsername),
+    );
+
+    if (!isMember) {
+      throw StateError('No perteneces a este grupo.');
+    }
+
+    // Si sale el creador, se elimina el grupo completo.
+    if (_sameUsername(creator, currentUsername)) {
+      groups.removeAt(groupIndex);
+      await _saveGroups(groups);
+      return;
+    }
+
+    // Si sale otro integrante, lo quitamos de la lista.
+    members.removeWhere(
+      (member) => _sameUsername(member, currentUsername),
+    );
+
+    // Si solo queda el creador, el grupo se elimina.
+    if (members.length <= 1 &&
+        members.any((member) => _sameUsername(member, creator))) {
+      groups.removeAt(groupIndex);
+    } else {
+      group['members'] = members;
+    }
+
+    await _saveGroups(groups);
+  }
 }

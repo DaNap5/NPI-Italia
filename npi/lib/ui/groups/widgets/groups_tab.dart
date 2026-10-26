@@ -28,6 +28,7 @@ class _GroupsTabState extends State<GroupsTab> {
       friendsRepository: FriendsRepository(),
     );
 
+    _viewModel.loadCurrentUsername();
     _viewModel.loadGroups();
   }
 
@@ -323,11 +324,24 @@ class _GroupsTabState extends State<GroupsTab> {
                     itemCount: _viewModel.groups.length,
                     itemBuilder: (context, index) {
                       final group = _viewModel.groups[index];
-
                       return GroupCard(
                         name: group['name']?.toString() ?? '',
-                        onTap: () {
-                          Navigator.of(context).push(
+                        onTap: () async {
+                          // Cargar el usuario actual si todavía no está disponible.
+                          if (_viewModel.currentUsername == null) {
+                            try {
+                              await _viewModel.loadCurrentUsername();
+                            } catch (error) {
+                              if (!context.mounted) return;
+
+                              _showMessage(_errorMessage(error));
+                              return;
+                            }
+                          }
+
+                          if (!context.mounted) return;
+
+                          await Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (context) => GroupDetailsPage(
                                 group: group,
@@ -335,6 +349,11 @@ class _GroupsTabState extends State<GroupsTab> {
                               ),
                             ),
                           );
+
+                          // Actualizar la lista al regresar.
+                          if (!context.mounted) return;
+
+                          await _viewModel.loadGroups();
                         },
                       );
                     },

@@ -2,17 +2,23 @@ import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/friends/friends_repository.dart';
 import '../../../data/repositories/groups/groups_repository.dart';
+import '../../../data/repositories/user/user_repository.dart';
 
 class GroupsViewModel extends ChangeNotifier {
   GroupsViewModel({
     required GroupsRepository groupsRepository,
     FriendsRepository? friendsRepository,
+    UserRepository? userRepository,
   }) : _groupsRepository = groupsRepository,
-       _friendsRepository =
-           friendsRepository ?? FriendsRepository();
+      _friendsRepository = friendsRepository ?? FriendsRepository(),
+      _userRepository = userRepository ?? UserRepository();
 
+  final UserRepository _userRepository;
   final GroupsRepository _groupsRepository;
   final FriendsRepository _friendsRepository;
+
+  String? _currentUsername;
+  String? get currentUsername => _currentUsername;
 
   List<Map<String, dynamic>> _groups = [];
   List<Map<String, dynamic>> _friends = [];
@@ -41,6 +47,11 @@ class GroupsViewModel extends ChangeNotifier {
       Set.unmodifiable(_updatingGroups);
 
   Object? get error => _error;
+
+  Future<void> loadCurrentUsername() async {
+    _currentUsername = await _userRepository.getUserSession();
+    notifyListeners();
+  }
 
   Future<void> loadGroups() async {
     _isLoading = true;
@@ -128,5 +139,35 @@ class GroupsViewModel extends ChangeNotifier {
   void clearError() {
     _error = null;
     notifyListeners();
+  }
+
+  Future<void> deleteGroup(String groupId) async {
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _groupsRepository.deleteGroup(groupId);
+      _groups = await _groupsRepository.getGroups();
+    } catch (error) {
+      _error = error;
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
+  }
+
+  Future<void> leaveGroup(String groupId) async {
+    _error = null;
+    notifyListeners();
+
+    try {
+      await _groupsRepository.leaveGroup(groupId);
+      _groups = await _groupsRepository.getGroups();
+    } catch (error) {
+      _error = error;
+      rethrow;
+    } finally {
+      notifyListeners();
+    }
   }
 }

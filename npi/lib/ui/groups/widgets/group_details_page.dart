@@ -199,6 +199,78 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
     }
   }
 
+  Future<void> _confirmGroupAction({required bool delete}) async {
+    final action = delete ? 'eliminar' : 'abandonar';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(delete ? 'Eliminar grupo' : 'Salir del grupo'),
+        content: Text(
+          delete
+              ? '¿Seguro que quieres eliminar este grupo? '
+                  'Esta acción no se puede deshacer.'
+              : '¿Seguro que quieres abandonar este grupo? '
+                  'Si eres el creador, el grupo se eliminará.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(delete ? 'Eliminar' : 'Salir'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true) return;
+
+    final groupId = _currentGroup['id']?.toString();
+
+    if (groupId == null || groupId.isEmpty) {
+      _showMessage('No se ha podido identificar el grupo.');
+      return;
+    }
+
+    try {
+      if (delete) {
+        await widget.viewModel.deleteGroup(groupId);
+      } else {
+        await widget.viewModel.leaveGroup(groupId);
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            delete
+                ? 'Grupo eliminado correctamente.'
+                : 'Has salido del grupo correctamente.',
+          ),
+        ),
+      );
+
+      Navigator.of(context).pop();
+    } catch (error) {
+      if (!mounted) return;
+
+      _showMessage(_errorMessage(error));
+      widget.viewModel.clearError();
+    }
+  }
+
+  bool get _isCreator {
+    final creator = _currentGroup['creator']?.toString() ?? '';
+    final username = widget.viewModel.currentUsername ?? '';
+
+    return creator.trim().toLowerCase() ==
+        username.trim().toLowerCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -295,6 +367,26 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
                     ),
                   ),
                 ),
+              
+              const SizedBox(height: 24),
+
+              OutlinedButton.icon(
+                onPressed: () => _confirmGroupAction(delete: false),
+                icon: const Icon(Icons.exit_to_app),
+                label: const Text('Salir del grupo'),
+              ),
+
+              if (_isCreator) ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _confirmGroupAction(delete: true),
+                  icon: const Icon(Icons.delete_outline),
+                  label: const Text('Eliminar grupo'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ],
             ],
           ),
         );
