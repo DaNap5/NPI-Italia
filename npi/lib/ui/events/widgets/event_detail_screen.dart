@@ -4,16 +4,35 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-// -----------------------------------------------------------------------------
-// PANTALLA DE DETALLE DEL EVENTO (TASK-38)
-// -----------------------------------------------------------------------------
-class EventDetailScreen extends StatelessWidget {
-  final Event event;
+import '../../../data/repositories/events_repository.dart';
+import '../../../domain/models/event.dart';
 
-  const EventDetailScreen({super.key, required this.event});
+/// Displays all available fields for an event loaded from [EventsRepository].
+class EventDetailScreen extends StatefulWidget {
+  const EventDetailScreen({
+    super.key,
+    required this.eventId,
+    this.eventsRepository = const EventsRepository(),
+  });
+
+  final String eventId;
+  final EventsRepository eventsRepository;
+
+  @override
+  State<EventDetailScreen> createState() => _EventDetailScreenState();
+}
+
+class _EventDetailScreenState extends State<EventDetailScreen> {
+  late Future<Event?> _eventFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _eventFuture = widget.eventsRepository.getEventById(widget.eventId);
+  }
 
   // TASK-39: Lógica de compartición nativa
-  void _shareEvent() {
+  void _shareEvent(Event event) {
     final String urlText =
         (event.url != null && event.url.toString().isNotEmpty)
         ? '\nMás info: ${event.url}'
@@ -22,7 +41,7 @@ class EventDetailScreen extends StatelessWidget {
     final String shareText =
         '¡Hola! Te comparto este evento:\n\n'
         '📌 ${event.title}\n'
-        '📅 ${event.date.toString().substring(0, 10)}\n'
+        '📅 ${_formatDate(event.date)}\n'
         '📝 ${event.description}'
         '$urlText';
 
@@ -30,8 +49,16 @@ class EventDetailScreen extends StatelessWidget {
   }
 
   // TASK-39: Modal para mostrar QR y opción de Share Plus
-  void _showShareOptions(BuildContext context) {
-    final String eventJson = jsonEncode(event.toJson());
+  void _showShareOptions(BuildContext context, Event event) {
+    // Creamos el JSON manualmente para no depender de si tu modelo real tiene o no toJson()
+    final String eventJson = jsonEncode({
+      'id': event.id,
+      'title': event.title,
+      'description': event.description,
+      'location': event.location,
+      'date': event.date.toIso8601String(),
+      'url': event.url?.toString() ?? '',
+    });
 
     showModalBottomSheet(
       context: context,
@@ -70,7 +97,7 @@ class EventDetailScreen extends StatelessWidget {
                 ),
                 onPressed: () {
                   Navigator.pop(context); // Cierra el modal
-                  _shareEvent(); // Llama a share_plus
+                  _shareEvent(event); // Llama a share_plus pasándole el evento
                 },
               ),
             ],
@@ -82,156 +109,120 @@ class EventDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle del Evento'),
-        actions: [
-          // TASK-38: Botón "Compartir con amigo" en la barra superior
-          IconButton(
-            icon: const Icon(Icons.share),
-            tooltip: 'Compartir con amigo',
-            onPressed: () => _showShareOptions(context),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              event.title,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+    return FutureBuilder<Event?>(
+      future: _eventFuture,
+      builder: (context, snapshot) {
+        // 1. Estado de carga
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Cargando...')),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        // 2. Estado de error o evento no encontrado
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Error')),
+            body: const Center(
+              child: Text('No se pudo cargar el evento o no se encontró.'),
             ),
-            const SizedBox(height: 10),
-            Row(
+          );
+        }
+
+        // 3. Evento cargado exitosamente
+        final event = snapshot.data!;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Detalle del evento'),
+            actions: [
+              // TASK-38: Botón "Compartir con amigo" en la barra superior
+              IconButton(
+                icon: const Icon(Icons.share),
+                tooltip: 'Compartir con amigo',
+                onPressed: () => _showShareOptions(context, event),
+              ),
+            ],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.calendar_today, size: 18, color: Colors.grey),
-                const SizedBox(width: 8),
-                Text(
-                  event.date.toString().substring(
-                    0,
-                    10,
-                  ), // Mostra la data formattata come YYYY-MM-DD
-                  style: const TextStyle(color: Colors.grey, fontSize: 16),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(event.emoji, style: const TextStyle(fontSize: 40)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        event.title,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 16),
+                Text(
+                  'ID: ${event.id}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  // Accedemos al name de la categoría asumiendo que es un enum en tu modelo
+                  'Categoría: ${event.category.name}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Fecha: ${_formatDate(event.date)}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Ubicación: ${event.location}',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Descripción',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  event.description,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                if (event.url != null) ...[
+                  const SizedBox(height: 16),
+                  Text('URL', style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    event.url.toString(),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
               ],
             ),
-            const Divider(height: 30),
-            const Text(
-              'Descripción',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 10),
-            Text(event.description, style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 20),
-            if (event.url != null && event.url.toString().isNotEmpty)
-              Text(
-                'Enlace: ${event.url}',
-                style: const TextStyle(
-                  color: Colors.blue,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-          ],
-        ),
-      ),
-      // TASK-38: Alternativa de Botón Flotante para mayor visibilidad
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.share),
-        label: const Text('Compartir'),
-        onPressed: () => _showShareOptions(context),
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------------
-// MODELO DE DATOS
-// -----------------------------------------------------------------------------
-enum EventCategory {
-  technology,
-  sports,
-  music,
-  culture,
-  education,
-  socialevents,
-  other;
-
-  String get label {
-    return name;
-  }
-
-  String get emoji {
-    switch (this) {
-      case EventCategory.technology:
-        return '💻';
-      case EventCategory.sports:
-        return '⚽';
-      case EventCategory.music:
-        return '🎵';
-      case EventCategory.culture:
-        return '🎨';
-      case EventCategory.education:
-        return '📚';
-      case EventCategory.socialevents:
-        return '🤝';
-      case EventCategory.other:
-        return '📌';
-    }
-  }
-}
-
-class Event {
-  const Event({
-    required this.id,
-    required this.title,
-    required this.emoji,
-    required this.category,
-    required this.description,
-    required this.location,
-    required this.date,
-    this.url,
-  });
-
-  final String id;
-  final String title;
-  final String emoji;
-  final EventCategory category;
-  final String description;
-  final String location;
-  final DateTime date;
-  final Uri? url;
-
-  factory Event.fromCsvRow(List<dynamic> row) {
-    return Event(
-      id: row[0].toString(),
-      title: row[1].toString(),
-      emoji: row[2].toString(),
-      category: EventCategory.values.firstWhere(
-        (e) => e.name == row[3].toString(),
-        orElse: () => EventCategory.technology,
-      ),
-      description: row[4].toString(),
-      location: row[5].toString(),
-      date: DateTime.parse(row[6].toString()),
-      url: row[7] != null && row[7].toString().isNotEmpty
-          ? Uri.parse(row[7].toString())
-          : null,
+          ),
+          // TASK-38: Botón Flotante para mayor visibilidad
+          floatingActionButton: FloatingActionButton.extended(
+            icon: const Icon(Icons.share),
+            label: const Text('Compartir'),
+            onPressed: () => _showShareOptions(context, event),
+          ),
+        );
+      },
     );
   }
 
-  // Metodo aggiunto per risolvere l'errore undefined_method su 'toJson'
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'title': title,
-      'emoji': emoji,
-      'category': category.name,
-      'description': description,
-      'location': location,
-      'date': date.toIso8601String(),
-      'url': url?.toString(),
-    };
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final hour = date.hour.toString().padLeft(2, '0');
+    final minute = date.minute.toString().padLeft(2, '0');
+
+    return '$day/$month/${date.year} · $hour:$minute';
   }
 }
