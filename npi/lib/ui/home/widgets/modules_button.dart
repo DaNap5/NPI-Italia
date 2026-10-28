@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/timetables/widgets/timetables_screen.dart';
+import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/orientation/orientation_page.dart';
 
@@ -24,7 +24,8 @@ class ModulesButton extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => SchedulesMainPage(username: username),
+                  builder: (context) =>
+                      CalendarScreen(),
                 ),
               );
             },
