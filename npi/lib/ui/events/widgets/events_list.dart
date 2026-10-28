@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/event.dart';
 import 'event_card.dart';
+import 'event_detail_screen.dart';
 
 class EventsList extends StatelessWidget {
   const EventsList({
@@ -24,8 +25,16 @@ class EventsList extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: events.length,
       itemBuilder: (context, index) {
+        final event = events[index];
         return EventCard(
-          event: events[index],
+          event: event,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => EventDetailScreen(eventId: event.id),
+              ),
+            );
+          },
         );
       },
     );

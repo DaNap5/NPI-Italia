@@ -10,7 +10,7 @@ enum EventCategory {
 
   // TODO: UPDATE LATER TO ALLOW ENGLISH AND SPANISH
   String get label {
-    return this.name;
+    return name;
   }
 
   String get emoji {
@@ -54,7 +54,6 @@ class Event {
   final DateTime date;
   final Uri? url;
 
-  
   factory Event.fromCsvRow(List<dynamic> row) {
     return Event(
       id: row[0].toString(),
@@ -67,8 +66,8 @@ class Event {
       description: row[4].toString(),
       location: row[5].toString(),
       date: DateTime.parse(row[6].toString()),
-      url: row[7] != null && row[7].toString().isNotEmpty 
-          ? Uri.parse(row[7].toString()) 
+      url: row[7] != null && row[7].toString().isNotEmpty
+          ? Uri.parse(row[7].toString())
           : null,
     );
   }
