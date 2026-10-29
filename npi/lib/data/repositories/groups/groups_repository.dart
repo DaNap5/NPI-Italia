@@ -30,7 +30,7 @@ class GroupsRepository {
   }
 
   bool _sameUsername(String a, String b) =>
-      a.trim().toLowerCase() == b.trim().toLowerCase();
+      a.trim() == b.trim();
 
   Future<List<Map<String, dynamic>>> _readGroups() async {
     final prefs = await SharedPreferences.getInstance();
@@ -139,8 +139,8 @@ class GroupsRepository {
       return creator is String &&
           groupName is String &&
           _sameUsername(creator, currentUsername) &&
-          groupName.trim().toLowerCase() ==
-              trimmedName.toLowerCase();
+          groupName.trim() ==
+              trimmedName;
     });
 
     if (duplicateName) {
