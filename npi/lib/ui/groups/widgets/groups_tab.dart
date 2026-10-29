@@ -4,9 +4,9 @@ import '../../../data/repositories/friends/friends_repository.dart';
 import '../../../data/repositories/groups/groups_repository.dart';
 import '../view_models/groups_view_model.dart';
 import 'create_group_dialog.dart';
-import 'group_card.dart';
+import 'groups_header.dart';
 import 'group_details_page.dart';
-import 'groups_empty_state.dart';
+import 'groups_content.dart';
 
 class GroupsTab extends StatefulWidget {
   const GroupsTab({super.key});
@@ -94,33 +94,6 @@ class _GroupsTabState extends State<GroupsTab> {
     }
   }
 
-  Widget _buildErrorState(Object error) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.error_outline,
-              size: 48,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              _errorMessage(error),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: _viewModel.loadGroups,
-              child: const Text('Reintentar'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Future<void> _openGroup(
     Map<String, dynamic> group,
   ) async {
@@ -151,55 +124,6 @@ class _GroupsTabState extends State<GroupsTab> {
     await _viewModel.loadGroups();
   }
 
-  Widget _buildGroupsList() {
-    return RefreshIndicator(
-      onRefresh: _viewModel.loadGroups,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-        ),
-        itemCount: _viewModel.groups.length,
-        itemBuilder: (context, index) {
-          final group = _viewModel.groups[index];
-
-          return GroupCard(
-            name: group['name']?.toString() ?? '',
-            onTap: () => _openGroup(group),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    if (_viewModel.isLoading &&
-        _viewModel.groups.isEmpty) {
-      return const Expanded(
-        child: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
-    if (_viewModel.error != null &&
-        _viewModel.groups.isEmpty) {
-      return Expanded(
-        child: _buildErrorState(_viewModel.error!),
-      );
-    }
-
-    if (_viewModel.groups.isEmpty) {
-      return const Expanded(
-        child: GroupsEmptyState(),
-      );
-    }
-
-    return Expanded(
-      child: _buildGroupsList(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
@@ -207,22 +131,16 @@ class _GroupsTabState extends State<GroupsTab> {
       builder: (context, _) {
         return Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _viewModel.isLoading
-                      ? null
-                      : _showCreateGroupDialog,
-                  icon: const Icon(
-                    Icons.group_add_outlined,
-                  ),
-                  label: const Text('Crear grupo'),
-                ),
-              ),
+            GroupsHeader(
+              isLoading: _viewModel.isLoading,
+              onCreateGroup: _showCreateGroupDialog,
             ),
-            _buildContent(),
+            GroupsContent(
+              viewModel: _viewModel,
+              onGroupTap: _openGroup,
+              onRetry: _viewModel.loadGroups,
+              errorMessage: _errorMessage,
+            ),
           ],
         );
       },
