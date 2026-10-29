@@ -34,13 +34,22 @@ Dada la lista de compromisos asociados al calendario del usuario:
 
 ---
 
-## 4. Horarios de Ejemplo Preparados
+## 4. Consulta por semana y mes
+El calendario permite consultar las lecciones del curso del usuario para una fecha seleccionada:
+* La consulta semanal considera de lunes a domingo, incluidos ambos días, para que también aparezcan posibles eventos personales durante el fin de semana.
+* La consulta mensual considera desde el primer hasta el último día del mes, incluidos.
+* Los resultados se ordenan cronológicamente y las fechas de los límites se comparan como días completos.
+* Las series con `lastLessonDate` generan una lección semanal desde `dateTime` hasta `lastLessonDate`, incluida. Sin `lastLessonDate`, el compromiso ocurre una sola vez.
+
+Los datos de demostración usan fechas fijas para el semestre septiembre de 2026–enero de 2027: Fundamentos de Programación (lunes), Álgebra Lineal (miércoles), Estructura de Datos (martes) y Sistemas Operativos (viernes). Son horarios ilustrativos, no el horario oficial de la universidad.
+
+## 5. Horarios de Ejemplo Preparados
 Se han definido compromisos de prueba para dos cursos distintos de la ETSIIT:
 * **Curso 1º GII (`GII_1`):** Fundamentos de Programación, Álgebra, Estructura de Computadores.
 * **Curso 2º GII (`GII_2`):** Estructura de Datos, Algorítmica, Sistemas Operativos.
 
 ---
 
-## 5. Limitaciones Conocidas
+## 6. Limitaciones Conocidas
 1. **Persistencia:** Los datos de prueba se cargan desde un repositorio en memoria (`CalendarRepository`).
-2. **Eventos recurrentes:** Los compromisos están fijados a fechas concretas (`DateTime`). No implementa aún lógica de recurrencia semanal compleja.
+2. **Recurrencia:** El modelo de demostración cubre series semanales sencillas; no contempla excepciones, festivos ni cambios puntuales de horario.

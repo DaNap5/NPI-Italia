@@ -12,7 +12,7 @@ void main() {
     });
 
     test('Selecciona el compromiso más cercano en el tiempo futuro', () async {
-      final now = DateTime.now();
+      final now = DateTime(2026, 10, 29);
       final next = await viewModel.getNextCommitment(
         userCourseId: 'GII_1',
         referenceTime: now,
@@ -25,7 +25,7 @@ void main() {
     test(
       'Aísla correctamente los calendarios entre dos cursos distintos',
       () async {
-        final now = DateTime.now();
+        final now = DateTime(2026, 10, 29);
         final nextGii1 = await viewModel.getNextCommitment(
           userCourseId: 'GII_1',
           referenceTime: now,
