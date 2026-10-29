@@ -194,6 +194,20 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   event.description,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Aún hay que implementar la funcionalidad de añadir evento al calendario.'),
+                        ),
+                      );
+                    },
+                    child: const Text('Asistir a evento'),
+                  ),
+                ),
                 if (event.url != null) ...[
                   const SizedBox(height: 16),
                   Text('URL', style: Theme.of(context).textTheme.titleMedium),

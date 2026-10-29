@@ -1,6 +1,6 @@
 // Creates a card for a given event
 import 'package:flutter/material.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 import '../../../domain/models/event.dart';
 
 class EventCard extends StatelessWidget {
@@ -79,9 +79,21 @@ class EventCard extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
-                    onPressed: () {
-                      // Más adelante puedes abrir la URL
-                      // utilizando el paquete url_launcher.
+                    onPressed: () async {
+                      final uri = event.url!;
+
+                      try {
+                        final launched = await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+
+                        if (!launched) {
+                          debugPrint('No se pudo abrir la URL: $uri');
+                        }
+                      } catch (e) {
+                        debugPrint('Error al abrir la URL: $e');
+                      }
                     },
                     icon: const Icon(Icons.open_in_new),
                     label: const Text('Más información'),
