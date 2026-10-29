@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
 
@@ -25,10 +26,35 @@ class EventDetailScreen extends StatefulWidget {
 class _EventDetailScreenState extends State<EventDetailScreen> {
   late Future<Event?> _eventFuture;
 
+  final UserRepository _userRepository = UserRepository();
+  bool _isLoggedIn = false;
+
   @override
   void initState() {
     super.initState();
     _eventFuture = widget.eventsRepository.getEventById(widget.eventId);
+    _checkUserSession();
+  }
+
+  // Comprueba si existe una sesión de usuario.
+  Future<void> _checkUserSession() async {
+    try {
+      final username = await _userRepository.getUserSession();
+      if (!mounted) return;
+
+      setState(() {
+        _isLoggedIn = username != null && username.isNotEmpty;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Error al comprobar la sesión: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoggedIn = false;
+      });
+    }
   }
 
   // TASK-39: Lógica de compartición nativa
@@ -194,20 +220,27 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                   event.description,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Aún hay que implementar la funcionalidad de añadir evento al calendario.'),
-                        ),
-                      );
-                    },
-                    child: const Text('Asistir a evento'),
+
+                // Solo mostrar el botón si el usuario está autenticado.
+                if (_isLoggedIn) ...[
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Aún hay que implementar la funcionalidad de añadir evento al calendario.',
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Asistir a evento'),
+                    ),
                   ),
-                ),
+                ],
+
                 if (event.url != null) ...[
                   const SizedBox(height: 16),
                   Text('URL', style: Theme.of(context).textTheme.titleMedium),
