@@ -8,6 +8,8 @@ import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
 
+import 'event_detail_content.dart';
+
 /// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {
   const EventDetailScreen({
@@ -171,87 +173,18 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               ),
             ],
           ),
-          body: SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(event.emoji, style: const TextStyle(fontSize: 40)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        event.title,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'ID: ${event.id}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  // Accedemos al name de la categoría asumiendo que es un enum en tu modelo
-                  'Categoría: ${event.category.name}',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Fecha: ${_formatDate(event.date)}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Ubicación: ${event.location}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Descripción',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  event.description,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-
-                // Solo mostrar el botón si el usuario está autenticado.
-                if (_isLoggedIn) ...[
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Aún hay que implementar la funcionalidad de añadir evento al calendario.',
-                            ),
-                          ),
-                        );
-                      },
-                      child: const Text('Asistir a evento'),
-                    ),
+          body: EventDetailContent(
+            event: event,
+            isLoggedIn: _isLoggedIn,
+            onAttendPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Aún hay que implementar la funcionalidad de añadir evento al calendario.',
                   ),
-                ],
-
-                if (event.url != null) ...[
-                  const SizedBox(height: 16),
-                  Text('URL', style: Theme.of(context).textTheme.titleMedium),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    event.url.toString(),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ],
-            ),
+                ),
+              );
+            },
           ),
           // TASK-38: Botón Flotante para mayor visibilidad
           floatingActionButton: FloatingActionButton.extended(
