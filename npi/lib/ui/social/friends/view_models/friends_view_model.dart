@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/friends/friends_repository.dart';
+import '../../../../data/repositories/friends/friends_repository.dart';
 
 class FriendsViewModel with ChangeNotifier {
   FriendsViewModel({

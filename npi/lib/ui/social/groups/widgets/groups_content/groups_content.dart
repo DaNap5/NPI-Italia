@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../view_models/groups_view_model.dart';
+import '../../view_models/groups_view_model.dart';
 import 'group_card.dart';
 import 'groups_empty_state.dart';
 

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/friends/friends_repository.dart';
-import '../../../data/repositories/groups/groups_repository.dart';
+import '../../../../data/repositories/friends/friends_repository.dart';
+import '../../../../data/repositories/groups/groups_repository.dart';
 import '../view_models/groups_view_model.dart';
 import 'create_group_dialog.dart';
 import 'groups_header.dart';
-import 'group_details_page.dart';
-import 'groups_content.dart';
+import 'group_details/group_details_page.dart';
+import 'groups_content/groups_content.dart';
 
 class GroupsTab extends StatefulWidget {
   const GroupsTab({super.key});

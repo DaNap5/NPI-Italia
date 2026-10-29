@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../data/repositories/friends/friends_repository.dart';
-import '../../../data/repositories/groups/groups_repository.dart';
-import '../../../data/repositories/user/user_repository.dart';
+import '../../../../data/repositories/friends/friends_repository.dart';
+import '../../../../data/repositories/groups/groups_repository.dart';
+import '../../../../data/repositories/user/user_repository.dart';
 
 class GroupsViewModel extends ChangeNotifier {
   GroupsViewModel({
