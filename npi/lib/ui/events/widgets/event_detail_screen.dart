@@ -1,14 +1,12 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
 
 import 'event_detail_content.dart';
+import 'event_share_options.dart';
+import '../../../utils/utils.dart';
 
 /// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {
@@ -59,82 +57,6 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     }
   }
 
-  // TASK-39: Lógica de compartición nativa
-  void _shareEvent(Event event) {
-    final String urlText =
-        (event.url != null && event.url.toString().isNotEmpty)
-        ? '\nMás info: ${event.url}'
-        : '';
-
-    final String shareText =
-        '¡Hola! Te comparto este evento:\n\n'
-        '📌 ${event.title}\n'
-        '📅 ${_formatDate(event.date)}\n'
-        '📝 ${event.description}'
-        '$urlText';
-
-    Share.share(shareText, subject: 'Evento: ${event.title}');
-  }
-
-  // TASK-39: Modal para mostrar QR y opción de Share Plus
-  void _showShareOptions(BuildContext context, Event event) {
-    // Creamos el JSON manualmente para no depender de si tu modelo real tiene o no toJson()
-    final String eventJson = jsonEncode({
-      'id': event.id,
-      'title': event.title,
-      'description': event.description,
-      'location': event.location,
-      'date': event.date.toIso8601String(),
-      'url': event.url?.toString() ?? '',
-    });
-
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Compartir Evento',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 10),
-              const Text('Escanea este QR (Offline) o compártelo online:'),
-              const SizedBox(height: 20),
-              // Generación de QR (Formato JSON)
-              QrImageView(
-                data: eventJson,
-                version: QrVersions.auto,
-                size: 180.0,
-                backgroundColor: Colors.white,
-              ),
-              const SizedBox(height: 20),
-              // Botón de Compartir Nativo (WhatsApp, Telegram, etc.)
-              ElevatedButton.icon(
-                icon: const Icon(Icons.share),
-                label: const Text('Compartir por WhatsApp / Redes'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 50),
-                  backgroundColor: Colors.indigo,
-                  foregroundColor: Colors.white,
-                ),
-                onPressed: () {
-                  Navigator.pop(context); // Cierra el modal
-                  _shareEvent(event); // Llama a share_plus pasándole el evento
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return FutureBuilder<Event?>(
@@ -169,7 +91,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               IconButton(
                 icon: const Icon(Icons.share),
                 tooltip: 'Compartir con amigo',
-                onPressed: () => _showShareOptions(context, event),
+                onPressed: () => showEventShareOptions(context, event),
               ),
             ],
           ),
@@ -190,19 +112,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           floatingActionButton: FloatingActionButton.extended(
             icon: const Icon(Icons.share),
             label: const Text('Compartir'),
-            onPressed: () => _showShareOptions(context, event),
+            onPressed: () => showEventShareOptions(context, event),
           ),
         );
       },
     );
-  }
-
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-
-    return '$day/$month/${date.year} · $hour:$minute';
   }
 }
