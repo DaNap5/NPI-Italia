@@ -43,13 +43,16 @@ El calendario permite consultar las lecciones del curso del usuario para una fec
 
 Los datos de demostración usan fechas fijas para el semestre septiembre de 2026–enero de 2027: Fundamentos de Programación (lunes), Álgebra Lineal (miércoles), Estructura de Datos (martes) y Sistemas Operativos (viernes). Son horarios ilustrativos, no el horario oficial de la universidad.
 
-## 5. Horarios de Ejemplo Preparados
+## 5. Vistas del calendario y navegación
+Los usuarios registrados acceden desde «Ver mi calendario». La pantalla permite alternar entre semana y mes, avanzar o retroceder en el periodo y muestra siempre las fechas consultadas. En la vista semanal se listan los siete días; en la mensual se puede seleccionar un día para consultar sus compromisos. El selector de curso se mantiene como mecanismo provisional: el perfil aún no almacena un `courseId` estructurado.
+
+## 6. Horarios de Ejemplo Preparados
 Se han definido compromisos de prueba para dos cursos distintos de la ETSIIT:
 * **Curso 1º GII (`GII_1`):** Fundamentos de Programación, Álgebra, Estructura de Computadores.
 * **Curso 2º GII (`GII_2`):** Estructura de Datos, Algorítmica, Sistemas Operativos.
 
 ---
 
-## 6. Limitaciones Conocidas
+## 7. Limitaciones Conocidas
 1. **Persistencia:** Los datos de prueba se cargan desde un repositorio en memoria (`CalendarRepository`).
 2. **Recurrencia:** El modelo de demostración cubre series semanales sencillas; no contempla excepciones, festivos ni cambios puntuales de horario.
