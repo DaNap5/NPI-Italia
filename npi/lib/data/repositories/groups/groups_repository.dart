@@ -139,8 +139,8 @@ class GroupsRepository {
       return creator is String &&
           groupName is String &&
           _sameUsername(creator, currentUsername) &&
-          groupName.trim().toLowerCase() ==
-              trimmedName.toLowerCase();
+          groupName.trim() ==
+              trimmedName;
     });
 
     if (duplicateName) {
