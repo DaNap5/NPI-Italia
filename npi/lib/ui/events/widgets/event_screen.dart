@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:npi/ui/events/widgets/my_events/my_events_tab.dart';
 
 import '../../../data/repositories/events_repository.dart';
-import '../view_models/events_view_model.dart';
+import '../view_models/discover_events_view_model.dart';
 import './event_discover_tab.dart';
 
 class EventsMainPage extends StatefulWidget {
@@ -19,14 +19,14 @@ class EventsMainPage extends StatefulWidget {
 }
 
 class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProviderStateMixin{
-  late final EventsViewModel _viewModel;
+  late final DiscoverEventsViewModel _viewModel;
   late final TabController _tabController;
 
   @override
   void initState() {
     super.initState();
 
-    _viewModel = EventsViewModel(
+    _viewModel = DiscoverEventsViewModel(
       eventsRepository: const EventsRepository(),
     );
 

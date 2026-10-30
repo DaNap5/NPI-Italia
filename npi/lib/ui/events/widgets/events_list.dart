@@ -1,5 +1,6 @@
 // Creates a card for each event on a given list of events
 import 'package:flutter/material.dart';
+import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 import 'package:npi/ui/events/view_models/events_view_model.dart';
 import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
 
@@ -10,9 +11,15 @@ import 'event_detail_screen.dart';
 class EventsList extends StatelessWidget {
   EventsList({
     super.key,
-    required this._viewModel
+    required this._viewModel,
   }){
-    events = _viewModel.events;
+    List<Event>? loaded =_viewModel.events;
+    if(loaded == null){
+      events = [];
+    }else{
+      events = loaded;
+    }
+    
   }
 
   late final List<Event> events;

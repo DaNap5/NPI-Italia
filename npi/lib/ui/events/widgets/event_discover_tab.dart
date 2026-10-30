@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/events_repository.dart';
-import 'package:npi/ui/events/view_models/events_view_model.dart';
+import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 
 import 'package:npi/ui/events/widgets/events_list.dart';
 
@@ -16,13 +16,13 @@ class EventDiscoverTab extends StatefulWidget{
 }
 
 class _EventDiscoverTabState extends State<EventDiscoverTab>{
-  late final EventsViewModel _viewModel;
+  late final DiscoverEventsViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
 
-    _viewModel = EventsViewModel(
+    _viewModel = DiscoverEventsViewModel(
       eventsRepository: const EventsRepository(),
     );
 

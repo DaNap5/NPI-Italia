@@ -2,11 +2,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/events_repository.dart';
-import 'package:npi/domain/models/event.dart';
-import 'package:npi/ui/events/view_models/events_view_model.dart';
-
 import 'package:npi/ui/events/widgets/events_list.dart';
 import 'package:npi/ui/events/widgets/my_events/my_events_empty_states.dart';
+
+import '../../view_models/my_events_view_model.dart';
 
 class MyEventsTab extends StatefulWidget{
 
@@ -18,17 +17,16 @@ class MyEventsTab extends StatefulWidget{
 }
 
 class _MyEventsTabState extends State<MyEventsTab>{
-  late final EventsViewModel _viewModel;
+  late final MyEventsViewModel _viewModel;
 
   @override
   void initState() {
     super.initState();
 
-    _viewModel = EventsViewModel(
+    _viewModel = MyEventsViewModel(
       eventsRepository: const EventsRepository(),
     );
 
-    _viewModel.loadEvents();
     _viewModel.loadActiveUserEvents();
   }
 
@@ -58,7 +56,7 @@ class _MyEventsTabState extends State<MyEventsTab>{
                   ),
                   const SizedBox(height: 8),
                   FilledButton(
-                    onPressed: _viewModel.loadEvents,
+                    onPressed: _viewModel.getActiveUserEvents,
                     child: const Text('Reintentar'),
                   ),
                 ],
@@ -66,18 +64,17 @@ class _MyEventsTabState extends State<MyEventsTab>{
             );
           }
 
-          List<Event>? events = _viewModel.userEvents;
 
 
           //TODO: Sería mejor gestionar esto como errores en vez de distinguir por tipo de retorno, no es intuitivo ahora mismo
           //* maybe con un try catch o similares
-          if(events == null){
+          if(_viewModel.events == null){
             return UnregisteredUserEmptyState();
           }
-          if (events.isEmpty){
+          if (_viewModel.events!.isEmpty){
             return NoEventsEmptyState();
           }
-          return EventsList(viewModel: _viewModel,);
+          return EventsList(viewModel: _viewModel);
         },
       ),
     );
