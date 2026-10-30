@@ -1,9 +1,10 @@
 // Creates the events page
 import 'package:flutter/material.dart';
+import 'package:npi/ui/events/widgets/my_events/my_events_tab.dart';
 
 import '../../../data/repositories/events_repository.dart';
 import '../view_models/events_view_model.dart';
-import 'events_list.dart';
+import './event_discover_tab.dart';
 
 class EventsMainPage extends StatefulWidget {
   const EventsMainPage({
@@ -17,8 +18,9 @@ class EventsMainPage extends StatefulWidget {
   State<EventsMainPage> createState() => _EventsMainPageState();
 }
 
-class _EventsMainPageState extends State<EventsMainPage> {
+class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProviderStateMixin{
   late final EventsViewModel _viewModel;
+  late final TabController _tabController;
 
   @override
   void initState() {
@@ -29,11 +31,17 @@ class _EventsMainPageState extends State<EventsMainPage> {
     );
 
     _viewModel.loadEvents();
+
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+    );
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
+    _tabController.dispose();
     super.dispose();
   }
 
@@ -42,38 +50,26 @@ class _EventsMainPageState extends State<EventsMainPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Eventos'),
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: const [
+            Tab(
+              icon: Icon(Icons.people_outline),
+              text: 'Nuevos eventos',
+            ),
+            Tab(
+              icon: Icon(Icons.groups_outlined),
+              text: 'Mis eventos',
+            ),
+          ],
+        ),
       ),
-      body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, child) {
-          if (_viewModel.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
-          }
-
-          if (_viewModel.error != null) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    'No se pudieron cargar los eventos.',
-                  ),
-                  const SizedBox(height: 8),
-                  FilledButton(
-                    onPressed: _viewModel.loadEvents,
-                    child: const Text('Reintentar'),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return EventsList(
-            events: _viewModel.events,
-          );
-        },
+      body: TabBarView(
+        controller: _tabController,
+        children: const [
+          EventDiscoverTab(),
+          MyEventsTab()          
+        ],
       ),
     );
   }

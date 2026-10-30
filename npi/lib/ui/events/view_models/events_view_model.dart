@@ -7,18 +7,21 @@ import '../../../domain/models/event.dart';
 class EventsViewModel with ChangeNotifier {
   EventsViewModel({
     required EventsRepository eventsRepository,
-    UserRepository? userAccounts,
+    UserRepository? userRepository,
+  // ignore: prefer_initializing_formals
   }) : _eventsRepository = eventsRepository,
-   _userAccounts = userAccounts ?? UserRepository();
+   _userRepository = userRepository ?? UserRepository();
 
   final EventsRepository _eventsRepository;
-  final UserRepository _userAccounts;
+  final UserRepository _userRepository;
 
   List<Event> _events = [];
+  List<Event>? _userEvents;
   bool _isLoading = false;
   Object? _error;
 
   List<Event> get events => _events;
+  List<Event>? get userEvents => _userEvents;
   bool get isLoading => _isLoading;
   Object? get error => _error;
 
@@ -34,7 +37,7 @@ class EventsViewModel with ChangeNotifier {
         _events = _sortChronologically(loadedEvents);
       } else {
         // Usuario registrado: recuperar sus preferencias.
-        final user = await _userAccounts.obtainUserPerUsername(username);
+        final user = await _userRepository.obtainUserPerUsername(username);
 
         final rawPreferences = user?['categorias_preferidas'];
 
@@ -57,6 +60,40 @@ class EventsViewModel with ChangeNotifier {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  //TODO IF we have enough time, maybe we should create a new viewModel for myEvents
+  Future<void> loadActiveUserEvents() async{
+    _userEvents = await getActiveUserEvents();
+  }
+
+  Future<List<Event>?> getActiveUserEvents() async{
+    _isLoading = true;
+    notifyListeners();
+
+    String? username = await _userRepository.getUserSession();
+
+    List<Event>? user_events= await getUserEvents(username); 
+    
+
+    _isLoading = false;
+    notifyListeners();
+
+    return user_events;
+  }
+
+  Future<List<Event>?> getUserEvents(String? username) async{
+
+    if(username == null) return null;
+
+    final Set<String>? user_events = (await _userRepository.getUserEventIDs(username))?.toSet();
+
+    if(user_events == null){
+      return [];
+    }
+
+    return events.where((element) => user_events.contains(element.id)).toList();
+
   }
 
   List<Event> _sortChronologically(List<Event> events) {
@@ -99,7 +136,7 @@ class EventsViewModel with ChangeNotifier {
     return sortedEvents;
   }
 
-   EventCategory? _parseCategory(String value) {
+  EventCategory? _parseCategory(String value) {
     final normalized = value.trim().toLowerCase();
 
     // Primero intenta encontrar el nombre del enum.
