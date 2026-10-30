@@ -12,7 +12,7 @@ class CalendarScreen extends StatefulWidget {
 
   const CalendarScreen({
     super.key,
-    this.userCourseId = 'GII_1',
+    this.userCourseId = 'GII_1', // Por defecto 1º GII
     this.viewModel,
     this.initialDate,
   });
