@@ -64,7 +64,7 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
           }
 
           return EventsList(
-            events: _viewModel.events,
+            viewModel: _viewModel,
           );
         },
       ),

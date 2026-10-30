@@ -77,7 +77,7 @@ class _MyEventsTabState extends State<MyEventsTab>{
           if (events.isEmpty){
             return NoEventsEmptyState();
           }
-          return EventsList(events: events);
+          return EventsList(viewModel: _viewModel,);
         },
       ),
     );

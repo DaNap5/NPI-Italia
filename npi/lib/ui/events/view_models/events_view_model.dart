@@ -1,5 +1,6 @@
 // This file implements View Model of Events Module
 import 'package:flutter/foundation.dart';
+import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
 import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
