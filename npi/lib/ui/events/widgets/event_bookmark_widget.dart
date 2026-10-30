@@ -27,7 +27,7 @@ class BookmarkError extends BookmarkState {
 }
 
 class BookmarkDontShow extends BookmarkState{
-
+  const BookmarkDontShow();
 }
 
 // --- WIDGET ---

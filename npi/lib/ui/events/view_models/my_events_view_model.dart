@@ -21,6 +21,9 @@ class MyEventsViewModel with ChangeNotifier implements EventsViewModel{
   Object? _error;
 
   @override
+  bool get showBookmarks => false;
+
+  @override
   List<Event>? get events => _userEvents;
   bool get isLoading => _isLoading;
   Object? get error => _error;

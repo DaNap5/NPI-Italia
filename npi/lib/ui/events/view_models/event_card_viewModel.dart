@@ -1,16 +1,19 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
 import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
 
 class EventCardViewModel with ChangeNotifier {
   EventCardViewModel({
-    required String eventId,
-    UserRepository? userRepository,
-  })  : _eventId = eventId,
-        _userRepository = userRepository ?? UserRepository();
+    required this. _eventId,
+    required this.showBookmarks,
+  });
+
 
   final String _eventId;
-  final UserRepository _userRepository;
+  final bool showBookmarks;
+  final UserRepository _userRepository = UserRepository();
 
   BookmarkState _bookmarkState = const BookmarkNotSaved();
   BookmarkState get bookmarkState => _bookmarkState;
@@ -21,6 +24,11 @@ class EventCardViewModel with ChangeNotifier {
       final String? username = await _userRepository.getUserSession();
       if (username == null || username.trim().isEmpty) {
         _bookmarkState = const BookmarkUnregistered();
+        return;
+      }
+
+      if(!showBookmarks){
+        _bookmarkState = const BookmarkDontShow();
         return;
       }
 
@@ -47,11 +55,15 @@ class EventCardViewModel with ChangeNotifier {
     final previousState = _bookmarkState;
     _bookmarkState = const BookmarkSaving();
     notifyListeners();
-
     try {
       final String? username = await _userRepository.getUserSession();
       if (username == null || username.trim().isEmpty) {
         _bookmarkState = const BookmarkUnregistered();
+        return;
+      }
+
+      if(!showBookmarks){
+        _bookmarkState = const BookmarkDontShow();
         return;
       }
 

@@ -10,10 +10,12 @@ class EventCard extends StatefulWidget {
   const EventCard({
     super.key,
     required this.event,
+    this.showBookmarks = true,
     this.onTap,
   });
 
   final Event event;
+  final bool showBookmarks;
   final VoidCallback? onTap; // Callback function that is called when the card is tapped. It is optional and can be null.
 
   @override
@@ -26,7 +28,10 @@ class _EventCardState extends State<EventCard> {
   @override
   void initState() {
     super.initState();
-    _viewModel = EventCardViewModel(eventId: widget.event.id);
+    _viewModel = EventCardViewModel(
+      eventId: widget.event.id, 
+      showBookmarks: widget.showBookmarks,
+      );
     _viewModel.loadBookmarkState();
   }
 

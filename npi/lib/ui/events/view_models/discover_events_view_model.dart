@@ -26,6 +26,9 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
   Object? get error => _error;
 
   @override
+  bool get showBookmarks => true;
+
+  @override
   Future<void> loadEvents() async {
     _isLoading = true;
     _error = null;
