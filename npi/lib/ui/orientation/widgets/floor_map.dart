@@ -19,10 +19,14 @@ class FloorMap extends StatelessWidget {
     required this.asset,
     required this.label,
     required this.zones,
+    this.onLibraryTap,
+    this.selectedZoneId,
   });
   final String asset;
   final String label;
   final List<MapZone> zones;
+  final VoidCallback? onLibraryTap;
+  final String? selectedZoneId;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -37,29 +41,45 @@ class FloorMap extends StatelessWidget {
             gaplessPlayback: true,
             semanticLabel: label,
           ),
-          IgnorePointer(child: CustomPaint(painter: ZonePainter(zones, rect))),
+          IgnorePointer(
+            child: CustomPaint(
+              painter: ZonePainter(zones, rect, selectedZoneId: selectedZoneId),
+            ),
+          ),
           for (final zone in zones)
             Positioned(
-              left: projectMapPoint(rect, zone.marker).dx - 12,
-              top: projectMapPoint(rect, zone.marker).dy - 12,
+              left: projectMapPoint(rect, zone.marker).dx - 24,
+              top: projectMapPoint(rect, zone.marker).dy - 24,
               child: Semantics(
                 label: '${zone.number}. ${zone.name}',
-                child: Container(
-                  key: ValueKey('zone-marker-${zone.id}'),
-                  width: 24,
-                  height: 24,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: zone.color,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
-                  ),
-                  child: Text(
-                    '${zone.number}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 13,
+                button: zone.id == 'biblioteca' && onLibraryTap != null,
+                selected: zone.id == selectedZoneId,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(24),
+                  onTap: zone.id == 'biblioteca' ? onLibraryTap : null,
+                  child: SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Center(
+                      child: Container(
+                        key: ValueKey('zone-marker-${zone.id}'),
+                        width: 24,
+                        height: 24,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: zone.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Text(
+                          '${zone.number}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -85,7 +105,8 @@ Path zonePath(MapZone zone, Rect imageRect) {
 }
 
 class ZonePainter extends CustomPainter {
-  ZonePainter(this.zones, this.imageRect);
+  ZonePainter(this.zones, this.imageRect, {this.selectedZoneId});
+  final String? selectedZoneId;
   final List<MapZone> zones;
   final Rect imageRect;
 
@@ -95,13 +116,19 @@ class ZonePainter extends CustomPainter {
     canvas.clipRect(imageRect);
     for (final zone in zones) {
       final path = zonePath(zone, imageRect);
-      canvas.drawPath(path, Paint()..color = zone.color.withValues(alpha: .25));
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = zone.color.withValues(
+            alpha: zone.id == selectedZoneId ? .4 : .25,
+          ),
+      );
       canvas.drawPath(
         path,
         Paint()
           ..color = zone.color.withValues(alpha: .8)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
+          ..strokeWidth = zone.id == selectedZoneId ? 2 : 1,
       );
     }
     canvas.restore();
@@ -109,5 +136,7 @@ class ZonePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant ZonePainter oldDelegate) =>
-      oldDelegate.zones != zones || oldDelegate.imageRect != imageRect;
+      oldDelegate.zones != zones ||
+      oldDelegate.imageRect != imageRect ||
+      oldDelegate.selectedZoneId != selectedZoneId;
 }

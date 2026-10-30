@@ -8,6 +8,7 @@ import 'package:npi/ui/orientation/data/fourth_floor_zones.dart';
 import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
 import 'package:npi/ui/orientation/models/map_zone.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
+import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
 
 /// Ordered levels share the same framing, so the viewport can remain fixed.
 const orientationFloors = <({String name, String asset})>[
@@ -31,6 +32,7 @@ class _InsideViewState extends State<InsideView> {
   final _transformation = TransformationController();
   int _floorIndex = 1;
   bool _preloaded = false;
+  MapZone? _selectedZone;
 
   @override
   void didChangeDependencies() {
@@ -47,6 +49,52 @@ class _InsideViewState extends State<InsideView> {
   void dispose() {
     _transformation.dispose();
     super.dispose();
+  }
+
+  Future<void> _openLibrary() async {
+    if (_selectedZone != null) return;
+    final zone = firstFloorZones.first;
+    setState(() => _selectedZone = zone);
+    try {
+      await showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: 'Cerrar información',
+        barrierColor: Colors.black54,
+        transitionDuration: const Duration(milliseconds: 250),
+        pageBuilder: (dialogContext, animation, secondaryAnimation) => SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: (constraints.maxWidth * .85).clamp(0.0, 360.0),
+                height: constraints.maxHeight,
+                child: ZoneInfoPanel(
+                  zone: zone,
+                  onClose: () => Navigator.of(dialogContext).pop(),
+                ),
+              ),
+            ),
+          ),
+        ),
+        transitionBuilder: (context, animation, secondaryAnimation, child) =>
+            SlideTransition(
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(1, 0),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+              child: child,
+            ),
+      );
+    } finally {
+      if (mounted) setState(() => _selectedZone = null);
+    }
   }
 
   @override
@@ -78,6 +126,8 @@ class _InsideViewState extends State<InsideView> {
                       asset: 'assets/orientation/${floor.asset}',
                       label: 'ETSIIT: planta ${floor.name}',
                       zones: zones,
+                      selectedZoneId: _selectedZone?.id,
+                      onLibraryTap: _openLibrary,
                     ),
                   ),
                 ),
@@ -120,8 +170,10 @@ class _InsideViewState extends State<InsideView> {
                     label: floor.name,
                     semanticFormatterCallback: (value) =>
                         orientationFloors[value.round()].name,
-                    onChanged: (value) =>
-                        setState(() => _floorIndex = value.round()),
+                    onChanged: (value) => setState(() {
+                      _floorIndex = value.round();
+                      _selectedZone = null;
+                    }),
                   ),
                   TextButton.icon(
                     onPressed: () => _transformation.value = Matrix4.identity(),
