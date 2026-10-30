@@ -11,8 +11,6 @@ class EventsRepository {
   const EventsRepository();
   static final String assetPath = "assets/expanded_events.csv";
 
-
-
   Future<List<Event>> getEvents() async {
     List<Event> eventsList = await readCSV();
     return List.unmodifiable(eventsList);
@@ -36,8 +34,16 @@ class EventsRepository {
     );
   }
 
-Future<List<Event>> readCSV() async {
+  Future<List<Event>> readCSV() async {
+    try {
+      //Read raw string content
+      final String rawContent = await rootBundle.loadString(assetPath);
+      //Parse CSV
+      final List<List<dynamic>> rows = csv().decode(rawContent);
+      //Return empty list if the file has no data
+      if (rows.isEmpty) return [];
 
+<<<<<<< HEAD
   try {
     //Read raw string content
     final String rawContent = await rootBundle.loadString(assetPath);
@@ -51,8 +57,13 @@ Future<List<Event>> readCSV() async {
   } catch (e) {
     debugPrint(e.toString());
     throw FormatException('Failed to parse CSV file at $assetPath:$e');
+=======
+      //Skip header row and convert remaining rows to Event instances
+      return rows.skip(1).map((row) => Event.fromCsvRow(row)).toList();
+    } catch (e) {
+      debugPrint(e.toString());
+      throw FormatException('Failed to parse CSV file at $assetPath:$e');
+    }
+>>>>>>> 4d0126adba952a3a1c10970cec5bc28672d1bf18
   }
-}
-
-
 }

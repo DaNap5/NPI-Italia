@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/timetables/widgets/timetables_screen.dart';
+import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
-import 'package:npi/ui/orientation/widgets/orientation_screen.dart';
+import 'package:npi/ui/orientation/orientation_page.dart';
 
 class ModulesButton extends StatelessWidget {
   final String? username;
 
-  const ModulesButton({
-    super.key,
-    required this.username,
-  });
+  const ModulesButton({super.key, required this.username});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +25,7 @@ class ModulesButton extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) =>
-                      SchedulesMainPage(username: username),
+                      CalendarScreen(),
                 ),
               );
             },
@@ -47,8 +44,7 @@ class ModulesButton extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      EventsMainPage(username: username),
+                  builder: (context) => EventsMainPage(username: username),
                 ),
               );
             },
@@ -67,8 +63,7 @@ class ModulesButton extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                      OrientationMainPage(username: username),
+                  builder: (context) => OrientationPage(username: username),
                 ),
               );
             },
