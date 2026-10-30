@@ -1,8 +1,6 @@
 // Creates a card for each event on a given list of events
 import 'package:flutter/material.dart';
-import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 import 'package:npi/ui/events/view_models/events_view_model.dart';
-import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
 
 import '../../../domain/models/event.dart';
 import 'event_card.dart';
