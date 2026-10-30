@@ -1,4 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
+import 'package:npi/ui/orientation/data/basement_zones.dart';
+import 'package:npi/ui/orientation/data/first_floor_zones.dart';
+import 'package:npi/ui/orientation/data/second_floor_zones.dart';
+import 'package:npi/ui/orientation/data/third_floor_zones.dart';
+import 'package:npi/ui/orientation/data/fourth_floor_zones.dart';
+import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
+import 'package:npi/ui/orientation/models/map_zone.dart';
+import 'package:npi/ui/orientation/widgets/floor_map.dart';
 
 /// Ordered levels share the same framing, so the viewport can remain fixed.
 const orientationFloors = <({String name, String asset})>[
@@ -43,6 +52,16 @@ class _InsideViewState extends State<InsideView> {
   @override
   Widget build(BuildContext context) {
     final floor = orientationFloors[_floorIndex];
+    final zones = switch (_floorIndex) {
+      0 => basementZones,
+      1 => groundFloorZones,
+      2 => firstFloorZones,
+      3 => secondFloorZones,
+      4 => thirdFloorZones,
+      5 => fourthFloorZones,
+      6 => fifthFloorZones,
+      _ => const <MapZone>[],
+    };
     return Scaffold(
       appBar: AppBar(title: const Text('Vista superior de la ETSIIT')),
       body: SafeArea(
@@ -55,14 +74,33 @@ class _InsideViewState extends State<InsideView> {
                   minScale: 1,
                   maxScale: 4,
                   child: SizedBox.expand(
-                    child: Image.asset(
-                      'assets/orientation/${floor.asset}',
-                      fit: BoxFit.contain,
-                      gaplessPlayback: true,
-                      semanticLabel: 'ETSIIT: planta ${floor.name}',
+                    child: FloorMap(
+                      asset: 'assets/orientation/${floor.asset}',
+                      label: 'ETSIIT: planta ${floor.name}',
+                      zones: zones,
                     ),
                   ),
                 ),
+              ),
+            ),
+            SizedBox(
+              height: 36,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                children: [
+                  for (final zone in zones)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16),
+                      child: Row(
+                        children: [
+                          Icon(Icons.circle, size: 12, color: zone.color),
+                          const SizedBox(width: 6),
+                          Text('${zone.number}. ${zone.name}'),
+                        ],
+                      ),
+                    ),
+                ],
               ),
             ),
             Padding(
