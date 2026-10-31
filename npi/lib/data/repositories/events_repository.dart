@@ -50,4 +50,9 @@ class EventsRepository {
       throw FormatException('Failed to parse CSV file at $assetPath:$e');
     }
   }
+<<<<<<< Updated upstream
 }
+=======
+}
+
+>>>>>>> Stashed changes

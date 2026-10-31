@@ -34,7 +34,8 @@ void main() {
       const MaterialApp(home: Scaffold(body: LoggedInButtons(username: 'ana'))),
     );
 
-    await tester.tap(find.text('Ver mi calendario'));
+    // L'istruzione di tap è stata aggiornata per cercare il pulsante "Horarios"
+    await tester.tap(find.text('Horarios'));
     await tester.pumpAndSettle();
 
     expect(find.text('Mi calendario'), findsOneWidget);
