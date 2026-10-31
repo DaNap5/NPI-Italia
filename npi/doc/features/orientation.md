@@ -32,7 +32,42 @@ Android fine/coarse location permissions are declared in `android/app/src/main/A
 
 Indoor floor maps, selectable zones, building information and step-by-step routing are not implemented. Location-dependent home screens and gesture interactions are also proposals, described in [Gestures / interactions](https://npi-ugr-international.atlassian.net/wiki/spaces/NPI/pages/11272193/).
 
-Local reference notes and floor images may be present in `for_ai/notas_orientacion/`; that directory was untracked during this documentation review. They are design inputs, not packaged application assets or a delivered feature. This guide does not depend on them being available in a fresh clone.
+## Proposed map and indoor navigation flow
+
+The following design preserves the original orientation planning notes. It is a proposal for future implementation, not current application behaviour. The referenced floor images have been removed; suitable assets would need to be supplied before implementing the visual design.
+
+### Choosing a view
+
+| Location availability / proximity | Proposed view |
+|---|---|
+| GPS unavailable | Ask the user to choose the overhead floor map or the nearby-building view |
+| GPS available, inside the ETSIIT area | Show the overhead floor map |
+| GPS available, nearby | Show ETSIIT and neighbouring buildings; selecting a building draws a mock route arrow towards it |
+| GPS available, far away | Show mock directions towards La Chana |
+
+Both the nearby-building and far-away views should offer a “View ETSIIT map” button that opens the overhead floor map regardless of the user's location. The original notes do not define numerical distance thresholds for these views.
+
+### Overhead floor map and points of interest
+
+Show static floor images as layers, with a slider to select floors. Colour-coded zones identify building sections or points of interest. Each zone has a button that opens an information panel containing text and/or an image, plus a “How to get there” action.
+
+### Indoor directions
+
+When the user requests directions to a zone:
+
+1. Ask them to select their starting position on the map. GPS-based suggestions may be offered as mocked options; this does not assume GPS can determine the user's exact indoor position or floor.
+2. Show a route with a text list of steps and the corresponding floor layers.
+3. Keep the current step's floor opaque and make the other floors transparent. Keep the route arrow fixed across the 3D view and highlight the current instruction in bold.
+4. Provide a “Next step” button to advance the highlighted instruction and, when needed, change which floor is opaque. The route arrow and overall map remain stable between steps.
+
+For example, a route from floor 4 of building A to floor 3 of building B, connected by corridor A–B, could show:
+
+1. Take the lift from floor 4 of building A down to floor 0 of building A.
+2. Follow corridor A–B.
+3. Arrive at floor 0 of building B.
+4. Go up to floor 3 of building B.
+
+These notes specify the intended presentation and interaction. Route calculation, map assets and the representation of building connections remain to be implemented.
 
 ## Verification
 
