@@ -175,6 +175,17 @@ void main() {
       });
       await tester.tap(find.widgetWithIcon(IconButton, Icons.close));
       await tester.pumpAndSettle();
+      if (size.width > size.height) {
+        await tester.runAsync(() async {
+          final boundary =
+              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          final image = await boundary.toImage();
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await File('/tmp/orientation-compact-landscape.png')
+              .writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
     }
   }, skip: !const bool.fromEnvironment('PANEL_PREVIEW'));
 }

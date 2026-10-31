@@ -79,7 +79,12 @@ void main() {
       await tester.pumpWidget(const MaterialApp(home: InsideView()));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      expect(find.text('Restablecer vista').hitTestable(), findsOneWidget);
+      expect(
+        size.width > size.height
+            ? find.byKey(const ValueKey('reset-map-view')).hitTestable()
+            : find.text('Restablecer vista').hitTestable(),
+        findsOneWidget,
+      );
     }
   });
 }
