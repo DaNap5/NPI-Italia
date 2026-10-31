@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'period_navigation_widget.dart';
-import '../calendar_screen.dart' show CalendarDisplayMode; ///enum CalendarDisplayMode { week, month }
+import 'calendar_screen.dart' show CalendarDisplayMode; ///enum CalendarDisplayMode { week, month }
 
 class CalendarHeader extends StatelessWidget {
   // =====================================================================

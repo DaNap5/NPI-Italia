@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:npi/domain/models/commitment.dart';
-import 'package:npi/ui/calendar/widgets/utils/calendar_utils.dart';
+import 'utils/calendar_utils.dart';
 
 class CommitmentCard extends StatelessWidget {
   final Commitment commitment;

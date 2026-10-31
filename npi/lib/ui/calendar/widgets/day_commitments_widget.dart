@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../domain/models/commitment.dart';
-import '../../utils/calendar_utils.dart';
+import 'package:npi/domain/models/commitment.dart';
+import 'utils/calendar_utils.dart';
 import 'commitment_card.dart';
 
 class DayCommitmentsWidget extends StatelessWidget {
