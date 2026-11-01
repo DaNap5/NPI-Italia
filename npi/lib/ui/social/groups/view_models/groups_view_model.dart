@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../../domain/models/group.dart';
 import '../../../../data/repositories/friends/friends_repository.dart';
 import '../../../../data/repositories/groups/groups_repository.dart';
 import '../../../../data/repositories/user/user_repository.dart';
@@ -9,9 +10,9 @@ class GroupsViewModel extends ChangeNotifier {
     required GroupsRepository groupsRepository,
     FriendsRepository? friendsRepository,
     UserRepository? userRepository,
-  }) : _groupsRepository = groupsRepository,
-      _friendsRepository = friendsRepository ?? FriendsRepository(),
-      _userRepository = userRepository ?? UserRepository();
+  })  : _groupsRepository = groupsRepository,
+        _friendsRepository = friendsRepository ?? FriendsRepository(),
+        _userRepository = userRepository ?? UserRepository();
 
   final UserRepository _userRepository;
   final GroupsRepository _groupsRepository;
@@ -20,7 +21,7 @@ class GroupsViewModel extends ChangeNotifier {
   String? _currentUsername;
   String? get currentUsername => _currentUsername;
 
-  List<Map<String, dynamic>> _groups = [];
+  List<Group> _groups = [];
   List<Map<String, dynamic>> _friends = [];
 
   bool _isLoading = false;
@@ -31,20 +32,14 @@ class GroupsViewModel extends ChangeNotifier {
 
   Object? _error;
 
-  List<Map<String, dynamic>> get groups =>
-      List.unmodifiable(_groups);
-
-  List<Map<String, dynamic>> get friends =>
-      List.unmodifiable(_friends);
+  List<Group> get groups => List.unmodifiable(_groups);
+  List<Map<String, dynamic>> get friends => List.unmodifiable(_friends);
 
   bool get isLoading => _isLoading;
-
   bool get isLoadingFriends => _isLoadingFriends;
-
   bool get isCreating => _isCreating;
 
-  Set<String> get updatingGroups =>
-      Set.unmodifiable(_updatingGroups);
+  Set<String> get updatingGroups => Set.unmodifiable(_updatingGroups);
 
   Object? get error => _error;
 

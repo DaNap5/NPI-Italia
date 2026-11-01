@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../domain/models/group.dart';
 import '../../view_models/groups_view_model.dart';
 import 'group_card.dart';
 import 'groups_empty_state.dart';
@@ -14,7 +15,7 @@ class GroupsContent extends StatelessWidget {
   });
 
   final GroupsViewModel viewModel;
-  final ValueChanged<Map<String, dynamic>> onGroupTap;
+  final ValueChanged<Group> onGroupTap;
   final VoidCallback onRetry;
   final String Function(Object error) errorMessage;
 
@@ -76,7 +77,7 @@ class GroupsContent extends StatelessWidget {
             final group = viewModel.groups[index];
 
             return GroupCard(
-              name: group['name']?.toString() ?? '',
+              name: group.name,
               onTap: () => onGroupTap(group),
             );
           },

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../../domain/models/group.dart';
 import '../../view_models/groups_view_model.dart';
 import 'add_group_members_dialog.dart';
 import 'group_actions_section.dart';
@@ -13,7 +14,7 @@ class GroupDetailsPage extends StatefulWidget {
     required this.viewModel,
   });
 
-  final Map<String, dynamic> group;
+  final Group group;
   final GroupsViewModel viewModel;
 
   @override
@@ -26,11 +27,11 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
 
   GroupsViewModel get _viewModel => widget.viewModel;
 
-  Map<String, dynamic> get _currentGroup {
-    final groupId = widget.group['id']?.toString();
+  Group get _currentGroup {
+    final groupId = widget.group.id;
 
     for (final group in _viewModel.groups) {
-      if (group['id']?.toString() == groupId) {
+      if (group.id == groupId) {
         return group;
       }
     }
@@ -39,7 +40,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
   }
 
   bool get _isCreator {
-    final creator = _currentGroup['creator']?.toString() ?? '';
+    final creator = _currentGroup.creator;
     final username = _viewModel.currentUsername ?? '';
 
     return creator.trim() ==
@@ -80,10 +81,7 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
 
     if (!mounted) return;
 
-    final currentMembers = List<String>.from(
-      (_currentGroup['members'] as List? ?? [])
-          .whereType<String>(),
-    );
+    final currentMembers = _currentGroup.members;
 
     final normalizedMembers = currentMembers
         .map((member) => member.trim())
@@ -120,9 +118,9 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       return;
     }
 
-    final groupId = _currentGroup['id']?.toString();
+    final groupId = _currentGroup.id;
 
-    if (groupId == null || groupId.isEmpty) {
+    if (groupId.isEmpty) {
       _showMessage('No se ha podido identificar el grupo.');
       return;
     }
@@ -189,9 +187,9 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
 
     if (!mounted || confirmed != true) return;
 
-    final groupId = _currentGroup['id']?.toString();
+    final groupId = _currentGroup.id;
 
-    if (groupId == null || groupId.isEmpty) {
+    if (groupId.isEmpty) {
       _showMessage('No se ha podido identificar el grupo.');
       return;
     }
@@ -227,14 +225,6 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
       builder: (context, _) {
         final group = _currentGroup;
 
-        final name = group['name']?.toString() ?? '';
-        final creator = group['creator']?.toString() ?? '';
-
-        final members = List<String>.from(
-          (group['members'] as List? ?? [])
-              .whereType<String>(),
-        );
-
         return Scaffold(
           appBar: AppBar(
             title: const Text('Detalles del grupo'),
@@ -243,15 +233,17 @@ class _GroupDetailsPageState extends State<GroupDetailsPage> {
             padding: const EdgeInsets.all(16),
             children: [
               GroupDetailsHeader(
-                name: name,
-                creator: creator,
+                name: group.name,
+                creator: group.creator,
               ),
               const SizedBox(height: 16),
               GroupMembersSection(
-                members: members,
-                creator: creator,
+                members: group.members,
+                creator: group.creator,
                 isAddingMembers: _isAddingMembers,
-                onAddMembers: _showAddMembersDialog,
+                onAddMembers: _isCreator
+                ? _showAddMembersDialog
+                : null,
               ),
               const SizedBox(height: 24),
               GroupActionsSection(

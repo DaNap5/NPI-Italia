@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../domain/models/group.dart';
 import '../../../../data/repositories/friends/friends_repository.dart';
 import '../../../../data/repositories/groups/groups_repository.dart';
 import '../view_models/groups_view_model.dart';
@@ -94,9 +95,7 @@ class _GroupsTabState extends State<GroupsTab> {
     }
   }
 
-  Future<void> _openGroup(
-    Map<String, dynamic> group,
-  ) async {
+  Future<void> _openGroup(Group group) async {
     if (_viewModel.currentUsername == null) {
       try {
         await _viewModel.loadCurrentUsername();

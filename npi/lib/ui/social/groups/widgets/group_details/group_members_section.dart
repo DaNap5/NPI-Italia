@@ -12,7 +12,7 @@ class GroupMembersSection extends StatelessWidget {
   final List<String> members;
   final String creator;
   final bool isAddingMembers;
-  final VoidCallback onAddMembers;
+  final VoidCallback? onAddMembers;
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +28,9 @@ class GroupMembersSection extends StatelessWidget {
               'Integrantes (${members.length})',
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            if (onAddMembers != null)
             TextButton.icon(
-              onPressed:
-                  isAddingMembers ? null : onAddMembers,
+              onPressed: isAddingMembers ? null : onAddMembers,
               icon: isAddingMembers
                   ? const SizedBox(
                       width: 16,
