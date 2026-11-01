@@ -1,43 +1,68 @@
 import 'package:flutter/material.dart';
 import 'package:npi/domain/models/commitment.dart';
-import 'utils/calendar_utils.dart';
+
 import 'commitment_card.dart';
+import 'utils/calendar_utils.dart';
 
 class WeekViewWidget extends StatelessWidget {
-  final DateTime weekStart;
-  final List<Commitment> commitments;
+  const WeekViewWidget({
+    super.key,
+    required this.selectedDate,
+    required this.commitments,
+  });
 
-  const WeekViewWidget({super.key, required this.weekStart, required this.commitments});
+  final DateTime selectedDate;
+  final List<Commitment> commitments;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: List.generate(7, (index) {
-        final day = weekStart.add(Duration(days: index));
-        final dayCommitments = CalendarUtils.commitmentsForDay(commitments: commitments, day: day);
+    final startOfWeek = CalendarUtils.getWeekStart(selectedDate);
+    final weekDays = List.generate(
+      7,
+      (index) => startOfWeek.add(Duration(days: index)),
+    );
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+    return ListView.builder(
+      itemCount: 7,
+      itemBuilder: (context, index) {
+        final day = weekDays[index];
+        final dayCommitments = CalendarUtils.commitmentsForDay(
+          commitments: commitments,
+          day: day,
+        );
+
+        return Card(
+          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  '${CalendarUtils.weekDays[day.weekday - 1]} ${CalendarUtils.formatDate(day)}',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                  '${CalendarUtils.weekDays[index]} - ${CalendarUtils.formatDate(day)}',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
+                const Divider(),
                 if (dayCommitments.isEmpty)
-                  const ListTile(
-                    dense: true,
-                    leading: Icon(Icons.event_busy, color: Colors.grey),
-                    child: Text('Sin compromisos.'),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 8.0),
+                    child: Text(
+                      'Sin compromisos',
+                      style: TextStyle(color: Colors.grey),
+                    ),
                   )
                 else
-                  ...dayCommitments.map((c) => CommitmentCard(commitment: c))
-            ],
+                  ...dayCommitments.map(
+                    (commitment) => CommitmentCard(commitment: commitment),
+                  ),
+              ],
+            ),
           ),
         );
-      }),
+      },
     );
   }
 }

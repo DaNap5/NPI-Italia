@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:npi/domain/models/commitment.dart';
+
 import '../view_models/calendar_view_model.dart';
 import 'utils/calendar_utils.dart';
-
-//import 'gestures/calendar_gesture_wrapper.dart'; ///Insert when gesture are implemented
 
 import 'calendar_header.dart';
 import 'week_view_widget.dart';
@@ -29,11 +28,12 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  late final CalendarViewModel _viewModel = widget.viewModel ?? CalendarViewModel();
+  late final CalendarViewModel _viewModel =
+      widget.viewModel ?? CalendarViewModel();
   late String _selectedCourseId;
   late DateTime _selectedDate;
   CalendarDisplayMode _displayMode = CalendarDisplayMode.week;
-  
+
   List<Commitment> _commitments = [];
   bool _isLoading = true;
   Object? _loadError;
@@ -44,7 +44,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     super.initState();
     _selectedCourseId = widget.userCourseId;
     final initialDate = widget.initialDate ?? DateTime.now();
-    _selectedDate = DateTime(initialDate.year, initialDate.month, initialDate.day);
+    _selectedDate = DateTime(
+      initialDate.year,
+      initialDate.month,
+      initialDate.day,
+    );
     _loadCommitments();
   }
 
@@ -58,13 +62,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
     try {
       final commitments = switch (_displayMode) {
         CalendarDisplayMode.week => await _viewModel.getCommitmentsForWeek(
-            userCourseId: _selectedCourseId,
-            selectedDate: _selectedDate,
-          ),
+          userCourseId: _selectedCourseId,
+          selectedDate: _selectedDate,
+        ),
         CalendarDisplayMode.month => await _viewModel.getCommitmentsForMonth(
-            userCourseId: _selectedCourseId,
-            selectedDate: _selectedDate,
-          ),
+          userCourseId: _selectedCourseId,
+          selectedDate: _selectedDate,
+        ),
       };
 
       if (!mounted || request != _loadRequest) return;
@@ -84,11 +88,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
   void _changePeriod(int amount) {
     setState(() {
       _selectedDate = switch (_displayMode) {
-        CalendarDisplayMode.week => _selectedDate.add(Duration(days: amount * 7)),
-        CalendarDisplayMode.month => DateTime(_selectedDate.year, _selectedDate.month + amount, 1),
+        CalendarDisplayMode.week => _selectedDate.add(
+          Duration(days: amount * 7),
+        ),
+        CalendarDisplayMode.month => DateTime(
+          _selectedDate.year,
+          _selectedDate.month + amount,
+          1,
+        ),
       };
     });
-    _loadCommitments()
+    _loadCommitments();
   }
 
   void _changeDisplayMode(CalendarDisplayMode mode) {
@@ -115,7 +125,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             Text('No se pudo cargar el calendario: $_loadError'),
             const SizedBox(height: 8),
-            OutlinedButton(onPressed: _loadCommitments, child: const Text('Reintentar')),
+            OutlinedButton(
+              onPressed: _loadCommitments,
+              child: const Text('Reintentar'),
+            ),
           ],
         ),
       );
@@ -123,7 +136,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
     if (_displayMode == CalendarDisplayMode.week) {
       return WeekViewWidget(
-        weekStart: CalendarUtils.getWeekStart(_selectedDate),
+        selectedDate: _selectedDate,
         commitments: _commitments,
       );
     }
@@ -131,14 +144,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        MonthViewWidget(
-          selectedDate: _selectedDate,
-          commitments: _commitments,
-          onDaySelected: (day) => setState(() => _selectedDate = day),
+        SizedBox(
+          height: 250,
+          child: MonthViewWidget(
+            selectedDate: _selectedDate,
+            commitments: _commitments,
+          ),
         ),
-        DayCommitmentsWidget(
-          selectedDate: _selectedDate,
-          commitments: _commitments,
+        const Divider(),
+        Expanded(
+          child: DayCommitmentsWidget(
+            commitments: CalendarUtils.commitmentsForDay(
+              commitments: _commitments,
+              day: _selectedDate,
+            ),
+          ),
         ),
       ],
     );
@@ -169,11 +189,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 onNext: () => _changePeriod(1),
               ),
               const Divider(),
-              Expanded(
-                child: _isLoading || _loadError != null
-                    ? _buildContent()
-                    : SingleChildScrollView(child: _buildContent()),
-              ),
+              Expanded(child: _buildContent()),
             ],
           ),
         ),
