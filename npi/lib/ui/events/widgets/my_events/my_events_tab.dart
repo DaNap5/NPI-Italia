@@ -27,7 +27,7 @@ class _MyEventsTabState extends State<MyEventsTab>{
       eventsRepository: const EventsRepository(),
     );
 
-    _viewModel.loadActiveUserEvents();
+    _viewModel.loadEvents();
   }
 
 

@@ -1,5 +1,6 @@
 // This file implements View Model of Events Module
 import 'package:flutter/foundation.dart';
+import 'package:npi/data/repositories/user/user_events.dart';
 import 'package:npi/ui/events/view_models/events_view_model.dart';
 import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
@@ -30,7 +31,10 @@ class MyEventsViewModel with ChangeNotifier implements EventsViewModel{
 
   @override
   Future<void> loadEvents() async{
-    return loadActiveUserEvents();
+    await loadActiveUserEvents();
+    List<Event>? unsortedList = _userEvents;
+    if(unsortedList == null) return;
+    _userEvents = _sortChronologically(unsortedList);
   }
 
   Future<void> loadActiveUserEvents() async{
@@ -66,5 +70,11 @@ class MyEventsViewModel with ChangeNotifier implements EventsViewModel{
 
   }
 
+  List<Event> _sortChronologically(List<Event> events) {
+    final sortedEvents = List<Event>.of(events);
 
+    sortedEvents.sort((a, b) => a.date.compareTo(b.date));
+
+    return sortedEvents;
+  }
 }
