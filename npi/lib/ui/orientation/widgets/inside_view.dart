@@ -52,9 +52,9 @@ class _InsideViewState extends State<InsideView> {
     super.dispose();
   }
 
-  Future<void> _openLibrary() async {
+  Future<void> _openZone(MapZone zone) async {
     if (_selectedZone != null) return;
-    final zone = firstFloorZones.first;
+    final floorName = orientationFloors[_floorIndex].name;
     setState(() => _selectedZone = zone);
     try {
       await showGeneralDialog<void>(
@@ -72,6 +72,7 @@ class _InsideViewState extends State<InsideView> {
                 height: constraints.maxHeight,
                 child: ZoneInfoPanel(
                   zone: zone,
+                  floorName: floorName,
                   onClose: () => Navigator.of(dialogContext).pop(),
                 ),
               ),
@@ -125,7 +126,7 @@ class _InsideViewState extends State<InsideView> {
             label: 'ETSIIT: planta ${floor.name}',
             zones: zones,
             selectedZoneId: _selectedZone?.id,
-            onLibraryTap: _openLibrary,
+            onZoneTap: _openZone,
           ),
         ),
       ),

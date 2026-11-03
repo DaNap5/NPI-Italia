@@ -7,6 +7,9 @@ const secondFloorZones = <MapZone>[
     id: 'despachos-2',
     number: 1,
     name: 'Despachos',
+    description:
+        'Zona de despachos del personal docente e investigador. '
+        'Espacios de trabajo y atención académica, como consultas y tutorías acordadas con el profesorado.',
     color: Color(0xFFAD6BBA),
     marker: Offset(255 / 1024, 438 / 768),
     polygons: [
@@ -22,6 +25,9 @@ const secondFloorZones = <MapZone>[
     id: 'aulas-2',
     number: 2,
     name: 'Aulas 2',
+    description:
+        'Conjunto de aulas de la segunda planta, identificadas por la numeración correspondiente a este nivel. '
+        'Se utilizan para clases y actividades académicas.',
     color: Color(0xFF39956A),
     marker: Offset(732 / 1024, 294 / 768),
     polygons: [

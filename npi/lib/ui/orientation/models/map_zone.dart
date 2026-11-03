@@ -7,6 +7,7 @@ class MapZone {
     required this.id,
     required this.number,
     required this.name,
+    required this.description,
     required this.color,
     required this.polygons,
     required this.marker,
@@ -16,6 +17,9 @@ class MapZone {
   final String id;
   final int number;
   final String name;
+
+  /// Provisional Spanish copy bundled with the floor catalogue.
+  final String description;
   final Color color;
   final List<List<Offset>> polygons;
 

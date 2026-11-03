@@ -7,6 +7,9 @@ const fifthFloorZones = <MapZone>[
     id: 'sala-usos-multiples',
     number: 1,
     name: 'Sala de usos múltiples',
+    description:
+        'Espacio polivalente para reuniones, encuentros y actividades de la escuela. '
+        'Su uso puede adaptarse a distintas necesidades académicas y colectivas.',
     color: Color(0xFF2988B8),
     marker: Offset(302 / 1024, 346 / 768),
     polygons: [

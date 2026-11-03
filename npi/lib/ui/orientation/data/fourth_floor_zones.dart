@@ -7,6 +7,9 @@ const fourthFloorZones = <MapZone>[
     id: 'despachos-4',
     number: 1,
     name: 'Despachos',
+    description:
+        'Zona de despachos del personal docente e investigador. '
+        'Espacios de trabajo y atención académica, como consultas y tutorías acordadas con el profesorado.',
     color: Color(0xFFAD6BBA),
     marker: Offset(240 / 1024, 395 / 768),
     polygons: [

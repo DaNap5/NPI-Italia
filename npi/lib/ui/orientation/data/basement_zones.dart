@@ -8,6 +8,9 @@ const basementZones = <MapZone>[
     id: 'cafeteria',
     number: 1,
     name: 'Cafetería',
+    description:
+        'Espacio para tomar algo y hacer una pausa entre clases. '
+        'Un punto de encuentro informal dentro de la escuela.',
     color: Color(0xFFE19A38),
     marker: Offset(289 / 1024, 371 / 768),
     polygons: [
@@ -28,6 +31,9 @@ const basementZones = <MapZone>[
     id: 'comedor',
     number: 2,
     name: 'Comedor',
+    description:
+        'Comedor universitario oficial, destinado al servicio de comidas de la comunidad universitaria. '
+        'Para acceder es necesario presentar la Tarjeta Universitaria Inteligente (TUI).',
     color: Color(0xFF2988B8),
     marker: Offset(512 / 1024, 425 / 768),
     polygons: [
@@ -55,6 +61,9 @@ const basementZones = <MapZone>[
     id: 'salon-de-actos',
     number: 3,
     name: 'Salón de actos',
+    description:
+        'Espacio para presentaciones, conferencias y actos de mayor tamaño. '
+        'Acoge encuentros y actividades colectivas de la escuela.',
     color: Color(0xFFAD6BBA),
     marker: Offset(399 / 1024, 378 / 768),
     polygons: [

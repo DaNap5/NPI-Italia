@@ -83,6 +83,67 @@ void main() {
     );
   }
 
+  for (final size in [const Size(390, 844), const Size(844, 390)]) {
+    testWidgets('every marker opens its own description and floor at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(const MaterialApp(home: InsideView()));
+      await tester.pumpAndSettle();
+      var opened = 0;
+      for (var index = 0; index < orientationFloors.length; index++) {
+        tester.widget<Slider>(find.byType(Slider)).onChanged!(index.toDouble());
+        await tester.pumpAndSettle();
+        final zones = tester.widget<FloorMap>(find.byType(FloorMap)).zones;
+        for (final zone in zones) {
+          await tester.tap(find.byKey(ValueKey('zone-marker-${zone.id}')));
+          await tester.pumpAndSettle();
+          final panel = find.byKey(const ValueKey('zone-info-panel'));
+          expect(panel, findsOneWidget);
+          for (final text in [
+            zone.name,
+            'Planta: ${orientationFloors[index].name}',
+            'Información provisional',
+            zone.description,
+          ]) {
+            expect(
+              find.descendant(of: panel, matching: find.text(text)),
+              findsOneWidget,
+            );
+          }
+          expect(zone.description.trim(), isNotEmpty);
+          expect(
+            tester.widget<FloorMap>(find.byType(FloorMap)).selectedZoneId,
+            zone.id,
+          );
+          if (zone.id == 'comedor') {
+            expect(
+              zone.description,
+              contains('Tarjeta Universitaria Inteligente (TUI)'),
+            );
+          }
+          await tester.tap(find.widgetWithIcon(IconButton, Icons.close));
+          await tester.pumpAndSettle();
+          expect(panel, findsNothing);
+          expect(
+            tester.widget<Slider>(find.byType(Slider)).value,
+            index.toDouble(),
+          );
+          expect(
+            tester.widget<FloorMap>(find.byType(FloorMap)).selectedZoneId,
+            isNull,
+          );
+          expect(tester.takeException(), isNull);
+          opened++;
+        }
+      }
+      expect(opened, 14);
+    });
+  }
+
   testWidgets('open panel adapts to rotation and respects safe areas', (
     tester,
   ) async {

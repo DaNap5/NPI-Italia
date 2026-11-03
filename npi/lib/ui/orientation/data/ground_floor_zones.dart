@@ -9,6 +9,9 @@ const groundFloorZones = <MapZone>[
     id: 'hall',
     number: 1,
     name: 'Hall',
+    description:
+        'Zona de entrada y paso, con elementos decorativos que dan la bienvenida a la escuela. '
+        'Sirve como punto de encuentro y conexión con otras dependencias.',
     color: Color(0xFF2988B8),
     marker: Offset(.377, .479),
     polygons: [
@@ -35,6 +38,9 @@ const groundFloorZones = <MapZone>[
     id: 'secretaria',
     number: 2,
     name: 'Secretaría',
+    description:
+        'Punto de atención para gestiones universitarias y consultas administrativas. '
+        'Aquí puedes orientarte sobre trámites relacionados con tus estudios.',
     color: Color(0xFFAD6BBA),
     marker: Offset(.455, .372),
     polygons: [
@@ -57,6 +63,9 @@ const groundFloorZones = <MapZone>[
     id: 'aulas-0',
     number: 3,
     name: 'Aulas 0',
+    description:
+        'Conjunto de aulas de la planta baja, identificadas con números como 0.0, 0.1 o 0.2. '
+        'Son espacios destinados a clases y otras actividades docentes.',
     color: Color(0xFF39956A),
     marker: Offset(.701, .395),
     polygons: [

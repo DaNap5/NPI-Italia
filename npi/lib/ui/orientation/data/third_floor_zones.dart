@@ -7,6 +7,9 @@ const thirdFloorZones = <MapZone>[
     id: 'despachos-3',
     number: 1,
     name: 'Despachos',
+    description:
+        'Zona de despachos del personal docente e investigador. '
+        'Espacios de trabajo y atención académica, como consultas y tutorías acordadas con el profesorado.',
     color: Color(0xFFAD6BBA),
     marker: Offset(242 / 1024, 436 / 768),
     polygons: [
@@ -22,6 +25,9 @@ const thirdFloorZones = <MapZone>[
     id: 'aulas-3',
     number: 2,
     name: 'Aulas 3',
+    description:
+        'Conjunto de aulas de la tercera planta, identificadas por la numeración correspondiente a este nivel. '
+        'Son espacios para la docencia y el trabajo académico.',
     color: Color(0xFF39956A),
     marker: Offset(724 / 1024, 290 / 768),
     polygons: [

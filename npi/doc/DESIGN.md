@@ -51,6 +51,7 @@ The `Horarios` button opens `lib/ui/calendar/widgets/calendar_screen.dart`. The 
 | Events | `assets/expanded_events.csv` | Bundled sample data parsed by `EventsRepository` |
 | Calendar commitments | `CalendarRepository` | In-memory examples for two courses, dated relative to repository creation |
 | Location | Device via `LocationService` | Position and straight-line distance to a fixed ETSIIT reference point |
+| Orientation zones | `lib/ui/orientation/data/*_zones.dart` | Bundled static map geometry and provisional descriptions; no remote or editable storage |
 | Groups | Empty `GroupsRepository` | No implemented group storage |
 
 There is no remote account backend or cross-device friendship synchronisation. Academic information is stored as text; a structured user `courseId` is not currently connected to calendar selection.

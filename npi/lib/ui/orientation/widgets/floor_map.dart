@@ -19,13 +19,13 @@ class FloorMap extends StatelessWidget {
     required this.asset,
     required this.label,
     required this.zones,
-    this.onLibraryTap,
+    this.onZoneTap,
     this.selectedZoneId,
   });
   final String asset;
   final String label;
   final List<MapZone> zones;
-  final VoidCallback? onLibraryTap;
+  final ValueChanged<MapZone>? onZoneTap;
   final String? selectedZoneId;
 
   @override
@@ -52,11 +52,11 @@ class FloorMap extends StatelessWidget {
               top: projectMapPoint(rect, zone.marker).dy - 24,
               child: Semantics(
                 label: '${zone.number}. ${zone.name}',
-                button: zone.id == 'biblioteca' && onLibraryTap != null,
+                button: onZoneTap != null,
                 selected: zone.id == selectedZoneId,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(24),
-                  onTap: zone.id == 'biblioteca' ? onLibraryTap : null,
+                  onTap: onZoneTap == null ? null : () => onZoneTap!(zone),
                   child: SizedBox(
                     width: 48,
                     height: 48,

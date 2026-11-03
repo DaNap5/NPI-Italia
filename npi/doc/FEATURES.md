@@ -14,8 +14,8 @@ This inventory describes the checked-in implementation, not a test-pass report. 
 | Event directions CU-E6 | Not implemented | No event-to-orientation route |
 | Next commitment CU-C1 | Next future commitment for selected course; loading and empty states | Demo course selector; default GII_1; no user-course integration or authentication restriction |
 | Calendar CU-C2–C6 | Not implemented as specified | No full week/month calendar, editing, schedule sharing, common-slot meeting or friend-location lookup |
-| Orientation CU-O1–O3 | GPS distance and inside/near/far classification | Partial: no route or map views; thresholds differ from original proposals |
-| Orientation CU-O4/O5 | Not implemented | No interactive indoor zones or indoor directions |
+| Orientation CU-O1–O3 | Manual floor-map/exterior selection; distance/proximity logic retained separately | GPS is not connected to the current entry flow; exterior view is provisional; no routing |
+| Orientation CU-O4/O5 | Seven floor maps and 14 selectable zones with provisional text panels | No indoor directions; descriptions are bundled static content |
 | Friends | List, add and remove locally registered users | One-way local relationships, no invitations or cross-device exchange |
 | Groups | Tab and placeholder classes | No group management, scheduling or persistence |
 

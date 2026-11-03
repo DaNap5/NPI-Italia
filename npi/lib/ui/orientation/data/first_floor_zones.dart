@@ -7,6 +7,9 @@ const firstFloorZones = <MapZone>[
     id: 'biblioteca',
     number: 1,
     name: 'Biblioteca',
+    description:
+        'Biblioteca de la escuela, con espacios para estudiar y consultar material académico. '
+        'También dispone de ordenadores para apoyar el estudio y el trabajo universitario.',
     color: Color(0xFFE19A38),
     marker: Offset(302 / 1024, 354 / 768),
     polygons: [
@@ -50,6 +53,9 @@ const firstFloorZones = <MapZone>[
     id: 'aulas-1',
     number: 2,
     name: 'Aulas 1',
+    description:
+        'Conjunto de aulas de la primera planta, con una numeración análoga a la de las aulas 0. '
+        'Son aulas más pequeñas que las de la planta baja, destinadas a actividades docentes.',
     color: Color(0xFF39956A),
     marker: Offset(731 / 1024, 360 / 768),
     polygons: [

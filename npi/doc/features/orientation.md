@@ -2,15 +2,27 @@
 
 [Back to feature status](../FEATURES.md)
 
-Related use cases: CU-O1–CU-O5. Current implementation delivers distance/proximity information, not the proposed navigation maps and routes.
+Related use cases: CU-O1–CU-O5. The current UI provides manual map selection and provisional zone information. Indoor routing is not implemented.
 
 ## Entry points and flow
 
-Home opens `lib/ui/orientation/orientation_page.dart`. The user presses `Actualizar distancia`; the page does not automatically request position on entry.
+Home opens `lib/ui/orientation/orientation_page.dart`, where the user chooses the overhead floor map (`InsideView`) or the provisional exterior image (`NearView`). The exterior view also links to the floor map. This flow does not request GPS or automatically select a view from proximity.
 
-The flow is `OrientationPage` → `OrientationViewModel` → `LocationRepository` → `LocationService` → `geolocator`.
+## Floor maps and zone information
 
-The repository checks whether device location is enabled, checks/requests permission and obtains a position. Disabled location, denied permissions and position acquisition failures return an unavailable result. Other uncaught failures produce the viewmodel's error state. The page shows initial, loading, success, unavailable or error content, with refresh/retry actions where appropriate.
+`InsideView` displays seven bundled floor images, from Sótano through Quinta, with colour-coded polygons, numbered markers, a legend, zoom/pan and a floor slider. Compact mobile landscape controls use a vertical slider and reset icon. Changing floors preserves the map transform; reset restores it.
+
+Every numbered marker opens a right-hand modal with the zone name, current floor and provisional Spanish description. Its width is capped at 360 logical pixels and 85% of available width. It respects safe areas, keeps the header/close button fixed and scrolls the content. The background is dimmed and blocked; close, background tap and Back dismiss the panel while preserving floor, zoom and pan.
+
+### Content storage and responsibilities
+
+- `lib/ui/orientation/models/map_zone.dart` defines the immutable, presentation-specific `MapZone`, including its required `description`.
+- The seven `lib/ui/orientation/data/*_zones.dart` catalogues store descriptions alongside the existing zone IDs, names, colours and geometry. These constants are bundled with the application; editing copy requires a new build. There is no database, network request or user-editable persistence for this content.
+- `FloorMap` reports the selected zone through `onZoneTap`. `InsideView` retains its existing local map/modal state and passes the zone and the current floor name to `ZoneInfoPanel`, which only renders them. The floor label comes from `orientationFloors`, rather than being duplicated in each description.
+
+This preserves the feature's existing static map catalogue structure. If content later needs remote loading or persistence, data access should move behind a repository following the project's MVVM direction.
+
+All 14 zones have provisional descriptions for functionality testing. The comedor text includes the user-supplied TUI access requirement; library copy mentions computers, and first-floor classrooms are described as smaller than ground-floor classrooms. No opening hours, room availability or live service information is provided.
 
 ## Distance and proximity
 
@@ -22,7 +34,7 @@ Distance is measured in metres to the fixed ETSIIT point `(37.197067, -3.624149)
 | More than 180 m and at most 1500 m | `near` |
 | More than 1500 m | `far` |
 
-The current page displays the rounded distance, classification and thresholds. The viewmodel also exposes manual display modes, but the page does not wire them to map selection or manual controls. `widgets/inside_view.dart`, `near_view.dart` and `far_view.dart` are empty placeholders.
+The location repository and viewmodel retain distance/proximity support, but the current manual entry page does not display or invoke it. `widgets/far_view.dart` remains a placeholder.
 
 Android fine/coarse location permissions are declared in `android/app/src/main/AndroidManifest.xml`. Runtime permission handling is implemented through the location service and repository.
 
@@ -30,11 +42,11 @@ Android fine/coarse location permissions are declared in `android/app/src/main/A
 
 [Confluence use cases](https://npi-ugr-international.atlassian.net/wiki/spaces/NPI/pages/6586369/) discuss 100 m / 2 km thresholds and maps/routes for different distances. The implemented thresholds are 180 m / 1500 m; changing them requires an explicit product decision.
 
-Indoor floor maps, selectable zones, building information and step-by-step routing are not implemented. Location-dependent home screens and gesture interactions are also proposals, described in [Gestures / interactions](https://npi-ugr-international.atlassian.net/wiki/spaces/NPI/pages/11272193/).
+Floor maps and selectable zone descriptions are implemented as described above; step-by-step routing and automatic location-based view selection remain pending. Location-dependent home screens and gesture interactions are also proposals, described in [Gestures / interactions](https://npi-ugr-international.atlassian.net/wiki/spaces/NPI/pages/11272193/).
 
 ## Proposed map and indoor navigation flow
 
-The following design preserves the original orientation planning notes. It is a proposal for future implementation, not current application behaviour. The referenced floor images have been removed; suitable assets would need to be supplied before implementing the visual design.
+The following design preserves the original orientation planning notes. Only the floor-map and text-information subset described above is implemented. Other interactions below remain proposals; the current floor images are bundled in `assets/orientation/`.
 
 ### Choosing a view
 
@@ -67,16 +79,16 @@ For example, a route from floor 4 of building A to floor 3 of building B, connec
 3. Arrive at floor 0 of building B.
 4. Go up to floor 3 of building B.
 
-These notes specify the intended presentation and interaction. Route calculation, map assets and the representation of building connections remain to be implemented.
+These notes specify the intended presentation and interaction. Route calculation and the representation of building connections remain to be implemented.
 
 ## Verification
 
 From `npi/`:
 
 ```bash
-fvm flutter test test/orientation_test.dart test/orientation_page_test.dart
+fvm flutter test test/orientation_test.dart test/orientation_page_test.dart test/orientation_zones_test.dart test/orientation_info_test.dart test/orientation_compact_test.dart
 ```
 
-Existing tests cover location/viewmodel behaviour and page states using fake dependencies. They do not exercise native device GPS.
+Tests cover location/viewmodel logic with fake dependencies, manual navigation, zone geometry, all 14 marker-to-description/floor associations, modal dismissal, preserved map state, rotation, safe areas and compact controls. Optional screenshot tests require their preview flags. These tests do not establish Android device compatibility.
 
-On an Android device or emulator, open orientation and request the distance. Check location enabled and permission granted, disabled location, denied permission and retry after enabling it. On an emulator, set a simulated position to check each proximity range and refresh the displayed distance.
+For a manual Android check, open every floor and marker, verify the name/floor/text correspondence, scroll the panel and close it using X, background tap and Back. Check portrait and landscape, including rotation with an open panel, and verify that floor, zoom and pan are preserved after dismissal. GPS behaviour is not connected to this entry flow.
