@@ -4,9 +4,11 @@ class GroupCard extends StatelessWidget {
   const GroupCard({
     super.key,
     required this.name,
+    required this.onTap,
   });
 
   final String name;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -17,6 +19,7 @@ class GroupCard extends StatelessWidget {
         ),
         title: Text(name),
         trailing: const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }
