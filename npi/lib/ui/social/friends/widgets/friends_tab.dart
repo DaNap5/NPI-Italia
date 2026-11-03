@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/friends/friends_repository.dart';
+import '../../../../data/repositories/friends/friends_repository.dart';
 import '../view_models/friends_view_model.dart';
 import 'friend_card.dart';
 import 'friends_empty_state.dart';
