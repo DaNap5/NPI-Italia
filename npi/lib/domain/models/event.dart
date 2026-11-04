@@ -71,4 +71,8 @@ class Event {
           : null,
     );
   }
+  @override
+  String toString() {
+    return 'Event(id: $id, title: $title, emoji: $emoji, category: $category, description: $description, location: $location, date: $date, url: $url)';
+  }
 }

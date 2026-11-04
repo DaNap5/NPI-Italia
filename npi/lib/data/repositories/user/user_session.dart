@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 mixin UserSession {
   static const String _sessionKey = 'user_session';
-
+    
   // Store the authenticated user
   Future<void> storeUserSession(String username) async {
     final prefs = await SharedPreferences.getInstance();

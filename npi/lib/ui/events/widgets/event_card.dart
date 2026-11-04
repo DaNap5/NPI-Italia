@@ -1,17 +1,45 @@
 // Creates a card for a given event
 import 'package:flutter/material.dart';
+import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../domain/models/event.dart';
+import '../view_models/event_card_viewModel.dart';
 
-class EventCard extends StatelessWidget {
+class EventCard extends StatefulWidget {
   const EventCard({
     super.key,
     required this.event,
+    this.showBookmarks = true,
     this.onTap,
   });
 
   final Event event;
+  final bool showBookmarks;
   final VoidCallback? onTap; // Callback function that is called when the card is tapped. It is optional and can be null.
+
+  @override
+  State<EventCard> createState() => _EventCardState();
+}
+
+class _EventCardState extends State<EventCard> {
+  late final EventCardViewModel _viewModel;
+
+  @override
+  void initState() {
+    super.initState();
+    _viewModel = EventCardViewModel(
+      eventId: widget.event.id, 
+      showBookmarks: widget.showBookmarks,
+      );
+    _viewModel.loadBookmarkState();
+  }
+
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +52,7 @@ class EventCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias, /// Ensures that the content of the card is clipped to its rounded corners.
       child: InkWell(
-        onTap: onTap, /// Calls the onTap callback when the card is tapped.
+        onTap: widget.onTap, /// Calls the onTap callback when the card is tapped.
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -34,7 +62,7 @@ class EventCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    event.emoji,
+                    widget.event.emoji,
                     style: const TextStyle(fontSize: 32),
                   ),
                   const SizedBox(width: 12),
@@ -43,27 +71,36 @@ class EventCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          event.title,
+                          widget.event.title,
                           style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          event.category.name,
+                          widget.event.category.name,
                           style: theme.textTheme.labelMedium,
                         ),
                       ],
                     ),
                   ),
+                  ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, _) {
+                      return EventBookmarkWidget(
+                        state: _viewModel.bookmarkState,
+                        onPressed: _viewModel.toggleBookmark,
+                      );
+                    },
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
-              Text(event.description),
+              Text(widget.event.description),
               const SizedBox(height: 12),
               Row(
                 children: [
                   const Icon(Icons.location_on_outlined, size: 18),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(event.location)),
+                  Expanded(child: Text(widget.event.location)),
                 ],
               ),
               const SizedBox(height: 6),
@@ -71,17 +108,29 @@ class EventCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.calendar_today_outlined, size: 18),
                   const SizedBox(width: 6),
-                  Text(_formatDate(event.date)),
+                  Text(_formatDate(widget.event.date)),
                 ],
               ),
-              if (event.url != null) ...[
+              if (widget.event.url != null) ...[
                 const SizedBox(height: 8),
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton.icon(
-                    onPressed: () {
-                      // Más adelante puedes abrir la URL
-                      // utilizando el paquete url_launcher.
+                    onPressed: () async {
+                      final uri = widget.event.url!;
+
+                      try {
+                        final launched = await launchUrl(
+                          uri,
+                          mode: LaunchMode.externalApplication,
+                        );
+
+                        if (!launched) {
+                          debugPrint('No se pudo abrir la URL: $uri');
+                        }
+                      } catch (e) {
+                        debugPrint('Error al abrir la URL: $e');
+                      }
                     },
                     icon: const Icon(Icons.open_in_new),
                     label: const Text('Más información'),
