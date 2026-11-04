@@ -6,7 +6,6 @@ import '../../../domain/models/event.dart';
 
 import 'event_detail_content.dart';
 import 'event_share_options.dart';
-import '../../../utils/utils.dart';
 
 /// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {

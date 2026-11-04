@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
 import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';

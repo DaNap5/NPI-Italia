@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:npi/domain/models/commitment.dart';
 import 'package:npi/ui/calendar/view_models/calendar_view_model.dart';
-import 'package:npi/data/repositories/calendar_repository.dart';
 
 void main() {
   group('Próximo Compromiso - Tests de Lógica (TASK-56)', () {
