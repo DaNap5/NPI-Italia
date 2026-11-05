@@ -11,29 +11,32 @@ class ModulesButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoggedIn =
+        username != null && username.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Schedules.
-        Card(
-          color: Colors.red,
-          child: ListTile(
-            leading: const Icon(Icons.calendar_month_outlined),
-            title: const Text('Horarios'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      CalendarScreen(),
-                ),
-              );
-            },
+        if (isLoggedIn) ...[
+          Card(
+            color: Colors.red,
+            child: ListTile(
+              leading: const Icon(Icons.calendar_month_outlined),
+              title: const Text('Horarios'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        CalendarScreen(),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-
         const SizedBox(height: 12),
-
+        ]
         // Events.
         Card(
           color: Colors.green,
