@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:npi/domain/models/commitment.dart';
+
 import 'utils/calendar_utils.dart';
 
 class CommitmentCard extends StatelessWidget {
@@ -9,8 +10,7 @@ class CommitmentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeString = CalendarUtils.formatTime(commitment.date);
-    
+    final timeString = CalendarUtils.formatTime(commitment.dateTime);
     return Card(
       child: ListTile(
         leading: const Icon(Icons.event, color: Colors.indigo),
