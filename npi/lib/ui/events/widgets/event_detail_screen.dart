@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:npi/utils/utils.dart' as CalendarUtils;
 
 import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
@@ -116,7 +117,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Fecha: ${_formatDate(event.date)}',
+                  'Fecha: ${CalendarUtils.formatDate(event.date)}',
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 8),
