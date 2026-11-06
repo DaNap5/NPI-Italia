@@ -42,7 +42,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       if (!mounted) return;
 
       setState(() {
-        _isLoggedIn = username != null && username.isNotEmpty;
+        _isLoggedIn = username != null && username.trim().isNotEmpty;
       });
     } catch (error, stackTrace) {
       debugPrint('Error al comprobar la sesión: $error');

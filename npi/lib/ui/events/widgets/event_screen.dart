@@ -10,6 +10,7 @@ class EventsMainPage extends StatefulWidget {
   const EventsMainPage({
     super.key,
     required this.username,
+
   });
 
   final String? username;
@@ -35,6 +36,7 @@ class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProvid
     _tabController = TabController(
       length: 2,
       vsync: this,
+      initialIndex: 0,
     );
   }
 
