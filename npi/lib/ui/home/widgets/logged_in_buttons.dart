@@ -16,22 +16,6 @@ class LoggedInButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Card(
-          color: Colors.indigo.shade100,
-          child: ListTile(
-            leading: const Icon(Icons.calendar_month),
-            title: const Text('Ver mi calendario'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const CalendarScreen(),
-                ),
-              );
-            },
-          ),
-        ),
 
         // --------------------------------------------------
         // PROFILE BUTTON

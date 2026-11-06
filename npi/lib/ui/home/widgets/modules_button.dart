@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
+import 'package:npi/ui/orientation/orientation_page.dart';
 import 'package:npi/ui/orientation/widgets/orientation_screen.dart';
 
 class ModulesButton extends StatelessWidget {
@@ -66,12 +67,13 @@ class ModulesButton extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => OrientationMainPage(username: username),
+                  builder: (context) => OrientationPage(username: username),
                 ),
               );
             },
           ),
         ),
+
 
         const SizedBox(height: 128),
       ],

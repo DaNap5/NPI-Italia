@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:npi/utils/utils.dart' as CalendarUtils;
 
 import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
@@ -59,99 +58,63 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Detalle del evento'),
-      ),
-      body: FutureBuilder<Event?>(
-        future: _eventFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
+    return FutureBuilder<Event?>(
+      future: _eventFuture,
+      builder: (context, snapshot) {
+        // 1. Estado de carga
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Cargando...')),
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
 
-          if (snapshot.hasError) {
-            return const Center(
-              child: Text('No se pudo cargar el evento.'),
-            );
-          }
-
-          if (!snapshot.hasData || snapshot.data == null) {
-            return const Center(
-              child: Text('No se encontró el evento.'),
-            );
-          }
-
-          final event = snapshot.data!;
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      event.emoji,
-                      style: const TextStyle(fontSize: 40),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        event.title,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'ID: ${event.id}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Categoría: ${event.category.name}',
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Fecha: ${CalendarUtils.formatDate(event.date)}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Ubicación: ${event.location}',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Descripción',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  event.description,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
-                if (event.url != null) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    'URL',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  SelectableText(
-                    event.url.toString(),
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ],
+        // 2. Estado de error o evento no encontrado
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Error')),
+            body: const Center(
+              child: Text('No se pudo cargar el evento o no se encontró.'),
             ),
           );
-        },
-      ),
+        }
+
+        // 3. Evento cargado exitosamente
+        final event = snapshot.data!;
+
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('Detalle del evento'),
+            actions: [
+              // TASK-38: Botón "Compartir con amigo" en la barra superior
+              IconButton(
+                icon: const Icon(Icons.share),
+                tooltip: 'Compartir con amigo',
+                onPressed: () => showEventShareOptions(context, event),
+              ),
+            ],
+          ),
+          body: EventDetailContent(
+            event: event,
+            isLoggedIn: _isLoggedIn,
+            onAttendPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Aún hay que implementar la funcionalidad de añadir evento al calendario.',
+                  ),
+                ),
+              );
+            },
+          ),
+          // TASK-38: Botón Flotante para mayor visibilidad
+          floatingActionButton: FloatingActionButton.extended(
+            icon: const Icon(Icons.share),
+            label: const Text('Compartir'),
+            onPressed: () => showEventShareOptions(context, event),
+          ),
+        );
+      },
     );
   }
 }
