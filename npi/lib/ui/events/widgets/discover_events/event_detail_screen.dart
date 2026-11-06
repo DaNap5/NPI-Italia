@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/user/user_repository.dart';
-import '../../../data/repositories/events_repository.dart';
-import '../../../domain/models/event.dart';
+import '../../../../data/repositories/user/user_repository.dart';
+import '../../../../data/repositories/events_repository.dart';
+import '../../../../domain/models/event.dart';
 
 import 'event_detail_content.dart';
-import 'event_share_options.dart';
+import '../share_events/event_share_options.dart';
 
 /// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {

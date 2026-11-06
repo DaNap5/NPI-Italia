@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/events_repository.dart';
 import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 
-import 'package:npi/ui/events/widgets/events_list.dart';
-import 'package:npi/ui/events/widgets/events_swipeable_list.dart';
+import 'package:npi/ui/events/widgets/core/events_list.dart';
+import 'package:npi/ui/events/widgets/core/events_swipeable_list.dart';
 
 class EventDiscoverTab extends StatefulWidget{
 
@@ -64,7 +64,7 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
             );
           }
 
-          return EventsSwipeableList(
+          return EventsList(
             viewModel: _viewModel,
           );
         },

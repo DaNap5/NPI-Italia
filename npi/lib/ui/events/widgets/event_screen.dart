@@ -4,7 +4,7 @@ import 'package:npi/ui/events/widgets/my_events/my_events_tab.dart';
 
 import '../../../data/repositories/events_repository.dart';
 import '../view_models/discover_events_view_model.dart';
-import './event_discover_tab.dart';
+import 'discover_events/event_discover_tab.dart';
 
 class EventsMainPage extends StatefulWidget {
   const EventsMainPage({

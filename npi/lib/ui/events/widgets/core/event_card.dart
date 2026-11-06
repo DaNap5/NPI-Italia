@@ -1,10 +1,10 @@
 // Creates a card for a given event
 import 'package:flutter/material.dart';
-import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
+import 'package:npi/ui/events/widgets/core/event_bookmark_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../domain/models/event.dart';
-import '../view_models/event_card_viewModel.dart';
+import '../../../../domain/models/event.dart';
+import '../../view_models/event_card_viewModel.dart';
 
 class EventCard extends StatefulWidget {
   const EventCard({

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:npi/data/repositories/events_repository.dart';
 import 'package:npi/domain/models/event.dart';
-import 'package:npi/ui/events/widgets/event_detail_screen.dart';
+import 'package:npi/ui/events/widgets/discover_events/event_detail_screen.dart';
 
 class _FakeEventsRepository extends EventsRepository {
   _FakeEventsRepository(this.event);
