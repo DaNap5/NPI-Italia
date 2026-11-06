@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+
+import '../../../data/repositories/user/user_repository.dart';
 import '../../../data/repositories/events_repository.dart';
 import '../../../domain/models/event.dart';
+
+import 'event_detail_content.dart';
+import 'event_share_options.dart';
 
 /// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {
@@ -20,10 +25,35 @@ class EventDetailScreen extends StatefulWidget {
 class _EventDetailScreenState extends State<EventDetailScreen> {
   late Future<Event?> _eventFuture;
 
+  final UserRepository _userRepository = UserRepository();
+  bool _isLoggedIn = false;
+
   @override
   void initState() {
     super.initState();
     _eventFuture = widget.eventsRepository.getEventById(widget.eventId);
+    _checkUserSession();
+  }
+
+  // Comprueba si existe una sesión de usuario.
+  Future<void> _checkUserSession() async {
+    try {
+      final username = await _userRepository.getUserSession();
+      if (!mounted) return;
+
+      setState(() {
+        _isLoggedIn = username != null && username.isNotEmpty;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Error al comprobar la sesión: $error');
+      debugPrintStack(stackTrace: stackTrace);
+
+      if (!mounted) return;
+
+      setState(() {
+        _isLoggedIn = false;
+      });
+    }
   }
 
   @override
@@ -122,14 +152,5 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         },
       ),
     );
-  }
-
-  String _formatDate(DateTime date) {
-    final day = date.day.toString().padLeft(2, '0');
-    final month = date.month.toString().padLeft(2, '0');
-    final hour = date.hour.toString().padLeft(2, '0');
-    final minute = date.minute.toString().padLeft(2, '0');
-
-    return '$day/$month/${date.year} · $hour:$minute';
   }
 }

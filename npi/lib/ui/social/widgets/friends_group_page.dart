@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/friends/widgets/friends_tab.dart';
-import 'package:npi/ui/groups/widgets/groups_tab.dart';
+import '../friends/widgets/friends_tab.dart';
+import '../groups/widgets/groups_tab.dart';
 
 class FriendsGroupPage extends StatefulWidget {
   const FriendsGroupPage({super.key});

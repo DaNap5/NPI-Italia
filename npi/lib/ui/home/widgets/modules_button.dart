@@ -12,7 +12,7 @@ class ModulesButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isLoggedIn =
-        username != null && username.isNotEmpty;
+        username != null && username!.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -36,7 +36,7 @@ class ModulesButton extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 12),
-        ]
+        ],
         // Events.
         Card(
           color: Colors.green,

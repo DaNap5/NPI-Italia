@@ -1,17 +1,27 @@
 // Creates a card for each event on a given list of events
 import 'package:flutter/material.dart';
+import 'package:npi/ui/events/view_models/events_view_model.dart';
 
 import '../../../domain/models/event.dart';
 import 'event_card.dart';
 import 'event_detail_screen.dart';
 
 class EventsList extends StatelessWidget {
-  const EventsList({
+  EventsList({
     super.key,
-    required this.events,
-  });
+    required this._viewModel,
+  }){
+    List<Event>? loaded =_viewModel.events;
+    if(loaded == null){
+      events = [];
+    }else{
+      events = loaded;
+    }
+    
+  }
 
-  final List<Event> events;
+  late final List<Event> events;
+  final EventsViewModel _viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +30,6 @@ class EventsList extends StatelessWidget {
         child: Text('No hay eventos disponibles.'),
       );
     }
-
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: events.length,
@@ -28,13 +37,17 @@ class EventsList extends StatelessWidget {
         final event = events[index];
         return EventCard(
           event: event,
+          showBookmarks: _viewModel.showBookmarks,
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) => EventDetailScreen(eventId: event.id),
+                builder: (context) => EventDetailScreen(
+                  eventId: event.id,
+                ),
               ),
             );
           },
+
         );
       },
     );

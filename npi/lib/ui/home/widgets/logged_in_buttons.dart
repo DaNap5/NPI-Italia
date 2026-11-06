@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/user/widgets/user_screen.dart';
-import 'package:npi/ui/social/friends_group_page.dart';
+import 'package:npi/ui/social/widgets/friends_group_page.dart';
 
 class LoggedInButtons extends StatelessWidget {
   final String username;

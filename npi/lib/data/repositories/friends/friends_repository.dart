@@ -52,9 +52,9 @@ class FriendsRepository {
     return username.trim();
   }
 
-  // Compara nombres de usuario sin distinguir mayúsculas.
+  // Compara nombres de usuario
   bool _sameUsername(String a, String b) {
-    return a.trim().toLowerCase() == b.trim().toLowerCase();
+    return a.trim() == b.trim();
   }
 
   // Devuelve los datos públicos de un usuario.

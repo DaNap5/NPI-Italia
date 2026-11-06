@@ -45,8 +45,8 @@ mixin UserAccounts {
     // Checks if the user exists.
     final exist = users.any(
       (user) =>
-          (user['username'] as String).toLowerCase() ==
-          username.trim().toLowerCase(),
+          (user['username'] as String) ==
+          username.trim(),
     );
 
     if (exist) {
@@ -77,8 +77,8 @@ mixin UserAccounts {
     final users = await _getUsers();
 
     for (final user in users) {
-      if ((user['username'] as String).toLowerCase() ==
-          username.trim().toLowerCase()) {
+      if ((user['username'] as String) ==
+          username.trim()) {
         return BCrypt.checkpw(password, user['password_hash'] as String);
       }
     }
@@ -92,8 +92,8 @@ mixin UserAccounts {
     final users = await _getUsers();
 
     for (final user in users) {
-      if ((user['username'] as String).toLowerCase() ==
-          username.trim().toLowerCase()) {
+      if ((user['username'] as String) ==
+          username.trim()) {
         return user;
       }
     }
