@@ -4,6 +4,7 @@ import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/orientation/orientation_page.dart';
 import 'package:npi/ui/orientation/widgets/orientation_screen.dart';
+import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
 
 class ModulesButton extends StatelessWidget {
   final String? username;
@@ -74,8 +75,24 @@ class ModulesButton extends StatelessWidget {
           ),
         ),
 
+        const SizedBox(height: 12),
 
-        const SizedBox(height: 128),
+        // Miscellaneous.
+        Card(
+          color: Colors.yellow,
+          child: ListTile(
+            leading: const Icon(Icons.map_outlined),
+            title: const Text('No encuentro lo que quiero hacer'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => MiscellaneousPage(),
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }
