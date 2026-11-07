@@ -9,10 +9,7 @@ import '../../../utils/utils.dart';
 
 /// Muestra las opciones para compartir un evento mediante QR o la hoja
 /// de compartir nativa del dispositivo.
-Future<void> showEventShareOptions(
-  BuildContext context,
-  Event event,
-) async {
+Future<void> showEventShareOptions(BuildContext context, Event event) async {
   final eventData = jsonEncode({
     'id': event.id,
     'title': event.title,
@@ -34,24 +31,16 @@ Future<void> showEventShareOptions(
             children: [
               Text(
                 'Compartir evento',
-                style: Theme.of(bottomSheetContext)
-                    .textTheme
-                    .titleLarge,
+                style: Theme.of(bottomSheetContext).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
               Text(
                 event.title,
                 textAlign: TextAlign.center,
-                style: Theme.of(bottomSheetContext)
-                    .textTheme
-                    .titleMedium,
+                style: Theme.of(bottomSheetContext).textTheme.titleMedium,
               ),
               const SizedBox(height: 16),
-              QrImageView(
-                data: eventData,
-                version: QrVersions.auto,
-                size: 200,
-              ),
+              QrImageView(data: eventData, version: QrVersions.auto, size: 200),
               const SizedBox(height: 8),
               const Text(
                 'Escanea el código QR para consultar los datos del evento.',
@@ -94,8 +83,6 @@ Future<void> shareEvent(Event event) async {
       ..writeln('Más información: ${event.url}');
   }
 
-  await Share.share(
-    buffer.toString(),
-    subject: event.title,
-  );
+  // ignore: deprecated_member_use
+  await Share.share(buffer.toString(), subject: event.title);
 }

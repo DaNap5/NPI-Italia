@@ -1,21 +1,17 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/events_repository.dart';
 import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 
 import 'package:npi/ui/events/widgets/events_list.dart';
 
-class EventDiscoverTab extends StatefulWidget{
-
+class EventDiscoverTab extends StatefulWidget {
   const EventDiscoverTab({super.key});
 
   @override
   State<EventDiscoverTab> createState() => _EventDiscoverTabState();
-
 }
 
-class _EventDiscoverTabState extends State<EventDiscoverTab>{
+class _EventDiscoverTabState extends State<EventDiscoverTab> {
   late final DiscoverEventsViewModel _viewModel;
 
   @override
@@ -29,20 +25,16 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
     _viewModel.loadEvents();
   }
 
+  _EventDiscoverTabState();
 
-  _EventDiscoverTabState(){}
-
-    @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, child) {
           if (_viewModel.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (_viewModel.error != null) {
@@ -50,9 +42,7 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'No se pudieron cargar los eventos.',
-                  ),
+                  const Text('No se pudieron cargar los eventos.'),
                   const SizedBox(height: 8),
                   FilledButton(
                     onPressed: _viewModel.loadEvents,
@@ -63,9 +53,7 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
             );
           }
 
-          return EventsList(
-            viewModel: _viewModel,
-          );
+          return EventsList(viewModel: _viewModel);
         },
       ),
     );

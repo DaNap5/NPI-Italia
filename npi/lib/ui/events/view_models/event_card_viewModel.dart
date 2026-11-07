@@ -1,13 +1,11 @@
+// ignore_for_file: file_names
+
 import 'package:flutter/foundation.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
 import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
 
 class EventCardViewModel with ChangeNotifier {
-  EventCardViewModel({
-    required this. _eventId,
-    required this.showBookmarks,
-  });
-
+  EventCardViewModel({required this._eventId, required this.showBookmarks});
 
   final String _eventId;
   final bool showBookmarks;
@@ -25,7 +23,7 @@ class EventCardViewModel with ChangeNotifier {
         return;
       }
 
-      if(!showBookmarks){
+      if (!showBookmarks) {
         _bookmarkState = const BookmarkDontShow();
         return;
       }
@@ -46,7 +44,8 @@ class EventCardViewModel with ChangeNotifier {
   /// Guarda o elimina el evento de la lista del usuario
   Future<void> toggleBookmark() async {
     // Evita acciones repetidas si está cargando o no registrado
-    if (_bookmarkState is BookmarkUnregistered || _bookmarkState is BookmarkSaving) {
+    if (_bookmarkState is BookmarkUnregistered ||
+        _bookmarkState is BookmarkSaving) {
       return;
     }
 
@@ -60,7 +59,7 @@ class EventCardViewModel with ChangeNotifier {
         return;
       }
 
-      if(!showBookmarks){
+      if (!showBookmarks) {
         _bookmarkState = const BookmarkDontShow();
         return;
       }

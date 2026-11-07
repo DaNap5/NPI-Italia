@@ -1,32 +1,28 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/home/home_page.dart';
-import 'package:npi/data/repositories/user/user_repository.dart';
+import 'ui/timetables/view_models/schedule_controller.dart';
+import 'ui/timetables/widgets/schedule_screen.dart';
 
-void main() async {
-  // Needed to user SharedPreferences before runApp()
-  WidgetsFlutterBinding.ensureInitialized();
-
-  final String? activeUsername = await UserRepository().getUserSession();
-
-  runApp(MyApp(activeUsername: activeUsername));
+void main() {
+  final scheduleController = ScheduleController();
+  runApp(MyApp(controller: scheduleController));
 }
 
 class MyApp extends StatelessWidget {
-  final String? activeUsername;
+  final ScheduleController controller;
 
-  const MyApp({super.key, this.activeUsername});
+  const MyApp({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mi aplicación',
+      title: 'NPI Academic View',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E88E5)),
         useMaterial3: true,
       ),
-      home: HomePage(username: activeUsername),
+      home: ScheduleScreen(controller: controller),
     );
   }
 }

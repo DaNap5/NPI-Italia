@@ -15,8 +15,7 @@ class CategoryPreferences extends StatelessWidget {
   final List<EventCategory> preferredCategories;
   final bool preferencesError;
 
-  final void Function(EventCategory category, bool selected)
-      onCategorySelected;
+  final void Function(EventCategory category, bool selected) onCategorySelected;
 
   final void Function(int oldIndex, int newIndex) onReorder;
 
@@ -70,8 +69,6 @@ class CategoryPreferences extends StatelessWidget {
     return category.emoji;
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -79,10 +76,7 @@ class CategoryPreferences extends StatelessWidget {
       children: [
         const Text(
           'Categorías de interés',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
 
         const SizedBox(height: 8),
@@ -119,9 +113,7 @@ class CategoryPreferences extends StatelessWidget {
         if (preferredCategories.isNotEmpty) ...[
           const Text(
             'Tu orden de preferencia',
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-            ),
+            style: TextStyle(fontWeight: FontWeight.w600),
           ),
 
           const SizedBox(height: 8),
@@ -131,6 +123,7 @@ class CategoryPreferences extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             buildDefaultDragHandles: false,
             itemCount: preferredCategories.length,
+            // ignore: deprecated_member_use
             onReorder: onReorder,
             itemBuilder: (context, index) {
               final category = preferredCategories[index];
@@ -138,9 +131,7 @@ class CategoryPreferences extends StatelessWidget {
               return Card(
                 key: ValueKey(category.name),
                 child: ListTile(
-                  leading: CircleAvatar(
-                    child: Text('${index + 1}'),
-                  ),
+                  leading: CircleAvatar(child: Text('${index + 1}')),
                   title: Text(
                     '${_categoryEmoji(category)} '
                     '${_categoryName(category)}',

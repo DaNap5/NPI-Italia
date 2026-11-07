@@ -8,7 +8,6 @@ class LocationRepository {
   LocationRepository(this._locationService);
 
   // Obtains the location and translates it into LatLng
-  // TODO: LatLng only stores for now (lat, lon)
   // LatLng will serve us later to use maps libraries
   Future<LatLng?> getCurrentLocation() async {
     // If GPS is not active returns null

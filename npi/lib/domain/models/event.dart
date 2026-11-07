@@ -8,7 +8,6 @@ enum EventCategory {
   socialevents,
   other;
 
-  // TODO: UPDATE LATER TO ALLOW ENGLISH AND SPANISH
   String get label {
     return name;
   }

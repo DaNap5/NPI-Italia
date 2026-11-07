@@ -1,16 +1,11 @@
-import '../../../domain/models/group.dart';
 import 'groups_storage.dart';
 
 class LeaveGroup {
-  LeaveGroup({
-    GroupsStorage? storage,
-  }) : _storage = storage ?? GroupsStorage();
+  LeaveGroup({GroupsStorage? storage}) : _storage = storage ?? GroupsStorage();
 
   final GroupsStorage _storage;
 
-  Future<void> execute({
-    required String groupId,
-  }) async {
+  Future<void> execute({required String groupId}) async {
     final username = await _storage.getCurrentUsername();
 
     if (username == null) {
@@ -19,9 +14,7 @@ class LeaveGroup {
 
     final groups = await _storage.readGroups();
 
-    final groupIndex = groups.indexWhere(
-      (group) => group.id == groupId,
-    );
+    final groupIndex = groups.indexWhere((group) => group.id == groupId);
 
     if (groupIndex == -1) {
       throw Exception('El grupo no existe.');
@@ -38,9 +31,7 @@ class LeaveGroup {
 
     // Eliminar al usuario de la lista de integrantes.
     final remainingMembers = group.members
-        .where(
-          (member) => !_storage.sameUsername(member, username),
-        )
+        .where((member) => !_storage.sameUsername(member, username))
         .toList();
 
     // Un grupo no puede existir con menos de dos integrantes
@@ -52,9 +43,7 @@ class LeaveGroup {
     if (remainingMembers.length < 2 || !creatorStillMember) {
       groups.removeAt(groupIndex);
     } else {
-      final updatedGroup = group.copyWith(
-        members: remainingMembers,
-      );
+      final updatedGroup = group.copyWith(members: remainingMembers);
 
       groups[groupIndex] = updatedGroup;
     }
