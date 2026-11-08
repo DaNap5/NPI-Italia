@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
+
+void main() {
+  Future<void> openDirections(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const DirectionsPage()),
+              ),
+              child: const Text('Abrir rutas'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Abrir rutas'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> next(WidgetTester tester) async {
+    final button = find.byTooltip('Siguiente paso');
+    await tester.ensureVisible(button);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
+  Finder currentImageText(String label) => find.descendant(
+    of: find.byKey(const ValueKey('current-waypoint-image')),
+    matching: find.text(label),
+  );
+
+  Finder nextImageText(String label) => find.descendant(
+    of: find.byKey(const ValueKey('next-waypoint-image')),
+    matching: find.text(label),
+  );
+
+  testWidgets('indoor guide advances, retreats and returns Home', (
+    tester,
+  ) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Dentro de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Puerta de la facultad'), 100);
+    await tester.tap(find.text('Puerta de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Permitir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí'));
+    await tester.pumpAndSettle();
+
+    expect(currentImageText('Puerta 2.7'), findsOneWidget);
+    expect(
+      nextImageText('Lugar entre el Aula 2.7 y puerta facultad'),
+      findsOneWidget,
+    );
+    expect(find.byTooltip('Paso anterior'), findsNothing);
+
+    await next(tester);
+    expect(
+      currentImageText('Lugar entre el Aula 2.7 y puerta facultad'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byTooltip('Paso anterior'));
+    await tester.pumpAndSettle();
+    expect(currentImageText('Puerta 2.7'), findsOneWidget);
+
+    await next(tester);
+    await next(tester);
+    expect(currentImageText('Puerta facultad'), findsOneWidget);
+    expect(find.byKey(const ValueKey('next-waypoint-image')), findsNothing);
+    expect(find.byTooltip('Siguiente paso'), findsNothing);
+    expect(find.text('Has llegado a tu destino'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Volver a pantalla de inicio'));
+    await tester.tap(find.text('Volver a pantalla de inicio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Abrir rutas'), findsOneWidget);
+    expect(find.byType(DirectionsPage), findsNothing);
+  });
+
+  testWidgets('outdoor guide starts at the entrance and ends at auxiliary', (
+    tester,
+  ) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Fuera de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edificio auxiliar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya estoy en la Entrada'));
+    await tester.pumpAndSettle();
+
+    expect(currentImageText('Puerta facultad'), findsOneWidget);
+    expect(
+      nextImageText(
+        'Lugar entre la puerta de la facultad y el edificio auxiliar',
+      ),
+      findsOneWidget,
+    );
+    await next(tester);
+    await next(tester);
+    expect(currentImageText('Puerta edificio Auxiliar'), findsOneWidget);
+    expect(find.text('Has llegado a tu destino'), findsOneWidget);
+  });
+
+  testWidgets('combined guide shows the entrance once and continues outside', (
+    tester,
+  ) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Fuera de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edificio auxiliar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Llévame a la Entrada'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Permitir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí'));
+    await tester.pumpAndSettle();
+
+    expect(currentImageText('Puerta 2.7'), findsOneWidget);
+    await next(tester);
+    await next(tester);
+    expect(currentImageText('Puerta facultad'), findsOneWidget);
+    expect(find.text('Puerta facultad'), findsOneWidget);
+    expect(
+      nextImageText(
+        'Lugar entre la puerta de la facultad y el edificio auxiliar',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Has llegado a tu destino'), findsNothing);
+
+    await next(tester);
+    await next(tester);
+    expect(currentImageText('Puerta edificio Auxiliar'), findsOneWidget);
+    expect(find.text('Has llegado a tu destino'), findsOneWidget);
+  });
+
+  testWidgets('next waypoint returns the guide to the top on a small screen', (
+    tester,
+  ) async {
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.view.physicalSize = const Size(390, 400);
+    tester.view.devicePixelRatio = 1;
+
+    await openDirections(tester);
+    await tester.tap(find.text('Dentro de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Puerta de la facultad'), 100);
+    await tester.tap(find.text('Puerta de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Permitir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí'));
+    await tester.pumpAndSettle();
+
+    final nextButton = find.byTooltip('Siguiente paso');
+    await tester.ensureVisible(nextButton);
+    await tester.pumpAndSettle();
+    final scrollable = find.descendant(
+      of: find.byType(WaypointGuide),
+      matching: find.byType(Scrollable),
+    );
+    expect(
+      tester.state<ScrollableState>(scrollable).position.pixels,
+      greaterThan(0),
+    );
+
+    await tester.tap(nextButton);
+    await tester.pumpAndSettle();
+    expect(tester.state<ScrollableState>(scrollable).position.pixels, 0);
+    expect(
+      currentImageText('Lugar entre el Aula 2.7 y puerta facultad')
+          .hitTestable(),
+      findsOneWidget,
+    );
+  });
+}

@@ -46,3 +46,22 @@ const secondFloorZones = <MapZone>[
     ],
   ),
 ];
+
+// Approximate location for the origin-selection mock; the classroom geometry
+// has not been confirmed against a numbered floor plan.
+const classroom27OriginZone = MapZone(
+  id: 'classroom-2-7',
+  number: 3,
+  name: 'Aula 2.7',
+  description: 'Origen provisional de la ruta.',
+  color: Color(0xFF1767B3),
+  marker: Offset(851 / 1024, 461 / 768),
+  polygons: [
+    [
+      Offset(816 / 1024, 422 / 768),
+      Offset(883 / 1024, 443 / 768),
+      Offset(887 / 1024, 483 / 768),
+      Offset(841 / 1024, 475 / 768),
+    ],
+  ],
+);
