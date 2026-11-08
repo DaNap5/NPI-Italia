@@ -61,7 +61,7 @@ Both the nearby-building and far-away views should offer a “View ETSIIT map”
 
 ### Overhead floor map and points of interest
 
-Show static floor images as layers, with a slider to select floors. Colour-coded zones identify building sections or points of interest. Each zone has a button that opens an information panel containing text and/or an image, plus a “How to get there” action.
+Show static floor images as layers, with a slider to select floors. Colour-coded zones identify building sections or points of interest. Selecting a zone opens an information panel about that place. The confirmed “Explorar facultad” design does not include a directions action from this panel; see [UX prototype](../UX_PROTOTYPE.md).
 
 ### Indoor directions
 
