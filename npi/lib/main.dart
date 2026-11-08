@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ui/timetables/view_models/schedule_controller.dart';
-import 'ui/timetables/widgets/schedule_screen.dart';
+import 'ui/timetables/widgets/home_mockup_screen.dart';
 
 void main() {
   final scheduleController = ScheduleController();
@@ -16,13 +16,13 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'NPI Academic View',
+      title: 'NPI Student View',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E88E5)),
         useMaterial3: true,
       ),
-      home: ScheduleScreen(controller: controller),
+      home: HomeMockupScreen(controller: controller),
     );
   }
 }
