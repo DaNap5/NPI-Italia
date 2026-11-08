@@ -45,22 +45,20 @@ class ScheduleController extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    // Se l'utente non è registrato, vede solo gli eventi generali del giorno selezionato
-    if (!_isRegistered) {
-      _items = _getEventsForDay(_selectedDay);
-    } else {
-      // Se è registrato, vede sia le sue lezioni che gli eventi
-      _items = [
-        ..._getClassesForDay(_selectedDay),
-        ..._getEventsForDay(_selectedDay),
-      ];
-    }
+    _items = getItemsForDay(_selectedDay);
 
     _isLoading = false;
     notifyListeners();
   }
 
-  // Mappa delle lezioni per giorno
+  List<ScheduleItem> getItemsForDay(String day) {
+    if (!_isRegistered) {
+      return _getEventsForDay(day);
+    }
+    return [..._getClassesForDay(day), ..._getEventsForDay(day)];
+  }
+
+  // Materie programmate per ciascun giorno dal lunedì al venerdì
   List<ScheduleItem> _getClassesForDay(String day) {
     switch (day) {
       case 'L':
@@ -105,7 +103,7 @@ class ScheduleController extends ChangeNotifier {
             id: 'cls_x2',
             time: '12:00 - 14:00',
             title: 'DD',
-            subtitle: 'Diseño e Integración de Sistemas',
+            subtitle: 'Diseño e Integración de Sistemas (Aula 1.1)',
           ),
         ];
       case 'J':
@@ -114,13 +112,13 @@ class ScheduleController extends ChangeNotifier {
             id: 'cls_j1',
             time: '10:00 - 12:00',
             title: 'AC',
-            subtitle: 'Arquitectura de Computadores',
+            subtitle: 'Arquitectura de Computadores (Aula 2.3)',
           ),
           ScheduleItem(
             id: 'cls_j2',
             time: '12:00 - 14:00',
             title: 'SO',
-            subtitle: 'Sistemas Operativos',
+            subtitle: 'Sistemas Operativos (Laboratorio 1.4)',
           ),
         ];
       case 'V':
@@ -129,7 +127,13 @@ class ScheduleController extends ChangeNotifier {
             id: 'cls_v1',
             time: '09:00 - 11:00',
             title: 'IG',
-            subtitle: 'Informática Gráfica',
+            subtitle: 'Informática Gráfica (Laboratorio 0.2)',
+          ),
+          ScheduleItem(
+            id: 'cls_v2',
+            time: '11:00 - 13:00',
+            title: 'FFI',
+            subtitle: 'Fundamentos Físicos de la Informática (Aula 0.3)',
           ),
         ];
       default:
@@ -137,7 +141,7 @@ class ScheduleController extends ChangeNotifier {
     }
   }
 
-  // Mappa degli eventi per giorno
+  // Eventi programmati per ciascun giorno (visibili sia per registrati che per invitati)
   List<ScheduleItem> _getEventsForDay(String day) {
     switch (day) {
       case 'L':
@@ -146,7 +150,7 @@ class ScheduleController extends ChangeNotifier {
             id: 'evt_l1',
             time: '17:00 - 18:30',
             title: 'Taller de Hackathon',
-            subtitle: 'Salón de Grados',
+            subtitle: 'Entrada ETSIIT',
             isEvent: true,
           ),
         ];
@@ -165,8 +169,8 @@ class ScheduleController extends ChangeNotifier {
           ScheduleItem(
             id: 'evt_x1',
             time: '18:00 - 19:30',
-            title: 'Conferencia de IA',
-            subtitle: 'Paraninfo',
+            title: 'Conferencia de IA y Ética',
+            subtitle: 'Entrada ETSIIT',
             isEvent: true,
           ),
         ];
@@ -176,7 +180,7 @@ class ScheduleController extends ChangeNotifier {
             id: 'evt_j1',
             time: '16:30 - 18:00',
             title: 'Torneo de Ajedrez',
-            subtitle: 'Cafetería ETSIIT',
+            subtitle: 'Entrada ETSIIT',
             isEvent: true,
           ),
         ];
@@ -185,8 +189,8 @@ class ScheduleController extends ChangeNotifier {
           ScheduleItem(
             id: 'evt_v1',
             time: '15:00 - 17:00',
-            title: 'Feria de Empresas',
-            subtitle: 'Hall Principal',
+            title: 'Feria de Empresas y Empleo',
+            subtitle: 'Entrada ETSIIT',
             isEvent: true,
           ),
         ];

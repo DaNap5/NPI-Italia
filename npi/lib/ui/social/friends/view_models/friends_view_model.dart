@@ -3,9 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../../data/repositories/friends/friends_repository.dart';
 
 class FriendsViewModel with ChangeNotifier {
-  FriendsViewModel({
-    required FriendsRepository friendsRepository,
-  }) : _friendsRepository = friendsRepository;
+  FriendsViewModel({required this._friendsRepository});
 
   final FriendsRepository _friendsRepository;
 
@@ -13,8 +11,7 @@ class FriendsViewModel with ChangeNotifier {
   bool _isLoading = false;
   Object? _error;
 
-  List<Map<String, dynamic>> get friends =>
-      List.unmodifiable(_friends);
+  List<Map<String, dynamic>> get friends => List.unmodifiable(_friends);
 
   bool get isLoading => _isLoading;
 

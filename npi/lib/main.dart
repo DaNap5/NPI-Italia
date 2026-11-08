@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ui/timetables/view_models/schedule_controller.dart';
-import 'ui/timetables/widgets/home_mockup_screen.dart';
+import 'ui/timetables/widgets/schedule_screen.dart';
 
 void main() {
   final scheduleController = ScheduleController();
@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E88E5)),
         useMaterial3: true,
       ),
-      home: HomeMockupScreen(controller: controller),
+      home: ScheduleScreen(controller: controller),
     );
   }
 }

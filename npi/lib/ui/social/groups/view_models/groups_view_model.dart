@@ -10,9 +10,10 @@ class GroupsViewModel extends ChangeNotifier {
     required GroupsRepository groupsRepository,
     FriendsRepository? friendsRepository,
     UserRepository? userRepository,
-  })  : _groupsRepository = groupsRepository,
-        _friendsRepository = friendsRepository ?? FriendsRepository(),
-        _userRepository = userRepository ?? UserRepository();
+    // ignore: prefer_initializing_formals
+  }) : _groupsRepository = groupsRepository,
+       _friendsRepository = friendsRepository ?? FriendsRepository(),
+       _userRepository = userRepository ?? UserRepository();
 
   final UserRepository _userRepository;
   final GroupsRepository _groupsRepository;

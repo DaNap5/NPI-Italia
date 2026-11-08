@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../view_models/schedule_controller.dart';
-import 'schedule_screen.dart';
 
 class HomeMockupScreen extends StatelessWidget {
   final ScheduleController controller;
@@ -61,7 +60,7 @@ class HomeMockupScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // --- VISTA PREVIA DEL DÍA DENTRO DE LA CARD ---
+                  // --- CARD VISTA RAPIDA DEL GIORNO ---
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -80,8 +79,44 @@ class HomeMockupScreen extends StatelessWidget {
                       ],
                     ),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Intestazione Data in alto
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Lun 20/11',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF334155),
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                controller.isRegistered
+                                    ? 'Registrado'
+                                    : 'Invitado',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.blue.shade700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+
                         if (controller.isLoading)
                           const Center(child: CircularProgressIndicator())
                         else if (controller.items.isEmpty)
@@ -98,19 +133,47 @@ class HomeMockupScreen extends StatelessWidget {
                           ...controller.items.map(
                             (item) => _buildScheduleCard(item),
                           ),
-                        const SizedBox(height: 12),
-                        // Slider indicativo de horas del día
-                        Center(
-                          child: SizedBox(
-                            width: 140,
-                            child: SliderTheme(
-                              data: SliderTheme.of(context).copyWith(
-                                thumbShape: const RoundSliderThumbShape(
-                                  enabledThumbRadius: 6,
+
+                        const SizedBox(height: 8),
+
+                        // --- PULSANTE VER MÁS INTEGRATO NELLA CARD (al posto dello slider) ---
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => Scaffold(
+                                  appBar: AppBar(title: const Text('Horario')),
+                                  body: controller.items.isEmpty
+                                      ? const Center(
+                                          child: Text(
+                                            'No hay actividades para hoy',
+                                          ),
+                                        )
+                                      : ListView(
+                                          padding: const EdgeInsets.all(16),
+                                          children: controller.items
+                                              .map(_buildScheduleCard)
+                                              .toList(),
+                                        ),
                                 ),
-                                trackHeight: 3,
                               ),
-                              child: Slider(value: 0.3, onChanged: (_) {}),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF64B5F6),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: const Text(
+                            'VER MÁS',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 1.2,
                             ),
                           ),
                         ),
@@ -118,40 +181,9 @@ class HomeMockupScreen extends StatelessWidget {
                     ),
                   ),
 
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 20),
 
-                  // --- BOTÓN VER MÁS (Navegación a la vista derecha) ---
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              ScheduleScreen(controller: controller),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF64B5F6),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: const Text(
-                      'VER MÁS',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // --- MENÚ DE ACCIONES INFERIORES ---
+                  // --- MENU AZIONI INFERIORI ---
                   _buildActionButton(
                     icon: Icons.search,
                     label: 'Explorar facultad',
