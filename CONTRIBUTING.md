@@ -27,12 +27,11 @@ fvm flutter test test/orientation_test.dart test/orientation_page_test.dart
 
 Calendar tests exercise next-commitment selection. Event detail tests exercise rendering and missing data; they do not validate native sharing or QR reception. Orientation tests use fake dependencies and do not replace checking real device permissions and GPS.
 
-For native sharing and location changes, include an Android device/emulator check. Feature guides provide manual scenarios. Report the commands run, their outcome and any unverified behaviour in the PR; a documented command does not imply it currently passes.
+For native sharing and location changes, include an Android device/emulator check. Report the commands run, their outcome and any unverified behaviour in the PR; a documented command does not imply it currently passes.
 
 ## Documentation changes
 
-- Keep the README as the entry point; put setup detail and feature rules in their linked guides.
-- Update feature status when implemented behaviour or limitations change.
+- Keep the README as the entry point, setup detail in `npi/doc/SETUP.md`, and confirmed redesign decisions and implementation checkpoints in `npi/doc/UX_PROTOTYPE.md`.
 - Link to code and dependency manifests instead of duplicating long implementations or dependency versions.
 - Preserve use-case and ticket identifiers where they explain traceability.
-- Distinguish current implementation, agreed design and product proposals. Review Confluence material against code before presenting it as current behaviour.
+- Distinguish current implementation, agreed design and product proposals. Review the guide and Confluence material against code before presenting them as current behaviour.
