@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+
+void main() {
+  Future<void> openDirections(WidgetTester tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const DirectionsPage()),
+              ),
+              child: const Text('Abrir rutas'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Abrir rutas'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('inside destination reaches the near branch', (tester) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Dentro de la facultad'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Secretaría'));
+    await tester.pumpAndSettle();
+    expect(find.text('Puerta de la facultad'), findsOneWidget);
+
+    await tester.tap(find.text('Puerta de la facultad'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Permitir acceso a la ubicación?'), findsOneWidget);
+
+    await tester.tap(find.text('Permitir'));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Estás en el aula 2.7?'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Puerta de la facultad'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('¿El sitio está dentro o fuera de la facultad?'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('denied GPS can reach the far branch and close to Home', (
+    tester,
+  ) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Dentro de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Puerta de la facultad'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Denegar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Estoy en la ETSIIT'), findsOneWidget);
+    await tester.tap(find.text('Estoy lejos de la ETSIIT'));
+    await tester.pumpAndSettle();
+    expect(find.text('Google Maps: ETSIIT'), findsOneWidget);
+
+    await tester.tap(find.text('Google Maps: ETSIIT'));
+    await tester.pumpAndSettle();
+    expect(find.text('Google Maps: ETSIIT'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Volver a inicio'));
+    await tester.pumpAndSettle();
+    expect(find.text('Abrir rutas'), findsOneWidget);
+    expect(find.byType(DirectionsPage), findsNothing);
+  });
+
+  testWidgets('outside destination shares the location branch', (tester) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Fuera de la facultad'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('CSIRC'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edificio auxiliar'), findsOneWidget);
+
+    await tester.tap(find.text('Edificio auxiliar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ya estoy en la Entrada'), findsOneWidget);
+
+    await tester.tap(find.text('Llévame a la Entrada'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Denegar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Estoy lejos de la ETSIIT'));
+    await tester.pumpAndSettle();
+    expect(find.text('Google Maps: Edificio auxiliar'), findsOneWidget);
+  });
+}

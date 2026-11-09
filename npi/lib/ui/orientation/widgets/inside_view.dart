@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
 import 'package:npi/ui/orientation/data/basement_zones.dart';
@@ -22,7 +24,18 @@ const orientationFloors = <({String name, String asset})>[
 ];
 
 class InsideView extends StatefulWidget {
-  const InsideView({super.key});
+  const InsideView({
+    super.key,
+    this.title = 'Vista superior de la ETSIIT',
+    this.initialFloorIndex = 1,
+    this.additionalZonesByFloor = const {},
+    this.onZoneSelected,
+  });
+
+  final String title;
+  final int initialFloorIndex;
+  final Map<int, List<MapZone>> additionalZonesByFloor;
+  final Future<void> Function(MapZone zone)? onZoneSelected;
 
   @override
   State<InsideView> createState() => _InsideViewState();
@@ -31,9 +44,11 @@ class InsideView extends StatefulWidget {
 class _InsideViewState extends State<InsideView> {
   final _transformation = TransformationController();
   final _mapKey = GlobalKey();
-  int _floorIndex = 1;
+  late int _floorIndex = widget.initialFloorIndex;
   bool _preloaded = false;
   MapZone? _selectedZone;
+  Timer? _selectionTimer;
+  int _selectionGeneration = 0;
 
   @override
   void didChangeDependencies() {
@@ -48,8 +63,23 @@ class _InsideViewState extends State<InsideView> {
 
   @override
   void dispose() {
+    _selectionTimer?.cancel();
     _transformation.dispose();
     super.dispose();
+  }
+
+  Future<void> _selectZone(MapZone zone) async {
+    _selectionTimer?.cancel();
+    final generation = ++_selectionGeneration;
+    setState(() => _selectedZone = zone);
+    _selectionTimer = Timer(const Duration(milliseconds: 400), () {
+      if (mounted && generation == _selectionGeneration) {
+        setState(() => _selectedZone = null);
+      }
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 180));
+    if (!mounted || generation != _selectionGeneration) return;
+    await widget.onZoneSelected?.call(zone);
   }
 
   Future<void> _openZone(MapZone zone) async {
@@ -102,7 +132,7 @@ class _InsideViewState extends State<InsideView> {
   @override
   Widget build(BuildContext context) {
     final floor = orientationFloors[_floorIndex];
-    final zones = switch (_floorIndex) {
+    final floorZones = switch (_floorIndex) {
       0 => basementZones,
       1 => groundFloorZones,
       2 => firstFloorZones,
@@ -112,6 +142,10 @@ class _InsideViewState extends State<InsideView> {
       6 => fifthFloorZones,
       _ => const <MapZone>[],
     };
+    final additionalZones = widget.additionalZonesByFloor[_floorIndex];
+    final zones = additionalZones == null
+        ? floorZones
+        : [...floorZones, ...additionalZones];
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.width > screen.height && screen.shortestSide < 600;
     final map = ClipRect(
@@ -126,7 +160,8 @@ class _InsideViewState extends State<InsideView> {
             label: 'ETSIIT: planta ${floor.name}',
             zones: zones,
             selectedZoneId: _selectedZone?.id,
-            onZoneTap: _openZone,
+            onZoneTap: widget.onZoneSelected == null ? _openZone : _selectZone,
+            onPolygonTap: widget.onZoneSelected == null ? null : _selectZone,
           ),
         ),
       ),
@@ -152,7 +187,7 @@ class _InsideViewState extends State<InsideView> {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: const Text('Vista superior de la ETSIIT')),
+      appBar: AppBar(title: Text(widget.title)),
       body: SafeArea(
         child: compact
             ? Row(
@@ -278,6 +313,8 @@ class _InsideViewState extends State<InsideView> {
     label: name,
     semanticFormatterCallback: (value) => orientationFloors[value.round()].name,
     onChanged: (value) => setState(() {
+      _selectionTimer?.cancel();
+      _selectionGeneration++;
       _floorIndex = value.round();
       _selectedZone = null;
     }),

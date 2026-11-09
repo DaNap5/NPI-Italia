@@ -20,12 +20,14 @@ class FloorMap extends StatelessWidget {
     required this.label,
     required this.zones,
     this.onZoneTap,
+    this.onPolygonTap,
     this.selectedZoneId,
   });
   final String asset;
   final String label;
   final List<MapZone> zones;
   final ValueChanged<MapZone>? onZoneTap;
+  final ValueChanged<MapZone>? onPolygonTap;
   final String? selectedZoneId;
 
   @override
@@ -35,11 +37,27 @@ class FloorMap extends StatelessWidget {
       return Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            asset,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
-            semanticLabel: label,
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: onPolygonTap == null
+                ? null
+                : (details) {
+                    for (final zone in zones.reversed) {
+                      if (zonePath(
+                        zone,
+                        rect,
+                      ).contains(details.localPosition)) {
+                        onPolygonTap!(zone);
+                        break;
+                      }
+                    }
+                  },
+            child: Image.asset(
+              asset,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+              semanticLabel: label,
+            ),
           ),
           IgnorePointer(
             child: CustomPaint(
