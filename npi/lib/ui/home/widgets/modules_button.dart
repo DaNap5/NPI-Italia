@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/orientation/orientation_page.dart';
-import 'package:npi/ui/orientation/widgets/orientation_screen.dart';
 import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
