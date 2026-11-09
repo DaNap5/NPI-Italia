@@ -24,23 +24,56 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     'V': GlobalKey(),
   };
 
+  bool _isManualScrolling = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _scrollToDay(String dayCode) {
+  // Rileva lo scroll e aggiorna il giorno selezionato nel controller
+  void _onScroll() {
+    if (_viewMode != 2 || _isManualScrolling) return;
+
+    for (final day in ['L', 'M', 'X', 'J', 'V']) {
+      final key = _dayKeys[day];
+      if (key?.currentContext != null) {
+        final box = key!.currentContext!.findRenderObject() as RenderBox?;
+        if (box != null) {
+          final position = box.localToGlobal(Offset.zero);
+          // Se la card del giorno si trova nella parte alta/centrale dello schermo
+          if (position.dy >= 0 && position.dy <= 300) {
+            if (widget.controller.selectedDay != day) {
+              widget.controller.selectDay(day);
+            }
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  Future<void> _scrollToDay(String dayCode) async {
     widget.controller.selectDay(dayCode);
 
     if (_viewMode == 2) {
       final key = _dayKeys[dayCode];
-      if (key != null && key.currentContext != null) {
-        Scrollable.ensureVisible(
-          key.currentContext!,
+      if (key?.currentContext != null) {
+        _isManualScrolling = true;
+        await Scrollable.ensureVisible(
+          key!.currentContext!,
           duration: const Duration(milliseconds: 500),
           curve: Curves.easeInOut,
         );
+        _isManualScrolling = false;
       }
     }
   }
@@ -67,7 +100,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       if (_viewMode < 2) {
         _viewMode++;
       } else {
-        _viewMode = 0; // Regresa al estado inicial al pulsar VER MENOS
+        _viewMode = 0; // Torna allo stato iniziale se si preme VER MENOS
       }
     });
   }
@@ -84,15 +117,22 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             backgroundColor: Colors.white,
             title: const Text(
               'Horario Académico',
-              style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF0F172A),
+              ),
             ),
             actions: [
               IconButton(
-                tooltip: widget.controller.isRegistered ? 'Usuario Registrado' : 'Usuario No Registrado',
+                tooltip: widget.controller.isRegistered
+                    ? 'Usuario Registrado'
+                    : 'Usuario No Registrado',
                 icon: Icon(
                   Icons.account_circle,
                   size: 32,
-                  color: widget.controller.isRegistered ? Colors.blue.shade700 : Colors.grey.shade600,
+                  color: widget.controller.isRegistered
+                      ? Colors.blue.shade700
+                      : Colors.grey.shade600,
                 ),
                 onPressed: () => widget.controller.toggleUserMode(),
               ),
@@ -102,7 +142,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           body: SafeArea(
             child: Stack(
               children: [
-                // --- CONTENIDO PRINCIPAL ---
+                // --- CONTENUTO PRINCIPALE ---
                 Positioned.fill(
                   child: SingleChildScrollView(
                     controller: _scrollController,
@@ -111,7 +151,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (_viewMode == 0) ...[
-                          // --- ESTADO 0: VISTA INICIAL ---
+                          // --- STATO 0: VISTA INIZIALE ---
                           _buildDayBlock(
                             widget.controller.selectedDay,
                             showHeaderChip: true,
@@ -119,7 +159,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             isDetailView: false,
                           ),
                         ] else if (_viewMode == 1) ...[
-                          // --- ESTADO 1: DETALLE DE ACTIVIDAD ---
+                          // --- STATO 1: DETTAGLIO ATTIVITÀ ---
                           _buildDayBlock(
                             widget.controller.selectedDay,
                             showHeaderChip: true,
@@ -127,7 +167,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             isDetailView: true,
                           ),
                         ] else ...[
-                          // --- ESTADO 2: CALENDARIO EXPANDIDO ---
+                          // --- STATO 2: CALENDARIO ESPANSO ---
                           ...['L', 'M', 'X', 'J', 'V'].map((day) {
                             return Padding(
                               key: _dayKeys[day],
@@ -144,7 +184,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
                         const SizedBox(height: 12),
 
-                        // --- BOTÓN VER MÁS / VER MENOS ---
+                        // --- PULSANTE VER MÁS / VER MENOS ---
                         ElevatedButton(
                           onPressed: _handleVerMasPressed,
                           style: ElevatedButton.styleFrom(
@@ -166,23 +206,39 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                           ),
                         ),
 
-                        // --- BOTONES INFERIORES (Solo en Vista Inicial _viewMode == 0) ---
+                        // --- PULSANTI INFERIORI (Solo in Vista Iniziale _viewMode == 0) ---
                         if (_viewMode == 0) ...[
                           const SizedBox(height: 20),
-                          _buildActionButton(Icons.search, 'Explorar facultad', Colors.blue.shade600),
+                          _buildActionButton(
+                            Icons.search,
+                            'Explorar facultad',
+                            Colors.blue.shade600,
+                          ),
                           const SizedBox(height: 10),
-                          _buildActionButton(Icons.location_on, 'Llegar a un sitio', Colors.teal.shade600),
+                          _buildActionButton(
+                            Icons.location_on,
+                            'Llegar a un sitio',
+                            Colors.teal.shade600,
+                          ),
                           const SizedBox(height: 10),
-                          _buildActionButton(Icons.diamond_outlined, 'Explorar eventos', Colors.purple.shade600),
+                          _buildActionButton(
+                            Icons.diamond_outlined,
+                            'Explorar eventos',
+                            Colors.purple.shade600,
+                          ),
                           const SizedBox(height: 10),
-                          _buildActionButton(Icons.help_outline, 'No encuentro lo que quiero hacer', Colors.deepOrange.shade600),
+                          _buildActionButton(
+                            Icons.help_outline,
+                            'No encuentro lo que quiero hacer',
+                            Colors.deepOrange.shade600,
+                          ),
                         ],
                       ],
                     ),
                   ),
                 ),
 
-                // --- BARRA FLOTANTE VERTICAL (Solo en Modo Expandido _viewMode == 2) ---
+                // --- BARRA VERTICALE FLOTANTE SINCRO (Solo in Modo Espanso _viewMode == 2) ---
                 if (_viewMode == 2)
                   Positioned(
                     top: 20,
@@ -192,28 +248,48 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                       borderRadius: BorderRadius.circular(24),
                       shadowColor: Colors.black.withValues(alpha: 0.15),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 8,
+                          horizontal: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.blue.shade100, width: 1.5),
+                          border: Border.all(
+                            color: Colors.blue.shade100,
+                            width: 1.5,
+                          ),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: ['L', 'M', 'X', 'J', 'V'].map((day) {
-                            final isSelected = widget.controller.selectedDay == day;
+                            final isSelected =
+                                widget.controller.selectedDay == day;
                             return Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 4.0),
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 4.0,
+                              ),
                               child: GestureDetector(
                                 onTap: () => _scrollToDay(day),
-                                child: CircleAvatar(
-                                  radius: 17,
-                                  backgroundColor: isSelected ? Colors.blue.shade600 : Colors.grey.shade200,
-                                  child: Text(
-                                    day,
-                                    style: TextStyle(
-                                      color: isSelected ? Colors.white : Colors.black87,
-                                      fontWeight: FontWeight.bold,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: isSelected
+                                        ? Colors.blue.shade600
+                                        : Colors.grey.shade200,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      day,
+                                      style: TextStyle(
+                                        color: isSelected
+                                            ? Colors.white
+                                            : Colors.black87,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -238,7 +314,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     bool showHorizontalDays = true,
     bool isDetailView = false,
   }) {
-    final items = widget.controller.getItemsForDay(dayCode) ?? [];
+    final items = widget.controller.getItemsForDay(dayCode);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -262,13 +338,22 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             children: [
               Text(
                 _getDayName(dayCode),
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF0F172A),
+                ),
               ),
               if (showHeaderChip)
                 Chip(
                   label: Text(
-                    widget.controller.isRegistered ? 'Registrado' : 'No Registrado',
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                    widget.controller.isRegistered
+                        ? 'Registrado'
+                        : 'No Registrado',
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   backgroundColor: Colors.blue.shade50,
                   side: BorderSide.none,
@@ -287,7 +372,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
               ),
             )
           else
-            ...items.map((item) => _buildScheduleCard(item, isDetailView: isDetailView)),
+            ...items.map(
+              (item) => _buildScheduleCard(item, isDetailView: isDetailView),
+            ),
 
           if (showHorizontalDays) ...[
             const SizedBox(height: 16),
@@ -299,7 +386,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   onTap: () => _scrollToDay(day),
                   child: CircleAvatar(
                     radius: 17,
-                    backgroundColor: isSelected ? Colors.blue.shade600 : Colors.grey.shade200,
+                    backgroundColor: isSelected
+                        ? Colors.blue.shade600
+                        : Colors.grey.shade200,
                     child: Text(
                       day,
                       style: TextStyle(
@@ -344,12 +433,20 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                   children: [
                     Text(
                       item.time,
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: color.shade800),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: color.shade800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       item.title,
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color.shade900),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: color.shade900,
+                      ),
                     ),
                     Text(
                       item.subtitle,
@@ -367,7 +464,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                 Icon(Icons.room_outlined, size: 16, color: color.shade700),
                 const SizedBox(width: 6),
                 Text(
-                  item.isEvent ? 'Ubicación: Entrada Principal' : 'Aula/Estructura Auxiliar ETSIIT',
+                  item.isEvent
+                      ? 'Ubicación: Entrada Principal'
+                      : 'Aula/Estructura Auxiliar ETSIIT',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -396,7 +495,11 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           const SizedBox(width: 12),
           Text(
             label,
-            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF334155)),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF334155),
+            ),
           ),
         ],
       ),
