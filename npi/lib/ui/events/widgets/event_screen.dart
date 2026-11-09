@@ -1,5 +1,7 @@
 // Creates the events page
 import 'package:flutter/material.dart';
+import 'package:npi/ui/events/widgets/core/events_list.dart';
+import 'package:npi/ui/events/widgets/discarded_events/event_recovery_tab.dart';
 import 'package:npi/ui/events/widgets/my_events/my_events_tab.dart';
 
 import '../../../data/repositories/events_repository.dart';
@@ -48,31 +50,47 @@ class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProvid
   }
 
   @override
+@override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Eventos'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.people_outline),
-              text: 'Nuevos eventos',
+    if(_viewModel.isLoading){}
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, child) {
+        if (_viewModel.isLoading) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
             ),
-            Tab(
-              icon: Icon(Icons.groups_outlined),
-              text: 'Mis eventos',
+          );
+        }
+        if (_viewModel.isLoggedIn) {
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Eventos'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const EventRecoveryTab(),
+                      ),
+                    );
+                  },
+                  child: const Text('Discarded events'),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [
-          EventDiscoverTab(),
-          MyEventsTab()          
-        ],
-      ),
+            body: EventDiscoverTab(),
+          );
+        } else {
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Eventos'),
+            ),
+            body: EventsList(viewModel: _viewModel),
+          );
+        }
+      },
     );
   }
 }

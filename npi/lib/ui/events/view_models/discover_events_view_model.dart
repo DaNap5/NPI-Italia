@@ -18,6 +18,7 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
 
   List<Event> _events = [];
   bool _isLoading = false;
+  bool _isLoggedIn=false;
   Object? _error;
 
   @override
@@ -25,12 +26,20 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
   bool get isLoading => _isLoading;
   Object? get error => _error;
 
+  bool get isLoggedIn => _isLoggedIn;
   @override
   bool get showBookmarks => true;
 
   @override
   Future<void> loadEvents() async {
     _isLoading = true;
+
+    String? user = await _userRepository.getUserSession();
+    if(user == null || user.trim().isEmpty){
+      _isLoggedIn = false;
+    }else{
+      _isLoggedIn = true;
+    }
     _error = null;
     notifyListeners();
     try {
