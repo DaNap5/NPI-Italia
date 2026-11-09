@@ -11,10 +11,14 @@ class EventsSwipeableList extends StatefulWidget {
     required DiscoverEventsViewModel viewModel,
   }) : _viewModel = viewModel;
 
-  final EventsViewModel _viewModel;
+  final DiscoverEventsViewModel _viewModel;
 
   // Getter dinámico limpio: evita el bloque {} en el constructor
   List<Event> get events => _viewModel.events ?? [];
+
+  void reloadEvents() async{
+    await _viewModel.loadEvents();
+  }
 
   @override
   State<StatefulWidget> createState() => _EventsSwipeableListState();
@@ -22,23 +26,31 @@ class EventsSwipeableList extends StatefulWidget {
 
 class _EventsSwipeableListState extends State<EventsSwipeableList> {
   List<Event>? _currentEvents;
-  final List<Event> _savedEvents = [];
 
   @override
   void initState() {
     super.initState();
     _currentEvents = List.from(widget.events);
+    _currentEvents = _currentEvents?.reversed.toList();
   }
 
   @override
   void didUpdateWidget(EventsSwipeableList oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if ((_currentEvents == null || _currentEvents!.isEmpty) && widget.events.isNotEmpty) {
-      setState(() {
-        _currentEvents = List.from(widget.events);
-      });
-    }
+    setState(() {
+      _currentEvents = List.from(widget.events);
+      _currentEvents = _currentEvents?.reversed.toList();
+
+    });
   }
+  // void didUpdateWidget(EventsSwipeableList oldWidget) {
+  //   super.didUpdateWidget(oldWidget);
+  //   if ((_currentEvents == null || _currentEvents!.isEmpty) && widget.events.isNotEmpty) {
+  //     setState(() {
+  //       _currentEvents = List.from(widget.events);
+  //     });
+  //   }
+  // }
 
   void _onSwipe(DismissDirection direction, Event event) {
     setState(() {
@@ -47,9 +59,10 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
 
       // Guardar a la derecha / Descartar a la izquierda
       if (direction == DismissDirection.startToEnd) {
-        _savedEvents.add(event);
+        widget._viewModel.saveEvent(event);
         debugPrint('Evento guardado: ${event.title}');
       } else if (direction == DismissDirection.endToStart) {
+        widget._viewModel.discardEvent(event);
         debugPrint('Evento descartado: ${event.title}');
       }
     });
@@ -63,16 +76,6 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
 
   void _finishSwiping() {
     if (!mounted) return;
-
-    // CORRECCIÓN CRÍTICA: Esperamos a que la animación de salida del Dismissible 
-    // termine por completo antes de cambiar de pantalla.
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   Navigator.of(context).pushReplacement(
-    //     MaterialPageRoute(
-    //       builder: (context) => const EventsMainPage(username: '',),
-    //     ),
-    //   );
-    // });
   }
 
   @override
@@ -85,7 +88,7 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
 
     if (_currentEvents!.isEmpty) {
       return const Center(
-        child: Text('No hay eventos disponibles.'),
+        child: Text('No hay más eventos disponibles.'),
       );
     }
 

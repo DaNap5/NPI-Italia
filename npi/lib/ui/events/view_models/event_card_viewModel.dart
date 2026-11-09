@@ -67,8 +67,10 @@ class EventCardViewModel with ChangeNotifier {
 
       if (previousState is BookmarkSaved) {
         await _userRepository.removeUserEvent(username, _eventId);
+        await _userRepository.discardEvent(username, _eventId);
         _bookmarkState = const BookmarkNotSaved();
       } else {
+        await _userRepository.restoreEvent(username, _eventId);
         await _userRepository.saveUserEvent(username, _eventId);
         _bookmarkState = const BookmarkSaved();
       }

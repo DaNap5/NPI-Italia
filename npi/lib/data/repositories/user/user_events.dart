@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:npi/domain/models/event.dart';
 
 mixin UserEvents {
-  static const String _eventKey = "user_events";
+  static const String _userEventKey = "user_events";
   static const String _discardedEventKey = "discarded_events";
 
   // --- Eventos Guardados ---
@@ -25,7 +25,7 @@ mixin UserEvents {
     events[username]!.add(eventID);
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_eventKey, jsonEncode(events));
+    await prefs.setString(_userEventKey, jsonEncode(events));
   }
 
   Future<void> removeUserEvent(String username, String eventID) async {
@@ -36,12 +36,12 @@ mixin UserEvents {
     }
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_eventKey, jsonEncode(events));
+    await prefs.setString(_userEventKey, jsonEncode(events));
   }
 
   Future<Map<String,List<String>>> _getAllUserEvents() async {
     final prefs = await SharedPreferences.getInstance();
-    final String? data = prefs.getString(_eventKey);
+    final String? data = prefs.getString(_userEventKey);
     if (data == null) {
       return {};
     }
@@ -59,7 +59,7 @@ mixin UserEvents {
     return eventList;
   }
 
-  Future<void> saveDiscardedEvent(String username, String eventID) async {
+  Future<void> discardEvent(String username, String eventID) async {
     final Map<String, List<String>> events = await _getAllDiscardedEvents();
 
     if (events[username] == null) {
@@ -72,7 +72,7 @@ mixin UserEvents {
     await prefs.setString(_discardedEventKey, jsonEncode(events));
   }
 
-  Future<void> removeDiscardedEvent(String username, String eventID) async {
+  Future<void> restoreEvent(String username, String eventID) async {
     final Map<String, List<String>> events = await _getAllDiscardedEvents();
     bool? erased = events[username]?.remove(eventID);
     if (erased == null || erased == false) {
@@ -93,5 +93,17 @@ mixin UserEvents {
     return decoded.map(
       (key, value) => MapEntry(key, List<String>.from(value)),
     );
+  }
+
+  void resetEvents(String username) async{
+    final prefs = await SharedPreferences.getInstance();
+    final Map<String,List<String>> userEvents = await _getAllUserEvents();
+    final Map<String,List<String>> discardedEvents = await _getAllDiscardedEvents();
+
+    userEvents[username]?.clear();
+    discardedEvents[username]?.clear();
+    await prefs.setString(_userEventKey,jsonEncode(userEvents));
+    await prefs.setString(_discardedEventKey, jsonEncode(discardedEvents));
+
   }
 }

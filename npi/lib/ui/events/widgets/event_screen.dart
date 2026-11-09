@@ -23,7 +23,6 @@ class EventsMainPage extends StatefulWidget {
 
 class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProviderStateMixin{
   late final DiscoverEventsViewModel _viewModel;
-  late final TabController _tabController;
 
   @override
   void initState() {
@@ -35,22 +34,19 @@ class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProvid
 
     _viewModel.loadEvents();
 
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-      initialIndex: 0,
-    );
+
   }
+
+  Key _refreshKey = UniqueKey();
 
   @override
   void dispose() {
     _viewModel.dispose();
-    _tabController.dispose();
     super.dispose();
   }
 
   @override
-@override
+  @override
   Widget build(BuildContext context) {
     if(_viewModel.isLoading){}
     return ListenableBuilder(
@@ -65,9 +61,19 @@ class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProvid
         }
         if (_viewModel.isLoggedIn) {
           return Scaffold(
+            key: _refreshKey,
             appBar: AppBar(
               title: const Text('Eventos'),
               actions: [
+                TextButton(
+                  onPressed: () async{
+                    await _viewModel.resetEvents();
+                    setState(() {
+                      _refreshKey = UniqueKey();
+                    });
+                  },
+                  child: const Text('Reset'),
+                ),
                 TextButton(
                   onPressed: () {
                     Navigator.of(context).push(

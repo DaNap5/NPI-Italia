@@ -12,15 +12,14 @@ class DiscardedEventsViewmodel with ChangeNotifier implements EventsViewModel{
   Object? get error => _error;
 
 
-  DiscardedEventsViewmodel(){
-    
-  }
- 
+  DiscardedEventsViewmodel();
   List<Event>? _events;
   bool _isLoading = false;
   Object? _error;
-
+   
   @override
+  bool get showBookmarks => true;
+
   @override
   Future<void> loadEvents() async {
 
@@ -69,9 +68,6 @@ class DiscardedEventsViewmodel with ChangeNotifier implements EventsViewModel{
       notifyListeners();
     }
   }
- 
-  @override
-  bool get showBookmarks => false;
 
 
   List<Event> _sortByPreferences(
