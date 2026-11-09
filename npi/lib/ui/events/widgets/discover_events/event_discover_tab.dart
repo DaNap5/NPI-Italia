@@ -63,8 +63,8 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
               ),
             );
           }
-
-          return EventsList(
+          //user is loggued in 
+          return EventsSwipeableList(
             viewModel: _viewModel,
           );
         },

@@ -4,7 +4,7 @@ import 'package:npi/ui/events/view_models/events_view_model.dart';
 
 import '../../../../domain/models/event.dart';
 import 'event_card.dart';
-import '../discover_events/event_detail_screen.dart';
+import '../event_details/event_detail_screen.dart';
 
 class EventsList extends StatelessWidget {
   EventsList({
