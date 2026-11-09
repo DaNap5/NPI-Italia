@@ -5,7 +5,6 @@ import 'package:npi/ui/home/view_models/home_view_model.dart';
 import 'package:npi/ui/home/widgets/hello_logged_in.dart';
 import 'package:npi/ui/home/widgets/hello_unregistered.dart';
 import 'package:npi/ui/home/widgets/modules_button.dart';
-import 'package:npi/ui/home/widgets/logged_in_buttons.dart';
 import 'package:npi/ui/home/widgets/unregistered_buttons.dart';
 
 // --------------------------------------------------
@@ -109,9 +108,7 @@ class _HomePageState extends State<HomePage> {
                 ModulesButton(username: username),
 
                 // LAST COMPONENT
-                if (isLoggedIn)
-                  LoggedInButtons(username: username)
-                else
+                if (!isLoggedIn)
                   const UnregisteredButtons(),
               ],
             ),

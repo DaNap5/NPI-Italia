@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/auth/login/widgets/login_page.dart';
-import 'package:npi/ui/auth/register/widgets/register_page.dart';
 
 class UnregisteredButtons extends StatelessWidget {
   const UnregisteredButtons({super.key});
@@ -29,20 +28,6 @@ class UnregisteredButtons extends StatelessWidget {
             );
           },
           child: const Text('Iniciar sesión'),
-        ),
-
-        const SizedBox(height: 16),
-
-        OutlinedButton(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const RegisterPage(),
-              ),
-            );
-          },
-          child: const Text('Registrarse'),
         ),
       ],
     );

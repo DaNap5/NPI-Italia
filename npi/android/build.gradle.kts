@@ -19,16 +19,15 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
-// AGP 9 still tries the removed `armeabi` ABI for native Android libraries
-// that do not declare their own ABI filters. `jni` is such a transitive
-// Flutter plugin dependency; restrict it to the ABIs supported by current NDKs.
+// The jni plugin has a CMake target but does not limit native ABIs itself.
+// Keep its build aligned with the ABIs supported by Flutter and the Android NDK.
 subprojects {
     if (name == "jni") {
-        pluginManager.withPlugin("com.android.library") {
-            extensions.configure<com.android.build.api.dsl.LibraryExtension> {
+        plugins.withId("com.android.library") {
+            extensions.configure<com.android.build.gradle.LibraryExtension>("android") {
                 defaultConfig {
                     ndk {
-                        abiFilters.addAll(setOf("armeabi-v7a", "arm64-v8a", "x86_64"))
+                        abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
                     }
                 }
             }

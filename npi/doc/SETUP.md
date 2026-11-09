@@ -54,7 +54,8 @@ If multiple devices are listed, use `fvm flutter run -d <device-id>`, replacing 
 - **Android command-line tools or licences missing:** install the components through SDK Manager, then run the licence and doctor commands again. See [Flutter installation troubleshooting](https://docs.flutter.dev/install/troubleshoot).
 - **No device detected:** check the emulator is running, or the phone has authorised USB debugging. Linux USB permissions may require host-specific configuration.
 - **Editor uses a different SDK:** open the repository root and check the configured SDK resolves to the FVM installation. The existing VS Code setting points to `.fvm/versions/stable`.
-- **Location unavailable:** enable device location and grant the app location permission. An emulator needs a configured simulated position. See [orientation](features/orientation.md).
+- **CMake reports that `armeabi` is unsupported while building `jni`:** the project's Android Gradle configuration limits that plugin's native build to Flutter's supported ABIs. If this error recurs, confirm the current `npi/android/build.gradle.kts` is present and run the build through FVM. The SDK XML version warning alone does not cause this CMake failure.
+- **Location unavailable in a future native flow:** enable device location and grant the app location permission. An emulator needs a configured simulated position. The current UX prototype plans to simulate GPS; see [UX prototype](UX_PROTOTYPE.md).
 
 ## Optional Linux desktop tooling
 

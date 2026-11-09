@@ -2,7 +2,7 @@
 
 Flutter Android application for the NPI course at the University of Granada, focused on ETSIIT events, academic commitments and orientation. This repository contains the mobile application; the companion kiosk application lives in [NPI-PC](https://github.com/NPI-UGR-International/NPI-PC).
 
-The application currently uses bundled sample data and local device storage. See [feature status](npi/doc/FEATURES.md) for implemented functionality and planned work.
+The application currently uses bundled sample data and local device storage. The [UX prototype guide](npi/doc/UX_PROTOTYPE.md) records the agreed redesign and the current scope of implementation.
 
 ## Quick start
 
@@ -36,11 +36,7 @@ npi/
 ## Documentation
 
 - [Setup and troubleshooting](npi/doc/SETUP.md)
-- [Architecture, navigation and storage](npi/doc/DESIGN.md)
-- [Feature status and use cases](npi/doc/FEATURES.md)
-- [Events and sharing](npi/doc/features/events.md)
-- [Calendar and next commitment](npi/doc/features/calendar.md)
-- [Orientation and location](npi/doc/features/orientation.md)
+- [Agreed UX for the prototype](npi/doc/UX_PROTOTYPE.md)
 - [Contributing and validation](CONTRIBUTING.md)
 
-Repository documentation describes the current implementation. Confluence retains product discussions and team agreements; the relevant pages are linked from the guides. Proposals there do not imply that a feature is implemented.
+The UX guide distinguishes agreed mockup behaviour from what is implemented. Check the current code before treating a design decision as delivered.

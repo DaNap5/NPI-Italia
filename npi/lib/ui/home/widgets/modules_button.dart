@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:npi/ui/calendar/widgets/calendar_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
-import 'package:npi/ui/orientation/orientation_page.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/widgets/inside_view.dart';
 
 class ModulesButton extends StatelessWidget {
   final String? username;
@@ -11,29 +12,28 @@ class ModulesButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoggedIn = username != null && username!.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Schedules.
-        Card(
-          color: Colors.red,
-          child: ListTile(
-            leading: const Icon(Icons.calendar_month_outlined),
-            title: const Text('Horarios'),
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      CalendarScreen(),
-                ),
-              );
-            },
+        if (isLoggedIn) ...[
+          Card(
+            color: Colors.red,
+            child: ListTile(
+              leading: const Icon(Icons.calendar_month_outlined),
+              title: const Text('Horarios'),
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => CalendarScreen()),
+                );
+              },
+            ),
           ),
-        ),
-
-        const SizedBox(height: 12),
-
+          const SizedBox(height: 12),
+        ],
         // Events.
         Card(
           color: Colors.green,
@@ -53,18 +53,32 @@ class ModulesButton extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        // Orientation.
+        // Faculty exploration.
         Card(
           color: Colors.blue,
           child: ListTile(
             leading: const Icon(Icons.map_outlined),
-            title: const Text('Orientación'),
+            title: const Text('Explorar facultad'),
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => OrientationPage(username: username),
-                ),
+                MaterialPageRoute(builder: (context) => const InsideView()),
+              );
+            },
+          ),
+        ),
+
+        const SizedBox(height: 12),
+
+        Card(
+          color: Colors.blue,
+          child: ListTile(
+            leading: const Icon(Icons.directions_outlined),
+            title: const Text('Llévame a algún sitio'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const DirectionsPage()),
               );
             },
           ),
