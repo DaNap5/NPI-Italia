@@ -1,120 +1,135 @@
 import 'package:flutter/material.dart';
 
-class MiscellaneousPage extends StatelessWidget {
+import '../../../data/repositories/service_options.dart';
+import '../../../domain/models/service_option.dart';
+import 'service_card/service_card.dart';
+import 'service_card/service_details_dialog.dart';
+import 'header.dart';
+
+class MiscellaneousPage extends StatefulWidget {
   const MiscellaneousPage({super.key});
 
   @override
+  State<MiscellaneousPage> createState() => _MiscellaneousPageState();
+}
+
+class _MiscellaneousPageState extends State<MiscellaneousPage> {
+  // Controlador del buscador
+  final TextEditingController _searchController = TextEditingController();
+
+  // Texto introducido en el buscador
+  String _searchQuery = '';
+
+  // Servicios filtrados
+  List<ServiceOption> get filteredOptions {
+    return serviceOptions.where((service) {
+      return service.titulo.toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          );
+    }).toList();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  // Mostrar información del servicio
+  void _showServiceDetails(ServiceOption service) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return ServiceDetailsDialog(
+          service: service,
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    // Lista de opciones
-    final List<Map<String, dynamic>> opciones = [
-      {'titulo': 'Comedor', 'icono': Icons.restaurant},
-      {'titulo': 'Public Transport', 'icono': Icons.directions_bus},
-      {'titulo': 'Certification', 'icono': Icons.description},
-      {'titulo': 'Opción 4', 'icono': Icons.widgets_outlined},
-      {'titulo': 'Opción 5', 'icono': Icons.widgets_outlined},
-      {'titulo': 'Opción 6', 'icono': Icons.widgets_outlined},
-    ];
+    final List<ServiceOption> opciones = filteredOptions;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F7FB),
+
+      // APP BAR
       appBar: AppBar(
-        title: const Text('Otros servicios'),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: false,
+        title: const Text(
+          'Otros servicios',
+          style: TextStyle(
+            color: Color(0xFF263238),
+            fontSize: 21,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        iconTheme: const IconThemeData(
+          color: Color(0xFF263238),
+        ),
       ),
+
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: 16.0,
-            vertical: 10.0,
+            horizontal: 20,
+            vertical: 20,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Encabezado
-              Row(
-                children: const [
-                  Icon(
-                    Icons.help_outline,
-                    color: Colors.redAccent,
-                    size: 32,
-                  ),
-                  SizedBox(width: 8),
-                  Text(
-                    '¿Qué quiere hacer?',
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blueAccent,
-                    ),
-                  ),
-                ],
+              Header(
+                searchController: _searchController,
+                searchQuery: _searchQuery,
+                onSearchChanged: (value) {
+                  setState(() {
+                    _searchQuery = value;
+                  });
+                },
+                onClearSearch: () {
+                  _searchController.clear();
+                  setState(() {
+                    _searchQuery = '';
+                  });
+                },
               ),
-
               const SizedBox(height: 16),
 
-              // Barra de búsqueda
-              TextField(
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: 'Search bar',
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // Grilla de opciones
+              // GRILLA DE SERVICIOS
               Expanded(
-                child: GridView.builder(
-                  itemCount: opciones.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 2,
-                  ),
-                  itemBuilder: (context, index) {
-                    final item = opciones[index];
+                child: opciones.isEmpty
+                    ? const Center(
+                        child: Text(
+                          'No se encontraron servicios.',
+                          style: TextStyle(
+                            fontSize: 15,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      )
+                    : GridView.builder(
+                        itemCount: opciones.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 15,
+                          mainAxisSpacing: 15,
+                          childAspectRatio: 1.05,
+                        ),
+                        itemBuilder: (context, index) {
+                          final service = opciones[index];
 
-                    return Card(
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
-                          color: Colors.grey.shade300,
-                        ),
-                      ),
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(16),
-                        onTap: () {
-                          // Acción al presionar la tarjeta
+                          return ServiceCard(
+                            service: service,
+                            onTap: () {
+                              _showServiceDetails(service);
+                            },
+                          );
                         },
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              item['icono'] as IconData,
-                              size: 48,
-                              color: Colors.black87,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              item['titulo'] as String,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
-                    );
-                  },
-                ),
               ),
             ],
           ),
