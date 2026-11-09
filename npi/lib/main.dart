@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'ui/timetables/view_models/schedule_controller.dart';
-import 'ui/timetables/widgets/schedule_screen.dart';
+import 'ui/calendar/view_models/schedule_controller.dart';
+import 'ui/calendar/widgets/schedule_screen.dart';
 
 void main() {
   final scheduleController = ScheduleController();

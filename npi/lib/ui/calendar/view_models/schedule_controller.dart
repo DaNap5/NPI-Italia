@@ -58,7 +58,6 @@ class ScheduleController extends ChangeNotifier {
     return [..._getClassesForDay(day), ..._getEventsForDay(day)];
   }
 
-  // Materie programmate per ciascun giorno dal lunedì al venerdì
   List<ScheduleItem> _getClassesForDay(String day) {
     switch (day) {
       case 'L':
@@ -129,19 +128,12 @@ class ScheduleController extends ChangeNotifier {
             title: 'IG',
             subtitle: 'Informática Gráfica (Laboratorio 0.2)',
           ),
-          ScheduleItem(
-            id: 'cls_v2',
-            time: '11:00 - 13:00',
-            title: 'FFI',
-            subtitle: 'Fundamentos Físicos de la Informática (Aula 0.3)',
-          ),
         ];
       default:
         return const [];
     }
   }
 
-  // Eventi programmati per ciascun giorno (visibili sia per registrati che per invitati)
   List<ScheduleItem> _getEventsForDay(String day) {
     switch (day) {
       case 'L':
