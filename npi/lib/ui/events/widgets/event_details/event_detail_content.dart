@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../domain/models/event.dart';
-import '../../../utils/utils.dart';
+import '../../../../domain/models/event.dart';
+import '../../../../utils/utils.dart';
 
 class EventDetailContent extends StatelessWidget {
   final Event event;

@@ -63,7 +63,7 @@ class EventBookmarkWidget extends StatelessWidget {
 
       BookmarkSaved() => IconButton(
           icon: const Icon(Icons.bookmark, color: Colors.amber),
-          tooltip: 'Quitar de guardados',
+          tooltip: 'Descartar evento',
           onPressed: onPressed,
         ),
 

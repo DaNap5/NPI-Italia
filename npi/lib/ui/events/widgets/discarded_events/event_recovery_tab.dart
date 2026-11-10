@@ -1,41 +1,40 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:npi/data/repositories/events_repository.dart';
-import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
+import 'package:npi/ui/events/view_models/discarded_events_viewModel.dart';
 
-import 'package:npi/ui/events/widgets/events_list.dart';
+import 'package:npi/ui/events/widgets/core/events_list.dart';
 
-class EventDiscoverTab extends StatefulWidget{
+class EventRecoveryTab extends StatefulWidget{
 
-  const EventDiscoverTab({super.key});
+  const EventRecoveryTab({super.key});
 
   @override
-  State<EventDiscoverTab> createState() => _EventDiscoverTabState();
+  State<EventRecoveryTab> createState() => _EventRecoveryTabState();
 
 }
 
-class _EventDiscoverTabState extends State<EventDiscoverTab>{
-  late final DiscoverEventsViewModel _viewModel;
+class _EventRecoveryTabState extends State<EventRecoveryTab>{
+  late final DiscardedEventsViewmodel _viewModel;
 
   @override
   void initState() {
     super.initState();
 
-    _viewModel = DiscoverEventsViewModel(
-      eventsRepository: const EventsRepository(),
-    );
+    _viewModel = DiscardedEventsViewmodel();
 
     _viewModel.loadEvents();
   }
 
 
-  _EventDiscoverTabState(){}
+  _EventRecoveryTabState(){}
 
     @override
   Widget build(BuildContext context) {
     return Scaffold(
-
+      appBar: AppBar(
+        title: const Text('Eventos Descartados'),
+      ),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, child) {
@@ -62,7 +61,6 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
               ),
             );
           }
-
           return EventsList(
             viewModel: _viewModel,
           );

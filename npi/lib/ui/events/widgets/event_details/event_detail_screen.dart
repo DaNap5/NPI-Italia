@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../../../data/repositories/user/user_repository.dart';
-import '../../../data/repositories/events_repository.dart';
-import '../../../domain/models/event.dart';
+import '../../../../data/repositories/user/user_repository.dart';
+import '../../../../data/repositories/events_repository.dart';
+import '../../../../domain/models/event.dart';
 
 import 'event_detail_content.dart';
-import 'event_share_options.dart';
+import '../share_events/event_share_options.dart';
 
 /// Displays all available fields for an event loaded from [EventsRepository].
 class EventDetailScreen extends StatefulWidget {
@@ -42,7 +42,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       if (!mounted) return;
 
       setState(() {
-        _isLoggedIn = username != null && username.isNotEmpty;
+        _isLoggedIn = username != null && username.trim().isNotEmpty;
       });
     } catch (error, stackTrace) {
       debugPrint('Error al comprobar la sesión: $error');

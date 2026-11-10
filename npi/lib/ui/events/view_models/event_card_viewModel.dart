@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
-import 'package:npi/ui/events/widgets/event_bookmark_widget.dart';
+import 'package:npi/ui/events/widgets/core/event_bookmark_widget.dart';
 
 class EventCardViewModel with ChangeNotifier {
   EventCardViewModel({
@@ -67,8 +67,10 @@ class EventCardViewModel with ChangeNotifier {
 
       if (previousState is BookmarkSaved) {
         await _userRepository.removeUserEvent(username, _eventId);
+        await _userRepository.discardEvent(username, _eventId);
         _bookmarkState = const BookmarkNotSaved();
       } else {
+        await _userRepository.restoreEvent(username, _eventId);
         await _userRepository.saveUserEvent(username, _eventId);
         _bookmarkState = const BookmarkSaved();
       }

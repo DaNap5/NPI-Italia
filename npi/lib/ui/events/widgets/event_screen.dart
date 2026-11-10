@@ -1,15 +1,18 @@
 // Creates the events page
 import 'package:flutter/material.dart';
+import 'package:npi/ui/events/widgets/core/events_list.dart';
+import 'package:npi/ui/events/widgets/discarded_events/event_recovery_tab.dart';
 import 'package:npi/ui/events/widgets/my_events/my_events_tab.dart';
 
 import '../../../data/repositories/events_repository.dart';
 import '../view_models/discover_events_view_model.dart';
-import './event_discover_tab.dart';
+import 'discover_events/event_discover_tab.dart';
 
 class EventsMainPage extends StatefulWidget {
   const EventsMainPage({
     super.key,
     required this.username,
+
   });
 
   final String? username;
@@ -20,7 +23,6 @@ class EventsMainPage extends StatefulWidget {
 
 class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProviderStateMixin{
   late final DiscoverEventsViewModel _viewModel;
-  late final TabController _tabController;
 
   @override
   void initState() {
@@ -32,45 +34,69 @@ class _EventsMainPageState extends State<EventsMainPage> with SingleTickerProvid
 
     _viewModel.loadEvents();
 
-    _tabController = TabController(
-      length: 2,
-      vsync: this,
-    );
+
   }
+
+  Key _refreshKey = UniqueKey();
 
   @override
   void dispose() {
     _viewModel.dispose();
-    _tabController.dispose();
     super.dispose();
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Eventos'),
-        bottom: TabBar(
-          controller: _tabController,
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.people_outline),
-              text: 'Nuevos eventos',
+    if(_viewModel.isLoading){}
+    return ListenableBuilder(
+      listenable: _viewModel,
+      builder: (context, child) {
+        if (_viewModel.isLoading) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
             ),
-            Tab(
-              icon: Icon(Icons.groups_outlined),
-              text: 'Mis eventos',
+          );
+        }
+        if (_viewModel.isLoggedIn) {
+          return Scaffold(
+            key: _refreshKey,
+            appBar: AppBar(
+              title: const Text('Eventos'),
+              actions: [
+                TextButton(
+                  onPressed: () async{
+                    await _viewModel.resetEvents();
+                    setState(() {
+                      _refreshKey = UniqueKey();
+                    });
+                  },
+                  child: const Text('Reset'),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const EventRecoveryTab(),
+                      ),
+                    );
+                  },
+                  child: const Text('Discarded events'),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: const [
-          EventDiscoverTab(),
-          MyEventsTab()          
-        ],
-      ),
+            body: EventDiscoverTab(),
+          );
+        } else {
+          return Scaffold(
+            appBar: AppBar(
+              title: const Text('Eventos'),
+            ),
+            body: EventsList(viewModel: _viewModel),
+          );
+        }
+      },
     );
   }
 }

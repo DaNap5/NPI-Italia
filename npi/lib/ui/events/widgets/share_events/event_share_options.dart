@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../domain/models/event.dart';
-import '../../../utils/utils.dart';
+import '../../../../domain/models/event.dart';
+import '../../../../utils/utils.dart';
 
 /// Muestra las opciones para compartir un evento mediante QR o la hoja
 /// de compartir nativa del dispositivo.
