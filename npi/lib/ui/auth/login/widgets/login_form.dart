@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 class LoginForm extends StatelessWidget {
+  static final _studentEmailPattern = RegExp(
+    r'^e\.[a-zA-Z]+@go\.ugr\.es$',
+  );
+
   final GlobalKey<FormState> formKey;
-  final TextEditingController usernameController;
+  final TextEditingController emailController;
   final TextEditingController passwordController;
   final bool isLoading;
   final VoidCallback onSubmit;
@@ -10,7 +14,7 @@ class LoginForm extends StatelessWidget {
   const LoginForm({
     super.key,
     required this.formKey,
-    required this.usernameController,
+    required this.emailController,
     required this.passwordController,
     required this.isLoading,
     required this.onSubmit,
@@ -34,20 +38,24 @@ class LoginForm extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // Username.
           TextFormField(
-            controller: usernameController,
-            keyboardType: TextInputType.text,
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
             autocorrect: false,
             textInputAction: TextInputAction.next,
             decoration: const InputDecoration(
-              labelText: 'Nombre de usuario',
+              labelText: 'Correo institucional',
+              hintText: 'e.nomestudiante@go.ugr.es',
               border: OutlineInputBorder(),
-              prefixIcon: Icon(Icons.person),
+              prefixIcon: Icon(Icons.email),
             ),
             validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Introduce tu nombre de usuario';
+              final email = value?.trim() ?? '';
+              if (email.isEmpty) {
+                return 'Introduce tu correo institucional';
+              }
+              if (!_studentEmailPattern.hasMatch(email)) {
+                return 'Usa el formato e.nomestudiante@go.ugr.es';
               }
 
               return null;
