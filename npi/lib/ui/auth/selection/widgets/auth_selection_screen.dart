@@ -60,52 +60,54 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
       builder: (context, child) {
         return Scaffold(
           appBar: AppBar(title: const Text('Iniciar sesión')),
-          body: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 32),
-                Text(
-                  'Inicia sesión',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 32),
+                  Text(
+                    'Inicia sesión',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                   ),
-                const SizedBox(height: 48),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => const QrScanPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Puedo escanear la TUI'),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => const LoginPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.person),
-                  label: const Text('Tengo correo y contraseña'),
-                ),
-                const Spacer(),
-                OutlinedButton(
-                  onPressed: _viewModel.isLoading ? null : _continueAsGuest,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
+                  const SizedBox(height: 48),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const QrScanPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: const Text('Puedo escanear la TUI'),
                   ),
-                  child: const Text('Continuar sin credenciales'),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const LoginPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person),
+                    label: const Text('Tengo correo y contraseña'),
+                  ),
+                  const Spacer(),
+                  OutlinedButton(
+                    onPressed: _viewModel.isLoading ? null : _continueAsGuest,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    child: const Text('Continuar sin credenciales'),
+                  ),
+                ],
+              ),
             ),
           ),
         );
