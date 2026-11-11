@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 import 'package:npi/ui/events/view_models/events_view_model.dart';
+import 'package:npi/ui/events/widgets/event_details/event_detail_screen.dart';
 import '../../../../domain/models/event.dart';
 import 'event_card.dart';
 
@@ -116,6 +117,15 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
             key: ValueKey('card_${topEvent.id}'),
             event: topEvent,
             showBookmarks: widget._viewModel.showBookmarks,
+            onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => EventDetailScreen(
+                  eventId: topEvent.id,
+                ),
+              ),
+            );
+          },
           ),
         ),
       ),
