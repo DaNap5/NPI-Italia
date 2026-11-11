@@ -1,44 +1,77 @@
-import 'dart:math' as math;
 import '../../models/swipe_state.dart';
 
 class ProcessTiltUseCase {
   static const double _tiltDecisionThreshold = 0.75; 
-  static const double _maxRotationAngle = math.pi / 12; // Unos 15 grados de giro máximo
+  static const double _releaseZone = 0.25; 
+  static const double _snapVelocityThreshold = 1.5; 
 
   SwipeState execute({
     required SwipeState currentState,
-    required double normalizedX, 
-    required bool isVertical,
+    required double normalizedTilt,
+    required double tiltVelocity,
   }) {
-    if (!isVertical) return currentState;
-
-    // Zona muerta para ignorar pequeños temblores de la mano
-    if (normalizedX.abs() < 0.15) {
-      return currentState.copyWith(
-        dragOffset: 0.0,
-        progress: 0.0,
-        rotation: 0.0, // Resetea la rotación
-        decision: SwipeDecision.none,
-      );
+    if (currentState is SwipePanning || currentState is SwipeAnimating) {
+      return currentState;
     }
 
-    final double clampedTilt = normalizedX.clamp(-1.0, 1.0);
-    
-    // Rotación invertida para el efecto péndulo
-    final double pendulumRotation = -clampedTilt * _maxRotationAngle;
+    final double clampedTilt = normalizedTilt.clamp(-1.0, 1.0);
+    SwipeDecision currentArmedDecision = SwipeDecision.none;
 
-    SwipeDecision decision = SwipeDecision.none;
-    if (clampedTilt > _tiltDecisionThreshold) {
-      decision = SwipeDecision.save;
-    } else if (clampedTilt < -_tiltDecisionThreshold) {
-      decision = SwipeDecision.discard;
+    if (currentState is SwipeTilting) {
+      currentArmedDecision = currentState.armedDecision;
     }
 
-    return currentState.copyWith(
-      dragOffset: clampedTilt * 180.0, // Un ligero desplazamiento extra acompaña el efecto visual
-      progress: clampedTilt,
-      rotation: pendulumRotation, // Aplicamos el ángulo calculado
-      decision: decision,
+    // SI LA DECISIÓN YA ESTÁ ARMADA
+    if (currentArmedDecision != SwipeDecision.none) {
+      // 1. ¿Ha vuelto el usuario a la zona neutral para liberar la tarjeta?
+      if (clampedTilt.abs() < _releaseZone) {
+        if (tiltVelocity > _snapVelocityThreshold) {
+          // LATIGAZO RÁPIDO: Dispara la tarjeta
+          return SwipeTilting(
+            normalizedTilt: clampedTilt,
+            progress: currentArmedDecision == SwipeDecision.save ? 1.0 : -1.0,
+            decision: currentArmedDecision, 
+          );
+        } else {
+          // VUELTA LENTA: El usuario se arrepiente, desarmamos.
+          currentArmedDecision = SwipeDecision.none;
+          // (Continúa hacia abajo para actualizar progresivamente)
+        }
+      } else {
+        // 2. ESTÁ ARMADA PERO SIGUE INCLINADA: Congelamos el movimiento visual.
+        // Al mantener progress en 1.0 o -1.0, la UI no se mueve aunque el móvil tiemble.
+        return SwipeTilting(
+          normalizedTilt: clampedTilt,
+          progress: currentArmedDecision == SwipeDecision.save ? 1.0 : -1.0,
+          armedDecision: currentArmedDecision,
+          decision: SwipeDecision.none,
+        );
+      }
+    } 
+    // SI LA DECISIÓN NO ESTÁ ARMADA AÚN
+    else {
+      if (clampedTilt > _tiltDecisionThreshold) {
+        currentArmedDecision = SwipeDecision.save;
+      } else if (clampedTilt < -_tiltDecisionThreshold) {
+        currentArmedDecision = SwipeDecision.discard;
+      }
+    }
+
+    // 3. REPOSO ABSOLUTO
+    if (clampedTilt.abs() < 0.10 && currentArmedDecision == SwipeDecision.none) {
+      return const SwipeIdle();
+    }
+
+    // 4. MOVIMIENTO VISUAL FLUIDO (Si recién se arma en este frame, lo congela al tope)
+    double visualProgress = (clampedTilt / _tiltDecisionThreshold).clamp(-1.0, 1.0);
+    if (currentArmedDecision == SwipeDecision.save) visualProgress = 1.0;
+    if (currentArmedDecision == SwipeDecision.discard) visualProgress = -1.0;
+
+    return SwipeTilting(
+      normalizedTilt: clampedTilt,
+      progress: visualProgress, 
+      armedDecision: currentArmedDecision,
+      decision: SwipeDecision.none,
     );
   }
 }

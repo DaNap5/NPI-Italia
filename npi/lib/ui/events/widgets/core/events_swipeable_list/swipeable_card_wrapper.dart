@@ -5,6 +5,7 @@ class SwipeableCardWrapper extends StatelessWidget {
     super.key,
     required this.child,
     required this.dragOffset,
+    this.rotation = 0.0, // Recibimos la rotación (0.0 por defecto si usamos el dedo)
     required this.isAnimating,
     required this.onPanStart,
     required this.onPanUpdate,
@@ -13,6 +14,7 @@ class SwipeableCardWrapper extends StatelessWidget {
 
   final Widget child;
   final double dragOffset;
+  final double rotation;
   final bool isAnimating;
   final GestureDragStartCallback onPanStart;
   final GestureDragUpdateCallback onPanUpdate;
@@ -29,9 +31,14 @@ class SwipeableCardWrapper extends StatelessWidget {
             ? const Duration(milliseconds: 200)
             : Duration.zero,
         curve: Curves.easeOut,
-        // Traslación lineal pura en el eje X sin rotación
-        transform: Matrix4.translationValues(dragOffset, 0.0, 0.0),
-        child: child,
+        // Translada en X y luego rota en Z desde el centro
+        transform: Matrix4.identity()
+          ..translate(dragOffset, 0.0, 0.0)
+          ..rotateZ(rotation),
+        transformAlignment: Alignment.bottomCenter,
+        child: RepaintBoundary( 
+          child: child,
+        ),
       ),
     );
   }

@@ -1,20 +1,22 @@
 import '../../models/swipe_state.dart';
 
 class ProcessPanUseCase {
-  static const double _dismissThresholdRatio = 0.35; // Umbral del 35%
+  static const double _dismissThresholdRatio = 0.35;
   static const double _velocityThreshold = 500.0;
 
   SwipeState updateDrag({
     required SwipeState currentState,
     required double deltaX,
-    required double dragRatio, // currentRatio (Offset / ScreenWidth)
+    required double dragRatio,
   }) {
-    final double newOffset = currentState.dragOffset + deltaX;
+    // Si ya está saliendo, no permitimos que un toque accidental lo interrumpa
+    if (currentState is SwipeAnimating) return currentState;
 
-    // Normalizamos para que a 0.35 (35% de la pantalla) el progreso sea 1.0 exacto
+    final double currentOffset = currentState.dragOffset;
+    final double newOffset = currentOffset + deltaX;
     final double normalizedProgress = (dragRatio / _dismissThresholdRatio).clamp(-1.0, 1.0);
 
-    return currentState.copyWith(
+    return SwipePanning(
       dragOffset: newOffset,
       progress: normalizedProgress,
       decision: SwipeDecision.none,
@@ -30,14 +32,19 @@ class ProcessPanUseCase {
     final bool isDismissedLeft = currentDragRatio < -_dismissThresholdRatio || velocityX < -_velocityThreshold;
 
     if (isDismissedRight) {
-      return currentState.copyWith(decision: SwipeDecision.save);
+      return SwipePanning(
+        dragOffset: currentState.dragOffset,
+        progress: currentState.progress,
+        decision: SwipeDecision.save,
+      );
     } else if (isDismissedLeft) {
-      return currentState.copyWith(decision: SwipeDecision.discard);
+      return SwipePanning(
+        dragOffset: currentState.dragOffset,
+        progress: currentState.progress,
+        decision: SwipeDecision.discard,
+      );
     }
 
-    return currentState.copyWith(
-      decision: SwipeDecision.none,
-      mustResetToCenter: true,
-    );
+    return const SwipeIdle();
   }
 }

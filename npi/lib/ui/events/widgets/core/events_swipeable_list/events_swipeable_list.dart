@@ -63,22 +63,20 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    // Layer 1: Fondo dinámico (Verde / Rojo)
                     SwipeBackground(
                       dragOffset: _deckViewModel.dragOffset,
                       progress: _deckViewModel.swipeProgress,
                     ),
-
-                    // Layer 2: Tarjeta con gestos y rotación limpia
                     SwipeableCardWrapper(
                       dragOffset: _deckViewModel.dragOffset,
+                      rotation: _deckViewModel.rotation, 
                       isAnimating: _deckViewModel.isProcessingSwipe ||
                           _deckViewModel.isSnappingBack,
                       onPanStart: _deckViewModel.handlePanStart,
                       onPanUpdate: (details) => _deckViewModel.handlePanUpdate(details, screenWidth),
                       onPanEnd: (details) => _deckViewModel.handlePanEnd(details, screenWidth),
                       child: SizedBox(
-                        width: screenWidth, // Ocupa la ventana completa
+                        width: screenWidth,
                         child: EventCard(
                           key: ValueKey('card_${topEvent.id}'),
                           event: topEvent,
