@@ -11,6 +11,9 @@ import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
 import 'package:npi/ui/orientation/models/map_zone.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
 import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
+import 'package:npi/data/repositories/linear_accelerometer/linear_accelerometer_repository_impl.dart';
+import 'package:npi/domain/use_cases/inside_view_motion_use_case/process_floor_motion_use_case.dart';
+import 'package:npi/ui/orientation/view_models/inside_view_model.dart';
 
 /// Ordered levels share the same framing, so the viewport can remain fixed.
 const orientationFloors = <({String name, String asset})>[
@@ -44,11 +47,13 @@ class InsideView extends StatefulWidget {
 class _InsideViewState extends State<InsideView> {
   final _transformation = TransformationController();
   final _mapKey = GlobalKey();
-  late int _floorIndex = widget.initialFloorIndex;
   bool _preloaded = false;
   MapZone? _selectedZone;
   Timer? _selectionTimer;
   int _selectionGeneration = 0;
+
+  late final InsideViewModel _viewModel;
+  int get _floorIndex => _viewModel.floorIndex;
 
   @override
   void didChangeDependencies() {
@@ -62,9 +67,34 @@ class _InsideViewState extends State<InsideView> {
   }
 
   @override
+  void initState() {
+    super.initState();
+
+    _viewModel = InsideViewModel(
+      repository: LinearAccelerometerRepositoryImpl(),
+      processFloorMotion: ProcessFloorMotionUseCase(),
+      initialFloorIndex: widget.initialFloorIndex,
+    );
+
+    _viewModel.addListener(_onFloorChanged);
+  }
+
+  void _onFloorChanged() {
+    if (!mounted) return;
+
+    setState(() {
+      _selectedZone = null;
+    });
+  }
+
+  @override
   void dispose() {
+    _viewModel.removeListener(_onFloorChanged);
+    _viewModel.dispose();
+
     _selectionTimer?.cancel();
     _transformation.dispose();
+
     super.dispose();
   }
 
@@ -212,7 +242,23 @@ class _InsideViewState extends State<InsideView> {
                                 width: 32,
                                 child: RotatedBox(
                                   quarterTurns: 3,
-                                  child: _floorSlider(floor.name),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        'Planta: ${floor.name}',
+                                        style: Theme.of(context).textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      const Text(
+                                        'Acerca el teléfono hacia ti para subir',
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const Text(
+                                        'Aleja el teléfono para bajar',
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               Expanded(
@@ -284,11 +330,23 @@ class _InsideViewState extends State<InsideView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          'Planta: ${floor.name}',
-                          style: Theme.of(context).textTheme.titleMedium,
+                        Column(
+                          children: [
+                            Text(
+                              'Planta: ${floor.name}',
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Acerca el teléfono hacia ti para subir',
+                              textAlign: TextAlign.center,
+                            ),
+                            const Text(
+                              'Aleja el teléfono para bajar',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
-                        _floorSlider(floor.name),
                         TextButton.icon(
                           onPressed: _resetView,
                           icon: const Icon(Icons.center_focus_strong),
@@ -304,19 +362,4 @@ class _InsideViewState extends State<InsideView> {
   }
 
   void _resetView() => _transformation.value = Matrix4.identity();
-
-  Widget _floorSlider(String name) => Slider(
-    value: _floorIndex.toDouble(),
-    min: 0,
-    max: 6,
-    divisions: 6,
-    label: name,
-    semanticFormatterCallback: (value) => orientationFloors[value.round()].name,
-    onChanged: (value) => setState(() {
-      _selectionTimer?.cancel();
-      _selectionGeneration++;
-      _floorIndex = value.round();
-      _selectedZone = null;
-    }),
-  );
 }
