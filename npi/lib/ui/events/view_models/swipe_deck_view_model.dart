@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/tilt_sensor/tilt_repository.dart';
 import 'package:npi/data/repositories/tilt_sensor/tilt_repository_impl.dart';
 import 'package:npi/domain/models/swipe_state.dart';
-import 'package:npi/domain/use_cases/process_pan_use_case.dart';
-import 'package:npi/domain/use_cases/process_tilt_use_case.dart';
+import 'package:npi/domain/use_cases/events/process_pan_use_case.dart';
+import 'package:npi/domain/use_cases/events/process_tilt_use_case.dart';
 import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 
 class SwipeDeckViewModel extends ChangeNotifier {

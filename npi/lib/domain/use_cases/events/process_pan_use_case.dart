@@ -1,4 +1,4 @@
-import '../models/swipe_state.dart';
+import '../../models/swipe_state.dart';
 
 class ProcessPanUseCase {
   static const double _dismissThresholdRatio = 0.35; // Umbral del 35%
