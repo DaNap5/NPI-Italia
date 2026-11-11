@@ -28,8 +28,8 @@ class ServiceCard extends StatelessWidget {
             children: [
               // ICONO
               Container(
-                width: 65,
-                height: 65,
+                width: 50,
+                height: 50,
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(20),

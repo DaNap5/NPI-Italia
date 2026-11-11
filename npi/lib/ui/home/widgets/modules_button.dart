@@ -86,8 +86,6 @@ class ModulesButton extends StatelessWidget {
           ),
         ),
 
-        const SizedBox(height: 128),
-
         const SizedBox(height: 12),
 
         // Miscellaneous.
