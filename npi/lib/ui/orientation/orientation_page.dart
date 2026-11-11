@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
-import 'package:npi/ui/orientation/widgets/near_view.dart';
 
 class OrientationPage extends StatelessWidget {
   final String? username;
@@ -30,18 +29,6 @@ class OrientationPage extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => const InsideView()),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.apartment),
-                title: const Text('Vista intermedia'),
-                subtitle: const Text('Vista provisional del exterior'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const NearView()),
                 ),
               ),
             ),

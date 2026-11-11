@@ -18,6 +18,7 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
 
   List<Event> _events = [];
   bool _isLoading = false;
+  bool _isLoggedIn=false;
   Object? _error;
 
   @override
@@ -25,15 +26,24 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
   bool get isLoading => _isLoading;
   Object? get error => _error;
 
+  bool get isLoggedIn => _isLoggedIn;
   @override
-  bool get showBookmarks => true;
+  bool get showBookmarks => false;
 
   @override
   Future<void> loadEvents() async {
     _isLoading = true;
+
+    String? user = await _userRepository.getUserSession();
+    if(user == null || user.trim().isEmpty){
+      _isLoggedIn = false;
+    }else{
+      _isLoggedIn = true;
+    }
     _error = null;
     notifyListeners();
     try {
+
       final loadedEvents = await _eventsRepository.getEvents();
       final username = await UserRepository().getUserSession(); 
       if (username == null || username.trim().isEmpty) {
@@ -53,8 +63,32 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
                   .toList()
             : <EventCategory>[];
 
+        List<Event> filteredEvents=[];
+        List<String>? discardedEventIDs = await _userRepository.getDiscardedEventIDs(username);
+        List<String>? savedEventIDs = await _userRepository.getUserEventIDs(username);
+
+        Set<String> discardedEventIDsSet = {}; 
+        if(discardedEventIDs != null){
+          discardedEventIDsSet = Set.from(discardedEventIDs);
+        }
+
+        Set<String> savedEventIDsSet = {}; 
+        if(savedEventIDs != null){
+          savedEventIDsSet = Set.from(savedEventIDs);
+        }
+
+        for(Event e in loadedEvents){
+          if(e.date.isAfter(DateTime.now()) 
+            && !discardedEventIDsSet.contains(e.id)
+            && !savedEventIDsSet.contains(e.id)
+          )
+          {
+            filteredEvents.add(e);
+          }
+        }
+
         _events = _sortByPreferences(
-          loadedEvents,
+          filteredEvents,
           preferredCategories,
         );
       }
@@ -65,6 +99,23 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
       notifyListeners();
     }
   }
+
+  void saveEvent(Event event) async {
+    String? user = await _userRepository.getUserSession();
+    if(user == null || user.trim().isEmpty){
+      return;
+    }
+    _userRepository.saveUserEvent(user,event.id);
+  }
+
+  void discardEvent(Event event) async {
+    String? user = await _userRepository.getUserSession();
+    if(user == null || user.trim().isEmpty){
+      return;
+    }
+    _userRepository.discardEvent(user,event.id);
+  }
+
 
   List<Event> _sortChronologically(List<Event> events) {
     final sortedEvents = List<Event>.of(events);
@@ -131,4 +182,14 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
 
     return aliases[normalized];
   }
+
+  Future<void> resetEvents() async{
+    String? username = await _userRepository.getUserSession();
+    if(username == null || username.trim().isEmpty){
+      return;
+    } 
+    _userRepository.resetEvents(username);
+    await loadEvents();
+  }
+
 }

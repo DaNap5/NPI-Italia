@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/events_repository.dart';
-import 'package:npi/ui/events/widgets/events_list.dart';
+import 'package:npi/ui/events/widgets/core/events_list.dart';
 import 'package:npi/ui/events/widgets/my_events/my_events_empty_states.dart';
 
 import '../../view_models/my_events_view_model.dart';

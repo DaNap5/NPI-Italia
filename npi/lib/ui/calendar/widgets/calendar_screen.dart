@@ -1,14 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:npi/domain/models/commitment.dart';
 
-import '../../../domain/models/commitment.dart';
 import '../view_models/calendar_view_model.dart';
+import 'utils/calendar_utils.dart';
+
+import 'calendar_header.dart';
+import 'week_view_widget.dart';
+import 'month_view_widget.dart';
+import 'day_commitments_widget.dart';
+
+enum CalendarDisplayMode { week, month }
 
 class CalendarScreen extends StatefulWidget {
   final String userCourseId;
+  final CalendarViewModel? viewModel;
+  final DateTime? initialDate;
 
   const CalendarScreen({
     super.key,
-    this.userCourseId = 'GII_1', // Por defecto 1º GII
+    this.userCourseId = 'GII_1',
+    this.viewModel,
+    this.initialDate,
   });
 
   @override
@@ -16,193 +28,170 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  final CalendarViewModel _viewModel = CalendarViewModel();
+  late final CalendarViewModel _viewModel =
+      widget.viewModel ?? CalendarViewModel();
   late String _selectedCourseId;
+  late DateTime _selectedDate;
+  CalendarDisplayMode _displayMode = CalendarDisplayMode.week;
+
+  List<Commitment> _commitments = [];
   bool _isLoading = true;
-  Commitment? _nextCommitment;
+  Object? _loadError;
+  int _loadRequest = 0;
 
   @override
   void initState() {
     super.initState();
     _selectedCourseId = widget.userCourseId;
-    _loadNextCommitment();
+    final initialDate = widget.initialDate ?? DateTime.now();
+    _selectedDate = DateTime(
+      initialDate.year,
+      initialDate.month,
+      initialDate.day,
+    );
+    _loadCommitments();
   }
 
-  Future<void> _loadNextCommitment() async {
-    setState(() => _isLoading = true);
-    final commitment = await _viewModel.getNextCommitment(
-      userCourseId: _selectedCourseId,
-    );
-    if (mounted) {
+  Future<void> _loadCommitments() async {
+    final request = ++_loadRequest;
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+
+    try {
+      final commitments = switch (_displayMode) {
+        CalendarDisplayMode.week => await _viewModel.getCommitmentsForWeek(
+          userCourseId: _selectedCourseId,
+          selectedDate: _selectedDate,
+        ),
+        CalendarDisplayMode.month => await _viewModel.getCommitmentsForMonth(
+          userCourseId: _selectedCourseId,
+          selectedDate: _selectedDate,
+        ),
+      };
+
+      if (!mounted || request != _loadRequest) return;
       setState(() {
-        _nextCommitment = commitment;
+        _commitments = commitments;
+        _isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted || request != _loadRequest) return;
+      setState(() {
+        _loadError = error;
         _isLoading = false;
       });
     }
   }
 
-  String _formatDateTime(DateTime dt) {
-    final dateStr =
-        '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year}';
-    final timeStr =
-        '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
-    return '$dateStr a las $timeStr h';
+  void _changePeriod(int amount) {
+    setState(() {
+      _selectedDate = switch (_displayMode) {
+        CalendarDisplayMode.week => _selectedDate.add(
+          Duration(days: amount * 7),
+        ),
+        CalendarDisplayMode.month => DateTime(
+          _selectedDate.year,
+          _selectedDate.month + amount,
+          1,
+        ),
+      };
+    });
+    _loadCommitments();
+  }
+
+  void _changeDisplayMode(CalendarDisplayMode mode) {
+    if (_displayMode == mode) return;
+    setState(() => _displayMode = mode);
+    _loadCommitments();
+  }
+
+  String get _periodLabel {
+    if (_displayMode == CalendarDisplayMode.week) {
+      final weekStart = CalendarUtils.getWeekStart(_selectedDate);
+      final weekEnd = weekStart.add(const Duration(days: 6));
+      return '${CalendarUtils.formatDate(weekStart)} – ${CalendarUtils.formatDate(weekEnd)}';
+    }
+    return '${CalendarUtils.monthNames[_selectedDate.month - 1]} ${_selectedDate.year}';
+  }
+
+  Widget _buildContent() {
+    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    if (_loadError != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('No se pudo cargar el calendario: $_loadError'),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: _loadCommitments,
+              child: const Text('Reintentar'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_displayMode == CalendarDisplayMode.week) {
+      return WeekViewWidget(
+        selectedDate: _selectedDate,
+        commitments: _commitments,
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: 250,
+          child: MonthViewWidget(
+            selectedDate: _selectedDate,
+            commitments: _commitments,
+          ),
+        ),
+        const Divider(),
+        Expanded(
+          child: DayCommitmentsWidget(
+            commitments: CalendarUtils.commitmentsForDay(
+              commitments: _commitments,
+              day: _selectedDate,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Calendario - Próximo Compromiso'),
-        backgroundColor: Colors.indigo,
-        foregroundColor: Colors.white,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Selector de Curso (para comprobar la separación entre calendarios)
-            Card(
-              elevation: 1,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 8.0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Calendario activo:',
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    DropdownButton<String>(
-                      value: _selectedCourseId,
-                      items: const [
-                        DropdownMenuItem(
-                          value: 'GII_1',
-                          child: Text('1º Grado Informática'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'GII_2',
-                          child: Text('2º Grado Informática'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'SIN_EVENTOS',
-                          child: Text('Sin compromisos'),
-                        ),
-                      ],
-                      onChanged: (newVal) {
-                        if (newVal != null) {
-                          setState(() => _selectedCourseId = newVal);
-                          _loadNextCommitment();
-                        }
-                      },
-                    ),
-                  ],
-                ),
+      appBar: AppBar(title: const Text('Mi calendario')),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CalendarHeader(
+                selectedCourseId: _selectedCourseId,
+                displayMode: _displayMode,
+                onCourseChanged: (courseId) {
+                  if (courseId != null) {
+                    setState(() => _selectedCourseId = courseId);
+                    _loadCommitments();
+                  }
+                },
+                onDisplayModeChanged: _changeDisplayMode,
+                periodLabel: _periodLabel,
+                onPrevious: () => _changePeriod(-1),
+                onNext: () => _changePeriod(1),
               ),
-            ),
-            const SizedBox(height: 20),
-
-            const Text(
-              'Próximo Compromiso:',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-
-            // Muestra del Próximo Compromiso o Estado Informativo Vacío (TASK-55)
-            _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _nextCommitment != null
-                ? Card(
-                    color: Colors.indigo.shade50,
-                    elevation: 3,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.class_,
-                                color: Colors.indigo,
-                                size: 28,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  _nextCommitment!.title,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.indigo,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Divider(height: 24),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.access_time,
-                                color: Colors.indigo,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _formatDateTime(_nextCommitment!.dateTime),
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.location_on,
-                                color: Colors.indigo,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                _nextCommitment!.location,
-                                style: const TextStyle(fontSize: 16),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Card(
-                    color: Colors.grey.shade100,
-                    child: const Padding(
-                      padding: EdgeInsets.all(24.0),
-                      child: Column(
-                        children: [
-                          Icon(
-                            Icons.event_available,
-                            size: 48,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(height: 12),
-                          Text(
-                            'No tienes próximos compromisos en tu calendario.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 16, color: Colors.grey),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-          ],
+              const Divider(),
+              Expanded(child: _buildContent()),
+            ],
+          ),
         ),
       ),
     );
