@@ -18,7 +18,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
 
-  final _usernameController = TextEditingController();
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
   late final LoginViewModel _viewModel;
@@ -35,7 +35,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _emailController.dispose();
     _passwordController.dispose();
     _viewModel.dispose();
 
@@ -51,10 +51,10 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    final username = _usernameController.text.trim();
+    final email = _emailController.text.trim();
 
     final resultado = await _viewModel.login(
-      username: username,
+      email: email,
       password: _passwordController.text,
     );
 
@@ -64,7 +64,7 @@ class _LoginPageState extends State<LoginPage> {
       case LoginResult.success:
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => HomePage(username: username),
+            builder: (context) => HomePage(username: email),
           ),
           (route) => false,
         );
@@ -74,7 +74,7 @@ class _LoginPageState extends State<LoginPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Nombre de usuario o contraseña incorrectos.',
+              'Correo institucional o contraseña incorrectos.',
             ),
             backgroundColor: Colors.red,
           ),
@@ -111,7 +111,7 @@ class _LoginPageState extends State<LoginPage> {
               padding: const EdgeInsets.all(24.0),
               child: LoginForm(
                 formKey: _formKey,
-                usernameController: _usernameController,
+                emailController: _emailController,
                 passwordController: _passwordController,
                 isLoading: _viewModel.isLoading,
                 onSubmit: _iniciarSesion,

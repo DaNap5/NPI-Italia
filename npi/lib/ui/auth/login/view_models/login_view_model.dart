@@ -20,7 +20,7 @@ class LoginViewModel extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   Future<LoginResult> login({
-    required String username,
+    required String email,
     required String password,
   }) async {
     if (_isLoading) {
@@ -32,7 +32,7 @@ class LoginViewModel extends ChangeNotifier {
 
     try {
       final credentialsCorrect = await _userRepository.verifyUser(
-        username: username.trim(),
+        username: email.trim(),
         password: password,
       );
 
@@ -40,7 +40,7 @@ class LoginViewModel extends ChangeNotifier {
         return LoginResult.invalidCredentials;
       }
 
-      await _userRepository.storeUserSession(username.trim());
+      await _userRepository.storeUserSession(email.trim());
 
       return LoginResult.success;
     } catch (error, stackTrace) {
