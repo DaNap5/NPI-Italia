@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:npi/ui/orientation/models/waypoint.dart';
 
 enum DirectionsStage {
   destinationArea,
@@ -18,15 +19,43 @@ enum DirectionsDestination { facultyEntrance, auxiliaryBuilding }
 enum DirectionsRoute { indoor, outdoor, combined }
 
 class DirectionsFlowViewModel extends ChangeNotifier {
-  static const indoorWaypoints = <String>[
-    'Puerta 2.7',
-    'Lugar entre el Aula 2.7 y puerta facultad',
-    'Puerta facultad',
+  static const indoorWaypoints = <Waypoint>[
+    Waypoint(
+      id: 'door_2_7',
+      name: 'Puerta 2.7',
+      image: 'assets/orientation/PrimeraSola.jpg',
+    ),
+    Waypoint(
+      id: 'between_2_7_faculty',
+      name: 'Lugar entre el Aula 2.7 y puerta facultad',
+      image: 'assets/orientation/SegundaSola.jpg',
+      direction: Icons.arrow_forward,
+    ),
+    Waypoint(
+      id: 'faculty_door',
+      name: 'Puerta facultad',
+      image: 'assets/orientation/TerceraSola.jpg',
+      direction: Icons.arrow_right_alt,
+    ),
   ];
-  static const outdoorWaypoints = <String>[
-    'Puerta facultad',
-    'Lugar entre la puerta de la facultad y el edificio auxiliar',
-    'Puerta edificio Auxiliar',
+  static const outdoorWaypoints = <Waypoint>[
+    Waypoint(
+      id: 'faculty_door',
+      name: 'Puerta facultad',
+      image: 'assets/orientation/Etsii.jpg',
+    ),
+    Waypoint(
+      id: 'between_faculty_auxiliary',
+      name: 'Lugar entre la puerta de la facultad y el edificio auxiliar',
+      image: 'assets/orientation/CuartaSola.jpg',
+      direction: Icons.arrow_forward,
+    ),
+    Waypoint(
+      id: 'auxiliary_door',
+      name: 'Puerta edificio Auxiliar',
+      image: 'assets/orientation/QuintaSola.jpg',
+      direction: Icons.arrow_right_alt,
+    ),
   ];
 
   DirectionsStage _stage = DirectionsStage.destinationArea;
@@ -39,7 +68,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   DirectionsDestination? get destination => _destination;
   DirectionsRoute? get route => _route;
   int get waypointIndex => _waypointIndex;
-  List<String> get waypoints => switch (_route) {
+  List<Waypoint> get waypoints => switch (_route) {
     DirectionsRoute.indoor => indoorWaypoints,
     DirectionsRoute.outdoor => outdoorWaypoints,
     DirectionsRoute.combined => [

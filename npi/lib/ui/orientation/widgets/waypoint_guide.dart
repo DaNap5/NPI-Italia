@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:npi/ui/orientation/models/waypoint.dart';
 
 class WaypointGuide extends StatelessWidget {
   const WaypointGuide({
@@ -10,43 +11,124 @@ class WaypointGuide extends StatelessWidget {
     required this.onHome,
   });
 
-  final List<String> waypoints;
+  final List<Waypoint> waypoints;
   final int currentIndex;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onHome;
 
-  Widget _placeholder(
-    String label, {
+  Widget _waypointImage(
+    BuildContext context,
+    Waypoint waypoint, {
     required double height,
     required bool showArrow,
     required Key key,
+    required bool interactive,
   }) {
-    return Semantics(
-      image: true,
-      label: label,
-      child: Container(
-        key: key,
+    final image = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Image.asset(
+        waypoint.image,
         height: height,
         width: double.infinity,
-        color: Colors.black,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => ColoredBox(
+          color: Colors.black,
+          child: Center(
+            child: Text(
+              waypoint.name,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 20),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final content = Stack(
+      key: key,
+      children: [
+        image,
+        if (showArrow)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Icon(
+                waypoint.direction,
+                color: Colors.white,
+                size: 56,
+                shadows: const [
+                  Shadow(color: Colors.black, blurRadius: 6),
+                ],
+              ),
+            ),
+          ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: ColoredBox(
+            color: Colors.black54,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              child: Text(
+                waypoint.name,
+                style: const TextStyle(color: Colors.white, fontSize: 16),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final semanticContent = Semantics(
+      image: true,
+      label: waypoint.name,
+      child: content,
+    );
+
+    if (!interactive) return semanticContent;
+
+    return Semantics(
+      button: true,
+      label: 'Abrir imagen de ${waypoint.name}',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => _showFullImage(context, waypoint),
+        child: semanticContent,
+      ),
+    );
+  }
+
+  void _showFullImage(BuildContext context, Waypoint waypoint) {
+    showDialog<void>(
+      context: context,
+      builder: (context) => Dialog(
         child: Stack(
           children: [
-            Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white, fontSize: 20),
+            InteractiveViewer(
+              child: Image.asset(
+                waypoint.image,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(waypoint.name),
                 ),
               ),
             ),
-            if (showArrow)
-              const Align(
-                alignment: Alignment.bottomCenter,
-                child: Icon(Icons.arrow_upward, color: Colors.white, size: 56),
+            Positioned(
+              top: 8,
+              right: 8,
+              child: IconButton(
+                tooltip: 'Cerrar imagen',
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close),
               ),
+            ),
           ],
         ),
       ),
@@ -67,24 +149,28 @@ class WaypointGuide extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _placeholder(
+            _waypointImage(
+              context,
               current,
               height: constraints.maxHeight >= 600 ? 360 : 220,
               showArrow: hasNext,
               key: const ValueKey('current-waypoint-image'),
+              interactive: false,
             ),
             if (next != null) ...[
               const SizedBox(height: 16),
               Text(
-                'Ve hacia $next',
+                'Ve hacia ${next.name}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 16),
-              _placeholder(
+              _waypointImage(
+                context,
                 next,
                 height: 128,
                 showArrow: false,
                 key: const ValueKey('next-waypoint-image'),
+                interactive: true,
               ),
             ] else ...[
               const SizedBox(height: 16),
