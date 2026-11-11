@@ -106,6 +106,8 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
       return;
     }
     _userRepository.saveUserEvent(user,event.id);
+    events.remove(event);
+    notifyListeners();
   }
 
   void discardEvent(Event event) async {
@@ -114,6 +116,8 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
       return;
     }
     _userRepository.discardEvent(user,event.id);
+    events.remove(event);
+    notifyListeners();
   }
 
 
