@@ -1,19 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
-import 'package:npi/ui/orientation/data/basement_zones.dart';
-import 'package:npi/ui/orientation/data/first_floor_zones.dart';
-import 'package:npi/ui/orientation/data/second_floor_zones.dart';
-import 'package:npi/ui/orientation/data/third_floor_zones.dart';
-import 'package:npi/ui/orientation/data/fourth_floor_zones.dart';
-import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
-import 'package:npi/ui/orientation/models/map_zone.dart';
-import 'package:npi/ui/orientation/widgets/floor_map.dart';
-import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
+import 'package:flutter/services.dart';
+import 'package:npi/data/repositories/gyroscope/gyroscope_repository_impl.dart';
 import 'package:npi/data/repositories/linear_accelerometer/linear_accelerometer_repository_impl.dart';
 import 'package:npi/domain/use_cases/inside_view_motion_use_case/process_floor_motion_use_case.dart';
+import 'package:npi/ui/orientation/data/basement_zones.dart';
+import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
+import 'package:npi/ui/orientation/data/first_floor_zones.dart';
+import 'package:npi/ui/orientation/data/fourth_floor_zones.dart';
+import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
+import 'package:npi/ui/orientation/data/second_floor_zones.dart';
+import 'package:npi/ui/orientation/data/third_floor_zones.dart';
+import 'package:npi/ui/orientation/models/map_zone.dart';
 import 'package:npi/ui/orientation/view_models/inside_view_model.dart';
+import 'package:npi/ui/orientation/widgets/floor_map.dart';
+import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
 
 /// Ordered levels share the same framing, so the viewport can remain fixed.
 const orientationFloors = <({String name, String asset})>[
@@ -72,6 +74,7 @@ class _InsideViewState extends State<InsideView> {
 
     _viewModel = InsideViewModel(
       repository: LinearAccelerometerRepositoryImpl(),
+      gyroscopeRepository: GyroscopeRepositoryImpl(),
       processFloorMotion: ProcessFloorMotionUseCase(),
       initialFloorIndex: widget.initialFloorIndex,
     );
@@ -81,6 +84,8 @@ class _InsideViewState extends State<InsideView> {
 
   void _onFloorChanged() {
     if (!mounted) return;
+
+    HapticFeedback.mediumImpact();
 
     setState(() {
       _selectedZone = null;
@@ -141,18 +146,17 @@ class _InsideViewState extends State<InsideView> {
         ),
         transitionBuilder: (context, animation, secondaryAnimation, child) =>
             SlideTransition(
-              position:
-                  Tween<Offset>(
-                    begin: const Offset(1, 0),
-                    end: Offset.zero,
-                  ).animate(
-                    CurvedAnimation(
-                      parent: animation,
-                      curve: Curves.easeOutCubic,
-                    ),
-                  ),
-              child: child,
+          position: Tween<Offset>(
+            begin: const Offset(1, 0),
+            end: Offset.zero,
+          ).animate(
+            CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
             ),
+          ),
+          child: child,
+        ),
       );
     } finally {
       if (mounted) setState(() => _selectedZone = null);
@@ -246,15 +250,17 @@ class _InsideViewState extends State<InsideView> {
                                     children: [
                                       Text(
                                         'Planta: ${floor.name}',
-                                        style: Theme.of(context).textTheme.titleMedium,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
                                       ),
                                       const SizedBox(height: 8),
                                       const Text(
-                                        'Acerca el teléfono hacia ti para subir',
+                                        'Inclina hacia adelante para subir',
                                         textAlign: TextAlign.center,
                                       ),
                                       const Text(
-                                        'Aleja el teléfono para bajar',
+                                        'Inclina hacia atrás para bajar',
                                         textAlign: TextAlign.center,
                                       ),
                                     ],
@@ -292,8 +298,8 @@ class _InsideViewState extends State<InsideView> {
                                                   : FontWeight.normal,
                                               color: i == _floorIndex
                                                   ? Theme.of(context)
-                                                        .colorScheme
-                                                        .primary
+                                                      .colorScheme
+                                                      .primary
                                                   : null,
                                             ),
                                           ),
@@ -338,11 +344,11 @@ class _InsideViewState extends State<InsideView> {
                             ),
                             const SizedBox(height: 8),
                             const Text(
-                              'Acerca el teléfono hacia ti para subir',
+                              'Inclina el teléfono hacia adelante para subir',
                               textAlign: TextAlign.center,
                             ),
                             const Text(
-                              'Aleja el teléfono para bajar',
+                              'Inclina el teléfono hacia atrás para bajar',
                               textAlign: TextAlign.center,
                             ),
                           ],
