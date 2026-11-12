@@ -3,3 +3,7 @@
 .fvm/
 devtools_options.yaml
 for_ai/**
+
+# Flutter auto-generated files
+**/generated_plugin_registrant.*
+**/generated_plugins.cmake
