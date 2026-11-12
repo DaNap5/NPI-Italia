@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'package:npi/ui/auth/selection/widgets/auth_selection_screen.dart';
+import 'package:npi/ui/events/widgets/event_screen.dart';
+import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/widgets/inside_view.dart';
+
 import '../view_models/schedule_controller.dart';
 import 'action_button.dart';
 import 'day_block.dart';
@@ -79,12 +85,30 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   void _handleVerMasPressed() {
     setState(() {
-      if (_viewMode < 2) {
-        _viewMode++;
-      } else {
-        _viewMode = 0;
-      }
+      _viewMode = _viewMode == 0 ? 2 : 0;
     });
+  }
+
+  Future<void> _handleAuthButtonPressed() async {
+    if (widget.controller.isRegistered) {
+      final success = await widget.controller.logout();
+      if (!mounted) return;
+      if (success) {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const AuthSelectionScreen()),
+          (route) => false,
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se ha podido cerrar la sesión')),
+        );
+      }
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const AuthSelectionScreen()),
+      );
+    }
   }
 
   @override
@@ -107,16 +131,18 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             actions: [
               IconButton(
                 tooltip: widget.controller.isRegistered
-                    ? 'Usuario Registrado'
-                    : 'Usuario No Registrado',
+                    ? 'Cerrar sesión'
+                    : 'Iniciar sesión',
                 icon: Icon(
-                  Icons.account_circle,
-                  size: 32,
+                  widget.controller.isRegistered
+                      ? Icons.logout
+                      : Icons.account_circle,
+                  size: 30,
                   color: widget.controller.isRegistered
-                      ? Colors.blue.shade700
+                      ? Colors.red.shade600
                       : Colors.grey.shade600,
                 ),
-                onPressed: () => widget.controller.toggleUserMode(),
+                onPressed: _handleAuthButtonPressed,
               ),
               const SizedBox(width: 8),
             ],
@@ -138,15 +164,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             showHeaderChip: true,
                             showHorizontalDays: false,
                             isDetailView: false,
-                            onDaySelected: _scrollToDay,
-                          ),
-                        ] else if (_viewMode == 1) ...[
-                          DayBlock(
-                            dayCode: widget.controller.selectedDay,
-                            controller: widget.controller,
-                            showHeaderChip: true,
-                            showHorizontalDays: true,
-                            isDetailView: true,
                             onDaySelected: _scrollToDay,
                           ),
                         ] else ...[
@@ -192,24 +209,58 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             icon: Icons.search,
                             label: 'Explorar facultad',
                             color: Colors.blue.shade600,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const InsideView(),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 10),
                           ActionButton(
                             icon: Icons.location_on,
                             label: 'Llegar a un sitio',
                             color: Colors.teal.shade600,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const DirectionsPage(),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 10),
                           ActionButton(
                             icon: Icons.diamond_outlined,
                             label: 'Explorar eventos',
                             color: Colors.purple.shade600,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => EventsMainPage(
+                                    username: widget.controller.username,
+                                  ),
+                                ),
+                              );
+                            },
                           ),
                           const SizedBox(height: 10),
                           ActionButton(
                             icon: Icons.help_outline,
                             label: 'No encuentro lo que quiero hacer',
                             color: Colors.deepOrange.shade600,
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => MiscellaneousPage(),
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
 import 'package:npi/ui/events/view_models/events_view_model.dart';
 import 'package:npi/ui/events/widgets/event_details/event_detail_screen.dart';
+
 import '../../../../domain/models/event.dart';
 import 'event_card.dart';
 
@@ -17,7 +18,7 @@ class EventsSwipeableList extends StatefulWidget {
   // Getter dinámico limpio: evita el bloque {} en el constructor
   List<Event> get events => _viewModel.events ?? [];
 
-  void reloadEvents() async{
+  void reloadEvents() async {
     await _viewModel.loadEvents();
   }
 
@@ -41,7 +42,6 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
     setState(() {
       _currentEvents = List.from(widget.events);
       _currentEvents = _currentEvents?.reversed.toList();
-
     });
   }
   // void didUpdateWidget(EventsSwipeableList oldWidget) {
@@ -82,15 +82,11 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
   @override
   Widget build(BuildContext context) {
     if (_currentEvents == null) {
-      return const Center(
-        child: Text('Loading'),
-      );
+      return const Center(child: Text('Loading'));
     }
 
     if (_currentEvents!.isEmpty) {
-      return const Center(
-        child: Text('No hay más eventos disponibles.'),
-      );
+      return const Center(child: Text('No hay más eventos disponibles.'));
     }
 
     final topEvent = _currentEvents!.last;
@@ -105,7 +101,11 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
             color: Colors.green,
             alignment: Alignment.centerLeft,
             padding: const EdgeInsets.only(left: 32),
-            child: const Icon(Icons.bookmark, color: Color.fromARGB(255, 255, 255, 255), size: 48),
+            child: const Icon(
+              Icons.bookmark,
+              color: Color.fromARGB(255, 255, 255, 255),
+              size: 48,
+            ),
           ),
           secondaryBackground: Container(
             color: Colors.red,
@@ -118,14 +118,12 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
             event: topEvent,
             showBookmarks: widget._viewModel.showBookmarks,
             onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => EventDetailScreen(
-                  eventId: topEvent.id,
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => EventDetailScreen(eventId: topEvent.id),
                 ),
-              ),
-            );
-          },
+              );
+            },
           ),
         ),
       ),
