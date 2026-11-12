@@ -1,50 +1,28 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/ui/auth/language/widgets/language_selection_screen.dart';
-import 'package:npi/ui/home/home_page.dart';
-import 'package:npi/data/repositories/user/user_repository.dart';
+import 'ui/calendar/view_models/schedule_controller.dart';
+import 'ui/calendar/widgets/schedule_screen.dart';
 
-void main() async {
-  // Needed to user SharedPreferences before runApp()
-  WidgetsFlutterBinding.ensureInitialized();
-
-  final userRepository = UserRepository();
-  final String? activeUsername = await userRepository.getUserSession();
-  final isGuest = activeUsername == null &&
-      await userRepository.hasGuestSession();
-
-  runApp(
-    MyApp(
-      activeUsername: activeUsername,
-      isGuest: isGuest,
-    ),
-  );
+void main() {
+  final scheduleController = ScheduleController();
+  runApp(MyApp(controller: scheduleController));
 }
 
 class MyApp extends StatelessWidget {
-  final String? activeUsername;
-  final bool isGuest;
+  final ScheduleController controller;
 
-  const MyApp({
-    super.key,
-    this.activeUsername,
-    this.isGuest = false,
-  });
+  const MyApp({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mi aplicación',
+      title: 'NPI Student View',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E88E5)),
         useMaterial3: true,
       ),
-      home: activeUsername != null
-          ? HomePage(username: activeUsername)
-          : isGuest
-              ? const HomePage()
-              : const LanguageSelectionScreen(),
+      home: ScheduleScreen(controller: controller),
     );
   }
 }
