@@ -136,7 +136,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             dayCode: widget.controller.selectedDay,
                             controller: widget.controller,
                             showHeaderChip: true,
-                            showHorizontalDays: true,
+                            showHorizontalDays: false,
                             isDetailView: false,
                             onDaySelected: _scrollToDay,
                           ),
