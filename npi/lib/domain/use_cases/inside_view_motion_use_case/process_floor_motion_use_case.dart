@@ -1,29 +1,39 @@
 import 'package:npi/domain/models/floor_motion.dart';
 
 class ProcessFloorMotionUseCase {
-  // Umbrales calibrables en dispositivo físico
-  static const double _gyroFlipThreshold = 6;     // rad/s (rotación de muñeca)
-  static const double _accelImpulseThreshold = 1.8; // m/s² (impulso lineal mínimo)
+  // Rango válido del giroscopio (rad/s)
+  static const double _gyroMinThreshold = 2.8;
+  static const double _gyroMaxThreshold = 8.5;
 
-  FloorMotion execute({
+  // Rango válido del acelerómetro lineal (m/s²)
+  static const double _accelMinThreshold = 1.8;
+  static const double _accelMaxThreshold = 14.0;
+
+  (FloorMotion, FloorMotionError) execute({
     required double accelerationZ,
     required double gyroX,
   }) {
-    // 1. Verificar que existe un impulso físico lineal (evita giros lentos o accidentales)
-    if (accelerationZ.abs() < _accelImpulseThreshold) {
-      return FloorMotion.none;
+    // 1. Comprobar si el movimiento es excesivamente brusco (sacudida violenta)
+    if (accelerationZ.abs() > _accelMaxThreshold ||
+        gyroX.abs() > _gyroMaxThreshold) {
+      return (FloorMotion.none, FloorMotionError.excessiveMotion);
     }
 
-    // 2. Flip hacia adelante (cabeceo negativo en eje X + impulso) -> SUBIR PLANTA
-    if (gyroX < -_gyroFlipThreshold) {
-      return FloorMotion.up;
+    // 2. Comprobar que alcanza el impulso lineal mínimo
+    if (accelerationZ.abs() < _accelMinThreshold) {
+      return (FloorMotion.none, FloorMotionError.none);
     }
 
-    // 3. Flip hacia atrás (cabeceo positivo en eje X + impulso) -> BAJAR PLANTA
-    if (gyroX > _gyroFlipThreshold) {
-      return FloorMotion.down;
+    // 3. Flip hacia adelante dentro del rango válido -> BAJAR PLANTA
+    if (gyroX < -_gyroMinThreshold) {
+      return (FloorMotion.down, FloorMotionError.none);
     }
 
-    return FloorMotion.none;
+    // 4. Flip hacia atrás dentro del rango válido -> SUBIR PLANTA
+    if (gyroX > _gyroMinThreshold) {
+      return (FloorMotion.up, FloorMotionError.none);
+    }
+
+    return (FloorMotion.none, FloorMotionError.none);
   }
 }

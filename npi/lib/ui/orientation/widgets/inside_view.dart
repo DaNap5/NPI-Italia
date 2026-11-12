@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:npi/data/repositories/gyroscope/gyroscope_repository_impl.dart';
 import 'package:npi/data/repositories/linear_accelerometer/linear_accelerometer_repository_impl.dart';
+import 'package:npi/domain/models/floor_motion.dart';
 import 'package:npi/domain/use_cases/inside_view_motion_use_case/process_floor_motion_use_case.dart';
 import 'package:npi/ui/orientation/data/basement_zones.dart';
 import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
@@ -57,6 +58,9 @@ class _InsideViewState extends State<InsideView> {
   late final InsideViewModel _viewModel;
   int get _floorIndex => _viewModel.floorIndex;
 
+  int _lastFloorIndex = 1;
+  FloorMotionError _lastError = FloorMotionError.none;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -72,6 +76,8 @@ class _InsideViewState extends State<InsideView> {
   void initState() {
     super.initState();
 
+    _lastFloorIndex = widget.initialFloorIndex.clamp(0, 6);
+
     _viewModel = InsideViewModel(
       repository: LinearAccelerometerRepositoryImpl(),
       gyroscopeRepository: GyroscopeRepositoryImpl(),
@@ -79,22 +85,32 @@ class _InsideViewState extends State<InsideView> {
       initialFloorIndex: widget.initialFloorIndex,
     );
 
-    _viewModel.addListener(_onFloorChanged);
+    _viewModel.addListener(_onViewModelChanged);
   }
 
-  void _onFloorChanged() {
+  void _onViewModelChanged() {
     if (!mounted) return;
 
-    HapticFeedback.mediumImpact();
-
-    setState(() {
+    // 1. Si hubo cambio de planta real
+    if (_lastFloorIndex != _viewModel.floorIndex) {
+      _lastFloorIndex = _viewModel.floorIndex;
+      HapticFeedback.mediumImpact();
       _selectedZone = null;
-    });
+    }
+
+    // 2. Si hubo un intento fallido de cambio de planta
+    if (_viewModel.motionError != FloorMotionError.none &&
+        _lastError != _viewModel.motionError) {
+      HapticFeedback.heavyImpact();
+    }
+    _lastError = _viewModel.motionError;
+
+    setState(() {});
   }
 
   @override
   void dispose() {
-    _viewModel.removeListener(_onFloorChanged);
+    _viewModel.removeListener(_onViewModelChanged);
     _viewModel.dispose();
 
     _selectionTimer?.cancel();
@@ -163,6 +179,18 @@ class _InsideViewState extends State<InsideView> {
     }
   }
 
+  String _errorMessage(FloorMotionError error) {
+    return switch (error) {
+      FloorMotionError.topFloorReached => 'Ya estás en la última planta (Quinta)',
+      FloorMotionError.bottomFloorReached => 'Ya estás en la planta más baja (Sótano)',
+      FloorMotionError.insufficientMotion =>
+        'Movimiento muy suave: gira con más firmeza',
+      FloorMotionError.excessiveMotion =>
+        'Movimiento demasiado brusco: haz el gesto más controlado',
+      FloorMotionError.none => '',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final floor = orientationFloors[_floorIndex];
@@ -182,24 +210,77 @@ class _InsideViewState extends State<InsideView> {
         : [...floorZones, ...additionalZones];
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.width > screen.height && screen.shortestSide < 600;
-    final map = ClipRect(
-      key: _mapKey,
-      child: InteractiveViewer(
-        transformationController: _transformation,
-        minScale: 1,
-        maxScale: 4,
-        child: SizedBox.expand(
-          child: FloorMap(
-            asset: 'assets/orientation/${floor.asset}',
-            label: 'ETSIIT: planta ${floor.name}',
-            zones: zones,
-            selectedZoneId: _selectedZone?.id,
-            onZoneTap: widget.onZoneSelected == null ? _openZone : _selectZone,
-            onPolygonTap: widget.onZoneSelected == null ? null : _selectZone,
+
+    final map = Stack(
+      children: [
+        ClipRect(
+          key: _mapKey,
+          child: InteractiveViewer(
+            transformationController: _transformation,
+            minScale: 1,
+            maxScale: 4,
+            child: SizedBox.expand(
+              child: FloorMap(
+                asset: 'assets/orientation/${floor.asset}',
+                label: 'ETSIIT: planta ${floor.name}',
+                zones: zones,
+                selectedZoneId: _selectedZone?.id,
+                onZoneTap:
+                    widget.onZoneSelected == null ? _openZone : _selectZone,
+                onPolygonTap:
+                    widget.onZoneSelected == null ? null : _selectZone,
+              ),
+            ),
           ),
         ),
-      ),
+        // Aviso visual solo cuando el movimiento NO provoca cambio de planta
+        if (_viewModel.motionError != FloorMotionError.none)
+          Positioned(
+            top: 16,
+            left: 16,
+            right: 16,
+            child: Center(
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(24),
+                color: Theme.of(context).colorScheme.errorContainer,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        _viewModel.motionError ==
+                                FloorMotionError.insufficientMotion
+                            ? Icons.screen_rotation_alt
+                            : Icons.block,
+                        size: 18,
+                        color: Theme.of(context).colorScheme.onErrorContainer,
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          _errorMessage(_viewModel.motionError),
+                          style:
+                              Theme.of(context).textTheme.labelLarge?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onErrorContainer,
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
+
     final legend = SizedBox(
       height: 36,
       child: ListView(
@@ -256,11 +337,11 @@ class _InsideViewState extends State<InsideView> {
                                       ),
                                       const SizedBox(height: 8),
                                       const Text(
-                                        'Inclina hacia adelante para subir',
+                                        'Inclina hacia adelante para bajar',
                                         textAlign: TextAlign.center,
                                       ),
                                       const Text(
-                                        'Inclina hacia atrás para bajar',
+                                        'Inclina hacia atrás para subir',
                                         textAlign: TextAlign.center,
                                       ),
                                     ],
@@ -344,11 +425,11 @@ class _InsideViewState extends State<InsideView> {
                             ),
                             const SizedBox(height: 8),
                             const Text(
-                              'Inclina el teléfono hacia adelante para subir',
+                              'Inclina el teléfono hacia adelante para bajar',
                               textAlign: TextAlign.center,
                             ),
                             const Text(
-                              'Inclina el teléfono hacia atrás para bajar',
+                              'Inclina el teléfono hacia atrás para subir',
                               textAlign: TextAlign.center,
                             ),
                           ],
