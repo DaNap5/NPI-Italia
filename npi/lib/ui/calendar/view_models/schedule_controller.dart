@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:npi/data/repositories/user/user_repository.dart';
 
 class ScheduleItem {
   final String id;
@@ -17,23 +18,45 @@ class ScheduleItem {
 }
 
 class ScheduleController extends ChangeNotifier {
-  bool _isRegistered = true;
+  final UserRepository _userRepository;
+  bool _isRegistered = false;
+  String? _username;
   String _selectedDay = 'M';
   List<ScheduleItem> _items = [];
   bool _isLoading = false;
 
-  ScheduleController() {
+  ScheduleController({UserRepository? userRepository, String? initialUsername})
+    : _userRepository = userRepository ?? UserRepository() {
+    if (initialUsername != null && initialUsername.isNotEmpty) {
+      _username = initialUsername;
+      _isRegistered = true;
+    }
     loadSchedule();
   }
 
   bool get isRegistered => _isRegistered;
+  String? get username => _username;
   String get selectedDay => _selectedDay;
   List<ScheduleItem> get items => _items;
   bool get isLoading => _isLoading;
 
-  void toggleUserMode() {
-    _isRegistered = !_isRegistered;
+  void setAuthenticatedUser(String? email) {
+    _username = email;
+    _isRegistered = email != null && email.isNotEmpty;
     loadSchedule();
+  }
+
+  Future<bool> logout() async {
+    try {
+      await _userRepository.logout();
+      _username = null;
+      _isRegistered = false;
+      loadSchedule();
+      return true;
+    } catch (e) {
+      debugPrint('Error al cerrar sesión: $e');
+      return false;
+    }
   }
 
   void selectDay(String day) {

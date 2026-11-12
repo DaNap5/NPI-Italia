@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:npi/ui/auth/login/view_models/login_view_model.dart';
 import 'package:npi/ui/auth/login/widgets/login_form.dart';
-import 'package:npi/ui/home/home_page.dart';
+import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
+import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
 
 // --------------------------------------------------
 // LOGIN SCREEN
@@ -64,7 +65,9 @@ class _LoginPageState extends State<LoginPage> {
       case LoginResult.success:
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => HomePage(username: email),
+            builder: (context) => ScheduleScreen(
+              controller: ScheduleController(initialUsername: email),
+            ),
           ),
           (route) => false,
         );
@@ -73,9 +76,7 @@ class _LoginPageState extends State<LoginPage> {
       case LoginResult.invalidCredentials:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Correo institucional o contraseña incorrectos.',
-            ),
+            content: Text('Correo institucional o contraseña incorrectos.'),
             backgroundColor: Colors.red,
           ),
         );
@@ -84,9 +85,7 @@ class _LoginPageState extends State<LoginPage> {
       case LoginResult.error:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Se ha producido un error al iniciar sesión.',
-            ),
+            content: Text('Se ha producido un error al iniciar sesión.'),
           ),
         );
         break;
@@ -103,9 +102,7 @@ class _LoginPageState extends State<LoginPage> {
       animation: _viewModel,
       builder: (context, child) {
         return Scaffold(
-          appBar: AppBar(
-            title: const Text('Iniciar sesión'),
-          ),
+          appBar: AppBar(title: const Text('Iniciar sesión')),
           body: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(24.0),
