@@ -1,35 +1,59 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'tilt_repository.dart';
 
 class TiltRepositoryImpl implements TiltRepository {
-  StreamSubscription<AccelerometerEvent>? _accelerometerSubscription;
+  StreamSubscription<AccelerometerEvent>? _accelSub;
+  StreamSubscription<GyroscopeEvent>? _gyroSub;
+
+  // Variables primitivas mutables para evitar GC (Garbage Collection) en cada tick
+  double _lastGx = 0.0;
+  double _lastGy = 0.0;
+  double _lastGz = 0.0;
 
   @override
-  // Por simplicidad asumimos true. En un entorno de producción estricto, 
-  // podrías verificar la existencia del sensor antes.
-  bool get isSupported => true; 
+  bool get isSupported => true;
 
   @override
   void startListening({
-    required void Function(double x, double y, double z) onTiltUpdate,
+    required void Function(
+      double ax,
+      double ay,
+      double az,
+      double gx,
+      double gy,
+      double gz,
+    ) onSensorUpdate,
+    Duration samplingPeriod = const Duration(milliseconds: 12),
   }) {
-    // Cancelamos cualquier suscripción activa para evitar duplicados
     stopListening();
 
-    // Usamos accelerometerEventStream porque INCLUYE la gravedad,
-    // lo cual es estrictamente necesario para que nuestra función math.atan2()
-    // en el ViewModel pueda deducir la postura física del dispositivo.
-    _accelerometerSubscription = accelerometerEventStream().listen(
+    // El giroscopio solo actualiza los valores primitivos en memoria (costo CPU ~0)
+    _gyroSub = gyroscopeEventStream(samplingPeriod: samplingPeriod).listen(
+      (GyroscopeEvent event) {
+        _lastGx = event.x;
+        _lastGy = event.y;
+        _lastGz = event.z;
+      },
+      onError: (_) {},
+      cancelOnError: true,
+    );
+
+    // El acelerómetro actúa como reloj maestro a 60Hz exactos
+    _accelSub = accelerometerEventStream(samplingPeriod: samplingPeriod).listen(
       (AccelerometerEvent event) {
-        // Invertimos el eje X dependiendo de si es iOS o Android si notas
-        // que el movimiento va al revés, aunque los valores estándar suelen ser:
-        // x: lateral, y: vertical, z: profundidad.
-        onTiltUpdate(event.x, event.y, event.z);
+        onSensorUpdate(
+          event.x,
+          event.y,
+          event.z,
+          _lastGx,
+          _lastGy,
+          _lastGz,
+        );
       },
       onError: (error) {
-        // Fallback silencioso si el hardware del sensor falla
-        // debugPrint('Error en el sensor de acelerómetro: $error');
+        debugPrint('Error en acelerómetro: $error');
       },
       cancelOnError: true,
     );
@@ -37,7 +61,9 @@ class TiltRepositoryImpl implements TiltRepository {
 
   @override
   void stopListening() {
-    _accelerometerSubscription?.cancel();
-    _accelerometerSubscription = null;
+    _accelSub?.cancel();
+    _accelSub = null;
+    _gyroSub?.cancel();
+    _gyroSub = null;
   }
 }

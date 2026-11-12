@@ -35,7 +35,7 @@ class SwipeableCardWrapper extends StatelessWidget {
         transform: Matrix4.identity()
           ..translate(dragOffset, 0.0, 0.0)
           ..rotateZ(rotation),
-        transformAlignment: Alignment.bottomCenter,
+        transformAlignment: Alignment.center,
         child: RepaintBoundary( 
           child: child,
         ),

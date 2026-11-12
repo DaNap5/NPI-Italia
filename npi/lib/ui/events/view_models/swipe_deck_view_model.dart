@@ -27,76 +27,155 @@ class SwipeDeckViewModel extends ChangeNotifier {
   final ProcessPanUseCase _processPanUseCase;
 
   SwipeState _swipeState = const SwipeIdle();
+  final Stopwatch _stopwatch = Stopwatch();
+  int _lastElapsedMicros = 0;
 
-  // Variables de calibración (Ahora almacenan radianes de alabeo puro)
-  double? _referenceRoll;
-  bool _needsTiltRecalibration = true;
-  DateTime? _lastTiltTime;
-  double _lastRoll = 0.0;
+  double _currentTiltAngle = 0.0;
+  double _tiltCooldownRemaining = 0.0;
+  
+  // Seguro de recarga: bloquea repetir la misma dirección sin recuperar la muñeca
+  SwipeDecision _lockedDirection = SwipeDecision.none;
+  
+  static const double _maxTiltRadianThreshold = math.pi / 6.0; 
 
   double get dragOffset => _swipeState.dragOffset;
   double get swipeProgress => _swipeState.progress;
   double get rotation => _swipeState.rotation;
   bool get isAnimating => _swipeState.isAnimating;
-
-  bool get isProcessingSwipe => _swipeState is SwipeAnimating && _swipeState.decision != SwipeDecision.none;
-  bool get isSnappingBack => _swipeState is SwipeAnimating && _swipeState.decision == SwipeDecision.none;
-
-  bool get _hasEvents => (_discoverViewModel.events).isNotEmpty;
+  
+  bool get isProcessingSwipe =>
+      _swipeState is SwipeAnimating && _swipeState.decision != SwipeDecision.none;
+      
+  bool get isSnappingBack =>
+      _swipeState is SwipeAnimating && _swipeState.decision == SwipeDecision.none;
+      
+  bool get _hasEvents => (_discoverViewModel.events ?? []).isNotEmpty;
 
   void _initSensor() {
     if (!_tiltRepository.isSupported) return;
 
-    // Asumimos que el repositorio devuelve los 3 ejes del acelerómetro (x, y, z)
+    _stopwatch.start();
+    _lastElapsedMicros = _stopwatch.elapsedMicroseconds;
+
     _tiltRepository.startListening(
-      onTiltUpdate: (double x, double y, double z) {
+      samplingPeriod: const Duration(milliseconds: 16),
+      onSensorUpdate: (ax, ay, az, gx, gy, gz) {
         if (!_hasEvents) return;
-
-        final now = DateTime.now();
-
-        // 1. Cálculo Universal del Alabeo (Roll) independientemente de si el móvil está de pie o acostado
-        // Esto aisla el giro de "volante" relativo a la pantalla.
-        final double currentRoll = math.atan2(x, math.sqrt(y * y + z * z));
-
-        if (_needsTiltRecalibration || _referenceRoll == null || _lastTiltTime == null) {
-          if (_swipeState is SwipeIdle) {
-            _referenceRoll = currentRoll;
-            _needsTiltRecalibration = false;
-          }
-          _lastRoll = currentRoll;
-          _lastTiltTime = now;
-          return;
-        }
-
-        final int dtMs = now.difference(_lastTiltTime!).inMilliseconds;
-        double currentVelocity = 0.0;
-
-        if (dtMs > 0) {
-          currentVelocity = (currentRoll - _lastRoll).abs() / (dtMs / 1000.0);
-
-          // Filtro anti-caos: El centro persigue suavemente al usuario si el movimiento es muy lento
-          if (currentVelocity < 0.5 && _swipeState is SwipeIdle) {
-            _referenceRoll = _referenceRoll! + (currentRoll - _referenceRoll!) * 0.08;
-          }
-        }
-
-        _lastRoll = currentRoll;
-        _lastTiltTime = now;
-
-        // 2. Normalizamos la diferencia de radianes. 
-        // math.pi / 4 (45 grados) equivaldrá al valor extremo (1.0).
-        final double relativeTilt = (currentRoll - _referenceRoll!) / (math.pi / 4);
-
-        _swipeState = _processTiltUseCase.execute(
-          currentState: _swipeState,
-          normalizedTilt: relativeTilt,
-          tiltVelocity: currentVelocity,
-        );
         
-        notifyListeners();
+        final int nowMicros = _stopwatch.elapsedMicroseconds;
+        final double dt = (nowMicros - _lastElapsedMicros) / 1000000.0;
+        _lastElapsedMicros = nowMicros;
 
-        if (_swipeState.decision != SwipeDecision.none && _swipeState is! SwipeAnimating) {
-          _executeSwipe(_swipeState.decision);
+        if (dt <= 0 || dt > 0.5) return;
+
+        final double totalAccel = math.sqrt(ax * ax + ay * ay + az * az);
+        final double accelDeviation = (totalAccel - 9.8).abs();
+        final double absGyro = gz.abs();
+        
+        final bool isAnimatingOrPanning = _swipeState is SwipeAnimating || _swipeState is SwipePanning;
+
+        // 1. EVALUAR UMBRALES DE CAOS
+        final bool isCancel = accelDeviation >= 3.0 || absGyro >= 7.0;
+
+        if (isCancel) {
+          // NIVEL 2: CANCELACIÓN (Botón del pánico)
+          if (!isAnimatingOrPanning) {
+            _tiltCooldownRemaining = 0.45; 
+            _currentTiltAngle = 0.0;       
+            _lockedDirection = SwipeDecision.none;
+            _triggerSnapBack();            
+            return;                        
+          }
+        } else {
+          // NIVEL 1: SUSPENSIÓN (Embrague) - Máximo reducido a 0.15s
+          final bool isSuspension = accelDeviation > 1.5 || absGyro > 4.5;
+          if (isSuspension && !isAnimatingOrPanning) {
+            double gyroFactor = 0.0;
+            if (absGyro > 4.5) {
+              gyroFactor = (absGyro - 4.5) / (7.0 - 4.5);
+            }
+            
+            double accelFactor = 0.0;
+            if (accelDeviation > 1.5) {
+              accelFactor = (accelDeviation - 1.5) / (3.0 - 1.5);
+            }
+            
+            final double maxFactor = math.max(gyroFactor, accelFactor).clamp(0.0, 1.0);
+            final double calculatedCooldown = maxFactor * 0.15; 
+            
+            if (calculatedCooldown > _tiltCooldownRemaining) {
+              _tiltCooldownRemaining = calculatedCooldown;
+            }
+          }
+        }
+
+        // 2. ACTUALIZAR ÁNGULO FÍSICO REAL
+        // Nota: Ya no bloqueamos la lectura durante SwipeAnimating para registrar el regreso de la muñeca
+        if (_tiltCooldownRemaining > 0) {
+          _tiltCooldownRemaining -= dt;
+        } else {
+          double linearPenalty = 1.0;
+          if (accelDeviation > 1.2) {
+            linearPenalty = 1.0 - ((accelDeviation - 1.2) / 1.8).clamp(0.0, 1.0) * 0.8;
+          }
+          final double lateralGyroRate = gz * linearPenalty; 
+          
+          // Si el swipe es muy lento
+          if (lateralGyroRate.abs() > 0.3) {
+            _currentTiltAngle += lateralGyroRate * dt;
+            _currentTiltAngle *= 0.99; 
+          } else {
+            _currentTiltAngle *= 0.95; 
+            if (_currentTiltAngle.abs() < 0.01) {
+               _currentTiltAngle = 0.0;
+            }
+          }
+        }
+
+        // Limitamos el ángulo acumulado máximo para que una sobre-rotación no tarde siglos en volver
+        _currentTiltAngle = _currentTiltAngle.clamp(
+          -_maxTiltRadianThreshold * 1.2, 
+          _maxTiltRadianThreshold * 1.2,
+        );
+
+        double normalizedTilt = (_currentTiltAngle / _maxTiltRadianThreshold).clamp(-1.0, 1.0);
+
+        // 3. GESTIÓN DEL SEGURO DE RECARGA (Evita efecto carraca)
+        if (_lockedDirection == SwipeDecision.save) {
+          // Para desbloquear "Guardar" (positivo), la muñeca debe volver por debajo de 0.35 (~10.5 grados)
+          if (normalizedTilt < 0.35) {
+            _lockedDirection = SwipeDecision.none;
+          } else if (normalizedTilt > 0) {
+            // Mientras no recupere, impedimos que la siguiente tarjeta avance hacia ese lado
+            normalizedTilt = 0.0;
+          }
+        } else if (_lockedDirection == SwipeDecision.discard) {
+          // Para desbloquear "Descartar" (negativo), la muñeca debe volver por encima de -0.35
+          if (normalizedTilt > -0.35) {
+            _lockedDirection = SwipeDecision.none;
+          } else if (normalizedTilt < 0) {
+            normalizedTilt = 0.0;
+          }
+        }
+
+        if (isAnimatingOrPanning) return;
+
+        // 4. ACTUALIZAR ESTADO Y UI
+        final SwipeState nextState = _processTiltUseCase.execute(
+          currentState: _swipeState,
+          normalizedTilt: normalizedTilt,
+          dt: dt,
+        );
+
+        if (nextState.hasVisualChangeFrom(_swipeState)) {
+          _swipeState = nextState;
+          notifyListeners();
+
+          if (_swipeState.decision != SwipeDecision.none && _swipeState is! SwipeAnimating) {
+            _executeSwipe(_swipeState.decision);
+          }
+        } else {
+          _swipeState = nextState; 
         }
       },
     );
@@ -104,13 +183,9 @@ class SwipeDeckViewModel extends ChangeNotifier {
 
   void handlePanStart(DragStartDetails details) {
     if (isProcessingSwipe) return;
-    
-    // REGLA 3: Toque absoluto. Centramos la tarjeta instantáneamente y forzamos recalibración física.
-    _swipeState = const SwipePanning(
-      dragOffset: 0.0,
-      progress: 0.0,
-    );
-    _needsTiltRecalibration = true; 
+
+    _swipeState = const SwipePanning(dragOffset: 0.0, progress: 0.0);
+    _tiltCooldownRemaining = 0.0;
     notifyListeners();
   }
 
@@ -118,7 +193,6 @@ class SwipeDeckViewModel extends ChangeNotifier {
     if (isProcessingSwipe) return;
 
     final double currentRatio = (_swipeState.dragOffset + details.delta.dx) / screenWidth;
-
     _swipeState = _processPanUseCase.updateDrag(
       currentState: _swipeState,
       deltaX: details.delta.dx,
@@ -131,7 +205,6 @@ class SwipeDeckViewModel extends ChangeNotifier {
     if (isProcessingSwipe) return;
 
     final double currentRatio = _swipeState.dragOffset / screenWidth;
-
     _swipeState = _processPanUseCase.evaluateEnd(
       currentState: _swipeState,
       velocityX: details.velocity.pixelsPerSecond.dx,
@@ -156,15 +229,17 @@ class SwipeDeckViewModel extends ChangeNotifier {
 
     Future.delayed(const Duration(milliseconds: 200), () {
       _swipeState = const SwipeIdle();
-      _needsTiltRecalibration = true; 
       notifyListeners();
     });
   }
 
   void _executeSwipe(SwipeDecision decision, [double exitDistance = 800.0]) {
     if (!_hasEvents) return;
-
     final topEvent = _discoverViewModel.events!.last;
+
+    // NO reseteamos _currentTiltAngle a 0.0: mantenemos el ángulo físico real
+    // y activamos el seguro para obligar a recuperar la postura antes de repetir lado.
+    _lockedDirection = decision;
 
     _swipeState = SwipeAnimating(
       dragOffset: decision == SwipeDecision.save ? exitDistance : -exitDistance,
@@ -182,13 +257,13 @@ class SwipeDeckViewModel extends ChangeNotifier {
       }
 
       _swipeState = const SwipeIdle();
-      _needsTiltRecalibration = true; 
       notifyListeners();
     });
   }
 
   @override
   void dispose() {
+    _stopwatch.stop();
     _tiltRepository.stopListening();
     super.dispose();
   }
