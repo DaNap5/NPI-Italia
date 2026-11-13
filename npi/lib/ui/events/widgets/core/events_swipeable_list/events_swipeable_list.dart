@@ -6,14 +6,17 @@ import 'package:npi/ui/events/widgets/core/event_card.dart';
 import 'package:npi/ui/events/widgets/core/events_swipeable_list/swipe_background.dart';
 import 'package:npi/ui/events/widgets/core/events_swipeable_list/swipeable_card_wrapper.dart';
 import 'package:npi/ui/events/widgets/event_details/event_detail_screen.dart';
+import 'package:npi/ui/events/widgets/tilt_tutorial_overlay.dart';
 
 class EventsSwipeableList extends StatefulWidget {
   const EventsSwipeableList({
     super.key,
     required DiscoverEventsViewModel viewModel,
+    this.startTutorial = false,
   }) : _viewModel = viewModel;
 
   final DiscoverEventsViewModel _viewModel;
+  final bool startTutorial;
 
   @override
   State<EventsSwipeableList> createState() => _EventsSwipeableListState();
@@ -29,6 +32,10 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
       discoverViewModel: widget._viewModel,
       tiltRepository: TiltRepositoryImpl(),
     );
+
+    if (widget.startTutorial) {
+      _deckViewModel.resetTutorial();
+    }
   }
 
   @override
@@ -58,43 +65,54 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
           listenable: _deckViewModel,
           builder: (context, _) {
             return Scaffold(
-              body: Center(
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  alignment: Alignment.center,
-                  children: [
-                    SwipeBackground(
-                      dragOffset: _deckViewModel.dragOffset,
-                      progress: _deckViewModel.swipeProgress,
-                    ),
-                    SwipeableCardWrapper(
-                      dragOffset: _deckViewModel.dragOffset,
-                      rotation: _deckViewModel.rotation, 
-                      isAnimating: _deckViewModel.isProcessingSwipe ||
-                          _deckViewModel.isSnappingBack,
-                      onPanStart: _deckViewModel.handlePanStart,
-                      onPanUpdate: (details) => _deckViewModel.handlePanUpdate(details, screenWidth),
-                      onPanEnd: (details) => _deckViewModel.handlePanEnd(details, screenWidth),
-                      child: SizedBox(
-                        width: screenWidth,
-                        child: EventCard(
-                          key: ValueKey('card_${topEvent.id}'),
-                          event: topEvent,
-                          showBookmarks: widget._viewModel.showBookmarks,
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => EventDetailScreen(
-                                  eventId: topEvent.id,
-                                ),
-                              ),
-                            );
-                          },
+              body: Stack(
+                children: [
+                  Center(
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        SwipeBackground(
+                          dragOffset: _deckViewModel.dragOffset,
+                          progress: _deckViewModel.swipeProgress,
                         ),
-                      ),
+                        SwipeableCardWrapper(
+                          dragOffset: _deckViewModel.dragOffset,
+                          rotation: _deckViewModel.rotation,
+                          isAnimating: _deckViewModel.isProcessingSwipe ||
+                              _deckViewModel.isSnappingBack,
+                          onPanStart: _deckViewModel.handlePanStart,
+                          onPanUpdate: (details) =>
+                              _deckViewModel.handlePanUpdate(details, screenWidth),
+                          onPanEnd: (details) =>
+                              _deckViewModel.handlePanEnd(details, screenWidth),
+                          child: SizedBox(
+                            width: screenWidth,
+                            child: EventCard(
+                              key: ValueKey('card_${topEvent.id}'),
+                              event: topEvent,
+                              showBookmarks: widget._viewModel.showBookmarks,
+                              onTap: () {
+                                if (_deckViewModel.tutorialManager.isActive) return;
+
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) => EventDetailScreen(
+                                      eventId: topEvent.id,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                  TiltTutorialOverlay(
+                    tutorialManager: _deckViewModel.tutorialManager,
+                  ),
+                ],
               ),
             );
           },

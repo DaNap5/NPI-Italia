@@ -1,22 +1,21 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/events_repository.dart';
 import 'package:npi/ui/events/view_models/discover_events_view_model.dart';
-
-import 'package:npi/ui/events/widgets/core/events_list.dart';
 import 'package:npi/ui/events/widgets/core/events_swipeable_list/events_swipeable_list.dart';
 
-class EventDiscoverTab extends StatefulWidget{
+class EventDiscoverTab extends StatefulWidget {
+  const EventDiscoverTab({
+    super.key,
+    this.startTutorial = false,
+  });
 
-  const EventDiscoverTab({super.key});
+  final bool startTutorial;
 
   @override
   State<EventDiscoverTab> createState() => _EventDiscoverTabState();
-
 }
 
-class _EventDiscoverTabState extends State<EventDiscoverTab>{
+class _EventDiscoverTabState extends State<EventDiscoverTab> {
   late final DiscoverEventsViewModel _viewModel;
 
   @override
@@ -30,13 +29,15 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
     _viewModel.loadEvents();
   }
 
+  @override
+  void dispose() {
+    _viewModel.dispose();
+    super.dispose();
+  }
 
-  _EventDiscoverTabState(){}
-
-    @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, child) {
@@ -63,8 +64,10 @@ class _EventDiscoverTabState extends State<EventDiscoverTab>{
               ),
             );
           }
+
           return EventsSwipeableList(
             viewModel: _viewModel,
+            startTutorial: widget.startTutorial,
           );
         },
       ),
