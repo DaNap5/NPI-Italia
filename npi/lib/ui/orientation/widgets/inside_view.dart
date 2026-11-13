@@ -110,14 +110,7 @@ class _InsideViewState extends State<InsideView> {
     _viewModel.addListener(_onViewModelChanged);
   }
 
-  Future<void> _showTutorialIfNeeded() async {
-    final preferences = await SharedPreferences.getInstance();
-    const tutorialKey = 'inside_orientation_tutorial_completed';
-    final tutorialCompleted = preferences.getBool(tutorialKey) ?? false;
-
-    if (!mounted) return;
-    if (tutorialCompleted) return;
-
+  Future<void> _openTutorial() async {
     final completed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -129,8 +122,19 @@ class _InsideViewState extends State<InsideView> {
     if (!mounted) return;
 
     if (completed == true) {
-      await preferences.setBool(tutorialKey, true);
+      final preferences = await SharedPreferences.getInstance();
+      await preferences.setBool('inside_orientation_tutorial_completed', true);
     }
+  }
+
+  Future<void> _showTutorialIfNeeded() async {
+    final preferences = await SharedPreferences.getInstance();
+    const tutorialKey = 'inside_orientation_tutorial_completed';
+    final tutorialCompleted = preferences.getBool(tutorialKey) ?? false;
+
+    if (!mounted || tutorialCompleted) return;
+
+    await _openTutorial();
   }
 
   void _onViewModelChanged() {
@@ -390,7 +394,17 @@ class _InsideViewState extends State<InsideView> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          IconButton(
+            key: const ValueKey('recalibrate-tutorial-button'),
+            tooltip: 'Tutorial y calibración',
+            icon: const Icon(Icons.tune),
+            onPressed: _openTutorial,
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Column(
           children: [
