@@ -22,9 +22,13 @@ enum DirectionsDestination { facultyEntrance, auxiliaryBuilding }
 enum DirectionsRoute { indoor, outdoor, combined }
 
 class DirectionsFlowViewModel extends ChangeNotifier {
-  DirectionsFlowViewModel({LocationRepository? locationRepository})
-    : _locationRepository =
-          locationRepository ?? LocationRepository(GeolocatorLocationService());
+  DirectionsFlowViewModel({
+    LocationRepository? locationRepository,
+    DirectionsDestination? initialDestination,
+  }) : _locationRepository =
+           locationRepository ??
+           LocationRepository(GeolocatorLocationService()),
+       _destination = initialDestination;
 
   final LocationRepository _locationRepository;
   int _locationRequestId = 0;
@@ -188,6 +192,15 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       FacultyProximity.far => DirectionsStage.farFromFaculty,
       FacultyProximity.unavailable => DirectionsStage.locationUnavailable,
     });
+  }
+
+  void resolveExternalGpsDecision({required bool granted}) {
+    if (_destination == null) return;
+    _advance(
+      granted
+          ? DirectionsStage.suggestedOrigin
+          : DirectionsStage.locationUnavailable,
+    );
   }
 
   void chooseManualLocation({required bool near}) {

@@ -5,8 +5,18 @@ import 'package:npi/ui/orientation/origin_map_page.dart';
 import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
 
 class DirectionsPage extends StatefulWidget {
-  const DirectionsPage({super.key, this.locationRepository});
+  const DirectionsPage({
+    super.key,
+    this.initialDestination,
+    this.initialGpsGranted,
+    this.locationRepository,
+  }) : assert(
+         (initialDestination == null) == (initialGpsGranted == null),
+         'An external entry requires both destination and GPS decision.',
+       );
 
+  final DirectionsDestination? initialDestination;
+  final bool? initialGpsGranted;
   final LocationRepository? locationRepository;
 
   @override
@@ -16,7 +26,16 @@ class DirectionsPage extends StatefulWidget {
 class _DirectionsPageState extends State<DirectionsPage> {
   late final DirectionsFlowViewModel _viewModel = DirectionsFlowViewModel(
     locationRepository: widget.locationRepository,
+    initialDestination: widget.initialDestination,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialGpsGranted case final granted?) {
+      _viewModel.resolveExternalGpsDecision(granted: granted);
+    }
+  }
 
   @override
   void dispose() {
@@ -25,6 +44,10 @@ class _DirectionsPageState extends State<DirectionsPage> {
   }
 
   void _goBack() {
+    if (widget.initialDestination != null) {
+      Navigator.of(context).pop();
+      return;
+    }
     if (_viewModel.canGoBack) {
       _viewModel.goBack();
     } else {
@@ -196,7 +219,7 @@ class _DirectionsPageState extends State<DirectionsPage> {
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, child) => PopScope(
-        canPop: !_viewModel.canGoBack,
+        canPop: widget.initialDestination != null || !_viewModel.canGoBack,
         onPopInvokedWithResult: (didPop, result) {
           if (!didPop && _viewModel.canGoBack) _viewModel.goBack();
         },
