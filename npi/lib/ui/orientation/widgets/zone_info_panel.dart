@@ -7,10 +7,12 @@ class ZoneInfoPanel extends StatelessWidget {
     required this.zone,
     required this.floorName,
     required this.onClose,
+    required this.onDirections,
   });
   final MapZone zone;
   final String floorName;
   final VoidCallback onClose;
+  final VoidCallback onDirections;
 
   @override
   Widget build(BuildContext context) => Material(
@@ -60,6 +62,17 @@ class ZoneInfoPanel extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(zone.description),
               ],
+            ),
+          ),
+        ),
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: onDirections,
+              child: const Text('Llévame'),
             ),
           ),
         ),

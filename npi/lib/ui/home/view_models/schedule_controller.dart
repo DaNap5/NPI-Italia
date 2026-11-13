@@ -4,10 +4,13 @@ import 'package:npi/data/repositories/user/user_repository.dart';
 enum ScheduleEventCategory { music, gaming, educational, other }
 
 class ScheduleItem {
+  static const facultyEntranceLocation = 'Entrada principal';
+
   final String id;
   final String time;
   final String title;
   final String subtitle;
+  final String? location;
   final bool isEvent;
   final ScheduleEventCategory category;
 
@@ -16,6 +19,7 @@ class ScheduleItem {
     required this.time,
     required this.title,
     required this.subtitle,
+    this.location,
     this.isEvent = false,
     this.category = ScheduleEventCategory.other,
   });
@@ -170,6 +174,7 @@ class ScheduleController extends ChangeNotifier {
             time: '17:00 - 18:30',
             title: 'Taller de Hackathon',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
             category: ScheduleEventCategory.educational,
           ),
@@ -181,6 +186,7 @@ class ScheduleController extends ChangeNotifier {
             time: '16:00 - 17:00',
             title: 'Eventos de música',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
             category: ScheduleEventCategory.music,
           ),
@@ -192,6 +198,7 @@ class ScheduleController extends ChangeNotifier {
             time: '18:00 - 19:30',
             title: 'Conferencia de IA y Ética',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
             category: ScheduleEventCategory.educational,
           ),
@@ -203,6 +210,7 @@ class ScheduleController extends ChangeNotifier {
             time: '16:30 - 18:00',
             title: 'Torneo de Ajedrez',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
             category: ScheduleEventCategory.gaming,
           ),
@@ -214,6 +222,7 @@ class ScheduleController extends ChangeNotifier {
             time: '15:00 - 17:00',
             title: 'Feria de Empresas y Empleo',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
             category: ScheduleEventCategory.educational,
           ),
