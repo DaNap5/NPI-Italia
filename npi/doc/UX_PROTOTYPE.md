@@ -38,6 +38,8 @@ Home is the landing screen after first launch and on later app openings. Its agr
 - “No encuentro lo que quiero”, present in the design but outside the current scope.
 - A corner control whose presentation depends on whether the user has an active session. The exact control and its actions are not specified yet.
 
+In the expanded schedule opened with “VER MÁS”, event and class cards respond visually to taps. Only items whose location is “Entrada principal” open a prompt showing that location and a single “Llévame” button; the five bundled schedule events currently qualify, including the Monday hackathon. Back or tapping outside dismisses this prompt. “Llévame” shows the same simulated GPS question over the event prompt. Dismissing GPS leaves the event prompt open. Choosing either answer opens directions to the faculty entrance; Back returns to the expanded schedule. Other cards remain on the schedule after their pressed feedback. This does not change the separate “Explorar eventos” catalogue.
+
 ## Explore faculty
 
 This module corresponds to the existing overhead ETSIIT view. Users explore the faculty floor by floor with a slider. Selecting a location polygon or marker shows more information about that place. Every information panel has a fixed-footer “Llévame” button with pressed feedback. Only the provisional square “Puerta de la facultad” zone on the ground floor advances: it shows the simulated GPS question over the open information panel, then opens the directions flow with the entrance and GPS decision selected. Dismissing the question leaves the panel open; other zones remain on their information panel. Back from this entry returns to the Explore map.
