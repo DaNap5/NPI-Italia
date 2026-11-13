@@ -3,3 +3,8 @@
 .fvm/
 devtools_options.yaml
 for_ai/**
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
