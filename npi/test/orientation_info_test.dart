@@ -140,7 +140,7 @@ void main() {
           opened++;
         }
       }
-      expect(opened, 14);
+      expect(opened, 15);
     });
   }
 

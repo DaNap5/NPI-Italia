@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/auth/qr/view_models/qr_scan_view_model.dart';
-import 'package:npi/ui/home/home_page.dart';
+import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
+import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
 
 class QrScanPage extends StatefulWidget {
   const QrScanPage({super.key});
@@ -32,7 +33,9 @@ class _QrScanPageState extends State<QrScanPage> {
 
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(
-          builder: (context) => HomePage(username: username),
+          builder: (context) => ScheduleScreen(
+            controller: ScheduleController(initialUsername: username),
+          ),
         ),
         (route) => false,
       );
@@ -41,9 +44,7 @@ class _QrScanPageState extends State<QrScanPage> {
       debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No se ha podido completar el escaneo.'),
-        ),
+        const SnackBar(content: Text('No se ha podido completar el escaneo.')),
       );
     }
   }

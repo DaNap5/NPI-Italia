@@ -2,16 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/origin_map_page.dart';
 import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
+import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 
 class DirectionsPage extends StatefulWidget {
-  const DirectionsPage({super.key});
+  const DirectionsPage({
+    super.key,
+    this.initialDestination,
+    this.initialGpsGranted,
+  }) : assert(
+         (initialDestination == null) == (initialGpsGranted == null),
+         'An external entry requires both destination and GPS decision.',
+       );
+
+  final DirectionsDestination? initialDestination;
+  final bool? initialGpsGranted;
 
   @override
   State<DirectionsPage> createState() => _DirectionsPageState();
 }
 
 class _DirectionsPageState extends State<DirectionsPage> {
-  final DirectionsFlowViewModel _viewModel = DirectionsFlowViewModel();
+  late final DirectionsFlowViewModel _viewModel = DirectionsFlowViewModel(
+    initialDestination: widget.initialDestination,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialGpsGranted case final granted?) {
+      _viewModel.resolveMockGpsPermission(granted: granted);
+    }
+  }
 
   @override
   void dispose() {
@@ -20,27 +41,16 @@ class _DirectionsPageState extends State<DirectionsPage> {
   }
 
   Future<void> _askForMockGpsPermission() async {
-    final granted = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('¿Permitir acceso a la ubicación?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Denegar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Permitir'),
-          ),
-        ],
-      ),
-    );
+    final granted = await showMockGpsPermissionDialog(context);
     if (!mounted || granted == null) return;
     _viewModel.resolveMockGpsPermission(granted: granted);
   }
 
   void _goBack() {
+    if (widget.initialDestination != null) {
+      Navigator.of(context).pop();
+      return;
+    }
     if (_viewModel.canGoBack) {
       _viewModel.goBack();
     } else {
@@ -207,7 +217,7 @@ class _DirectionsPageState extends State<DirectionsPage> {
     return AnimatedBuilder(
       animation: _viewModel,
       builder: (context, child) => PopScope(
-        canPop: !_viewModel.canGoBack,
+        canPop: widget.initialDestination != null || !_viewModel.canGoBack,
         onPopInvokedWithResult: (didPop, result) {
           if (!didPop && _viewModel.canGoBack) _viewModel.goBack();
         },

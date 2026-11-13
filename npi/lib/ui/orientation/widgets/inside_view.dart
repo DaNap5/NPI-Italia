@@ -14,8 +14,11 @@ import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
 import 'package:npi/ui/orientation/data/second_floor_zones.dart';
 import 'package:npi/ui/orientation/data/third_floor_zones.dart';
 import 'package:npi/ui/orientation/models/map_zone.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/view_models/inside_view_model.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
+import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
 
 /// Ordered levels share the same framing, so the viewport can remain fixed.
@@ -137,6 +140,7 @@ class _InsideViewState extends State<InsideView> {
     if (_selectedZone != null) return;
     final floorName = orientationFloors[_floorIndex].name;
     setState(() => _selectedZone = zone);
+    bool? gpsGranted;
     try {
       await showGeneralDialog<void>(
         context: context,
@@ -155,6 +159,15 @@ class _InsideViewState extends State<InsideView> {
                   zone: zone,
                   floorName: floorName,
                   onClose: () => Navigator.of(dialogContext).pop(),
+                  onDirections: () async {
+                    if (zone.id != 'faculty-entrance') return;
+                    final decision = await showMockGpsPermissionDialog(
+                      dialogContext,
+                    );
+                    if (!dialogContext.mounted || decision == null) return;
+                    gpsGranted = decision;
+                    Navigator.of(dialogContext).pop();
+                  },
                 ),
               ),
             ),
@@ -177,19 +190,29 @@ class _InsideViewState extends State<InsideView> {
     } finally {
       if (mounted) setState(() => _selectedZone = null);
     }
+    if (mounted && gpsGranted != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => DirectionsPage(
+            initialDestination: DirectionsDestination.facultyEntrance,
+            initialGpsGranted: gpsGranted,
+          ),
+        ),
+      );
+    }
   }
 
-  String _errorMessage(FloorMotionError error) {
-    return switch (error) {
-      FloorMotionError.topFloorReached => 'Ya estás en la última planta (Quinta)',
-      FloorMotionError.bottomFloorReached => 'Ya estás en la planta más baja (Sótano)',
-      FloorMotionError.insufficientMotion =>
-        'Movimiento muy suave: gira con más firmeza',
-      FloorMotionError.excessiveMotion =>
-        'Movimiento demasiado brusco: haz el gesto más controlado',
-      FloorMotionError.none => '',
-    };
-  }
+  // String _errorMessage(FloorMotionError error) {
+  //   return switch (error) {
+  //     FloorMotionError.topFloorReached => 'Ya estás en la última planta (Quinta)',
+  //     FloorMotionError.bottomFloorReached => 'Ya estás en la planta más baja (Sótano)',
+  //     FloorMotionError.insufficientMotion =>
+  //       'Movimiento muy suave: gira con más firmeza',
+  //     FloorMotionError.excessiveMotion =>
+  //       'Movimiento demasiado brusco: haz el gesto más controlado',
+  //     FloorMotionError.none => '',
+  //   };
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -210,75 +233,25 @@ class _InsideViewState extends State<InsideView> {
         : [...floorZones, ...additionalZones];
     final screen = MediaQuery.sizeOf(context);
     final compact = screen.width > screen.height && screen.shortestSide < 600;
-
-    final map = Stack(
-      children: [
-        ClipRect(
-          key: _mapKey,
-          child: InteractiveViewer(
-            transformationController: _transformation,
-            minScale: 1,
-            maxScale: 4,
-            child: SizedBox.expand(
-              child: FloorMap(
-                asset: 'assets/orientation/${floor.asset}',
-                label: 'ETSIIT: planta ${floor.name}',
-                zones: zones,
-                selectedZoneId: _selectedZone?.id,
-                onZoneTap:
-                    widget.onZoneSelected == null ? _openZone : _selectZone,
-                onPolygonTap:
-                    widget.onZoneSelected == null ? null : _selectZone,
-              ),
-            ),
+    final map = ClipRect(
+      key: _mapKey,
+      child: InteractiveViewer(
+        transformationController: _transformation,
+        minScale: 1,
+        maxScale: 4,
+        child: SizedBox.expand(
+          child: FloorMap(
+            asset: 'assets/orientation/${floor.asset}',
+            label: 'ETSIIT: planta ${floor.name}',
+            zones: zones,
+            selectedZoneId: _selectedZone?.id,
+            onZoneTap: widget.onZoneSelected == null ? _openZone : _selectZone,
+            onPolygonTap: widget.onZoneSelected == null
+                ? _openZone
+                : _selectZone,
           ),
         ),
-        // Aviso visual solo cuando el movimiento NO provoca cambio de planta
-        if (_viewModel.motionError != FloorMotionError.none)
-          Positioned(
-            top: 16,
-            left: 16,
-            right: 16,
-            child: Center(
-              child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(24),
-                color: Theme.of(context).colorScheme.errorContainer,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        _viewModel.motionError ==
-                                FloorMotionError.insufficientMotion
-                            ? Icons.screen_rotation_alt
-                            : Icons.block,
-                        size: 18,
-                        color: Theme.of(context).colorScheme.onErrorContainer,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          _errorMessage(_viewModel.motionError),
-                          style:
-                              Theme.of(context).textTheme.labelLarge?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onErrorContainer,
-                                  ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ],
+      ),
     );
 
     final legend = SizedBox(

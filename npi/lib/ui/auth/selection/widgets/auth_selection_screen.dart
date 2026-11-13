@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:npi/ui/auth/selection/view_models/auth_selection_view_model.dart';
 import 'package:npi/ui/auth/login/widgets/login_page.dart';
 import 'package:npi/ui/auth/qr/widgets/qr_scan_page.dart';
-import 'package:npi/ui/home/home_page.dart';
+import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
+import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
 
 class AuthSelectionScreen extends StatefulWidget {
   const AuthSelectionScreen({super.key});
@@ -44,10 +45,9 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
 
     if (!mounted) return;
 
-    // Remove the authentication flow from the back stack after choosing guest mode.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute<void>(
-        builder: (context) => const HomePage(),
+        builder: (context) => ScheduleScreen(controller: ScheduleController()),
       ),
       (route) => false,
     );
@@ -60,52 +60,53 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
       builder: (context, child) {
         return Scaffold(
           appBar: AppBar(title: const Text('Iniciar sesión')),
-          body: Padding(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 32),
-                Text(
-                  'Inicia sesión',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+          body: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 32),
+                  Text(
+                    'Inicia sesión',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
-                const SizedBox(height: 48),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => const QrScanPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: const Text('Puedo escanear la TUI'),
-                ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (context) => const LoginPage(),
-                      ),
-                    );
-                  },
-                  icon: const Icon(Icons.person),
-                  label: const Text('Tengo correo y contraseña'),
-                ),
-                const Spacer(),
-                OutlinedButton(
-                  onPressed: _viewModel.isLoading ? null : _continueAsGuest,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.error,
+                  const SizedBox(height: 48),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const QrScanPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.qr_code_scanner),
+                    label: const Text('Puedo escanear la TUI'),
                   ),
-                  child: const Text('Continuar sin credenciales'),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (context) => const LoginPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.person),
+                    label: const Text('Tengo correo y contraseña'),
+                  ),
+                  const Spacer(),
+                  OutlinedButton(
+                    onPressed: _viewModel.isLoading ? null : _continueAsGuest,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                    ),
+                    child: const Text('Continuar sin credenciales'),
+                  ),
+                ],
+              ),
             ),
           ),
         );

@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+
+import '../view_models/schedule_controller.dart';
+
+class ScheduleCard extends StatelessWidget {
+  final ScheduleItem item;
+  final bool isDetailView;
+  final ValueChanged<ScheduleItem>? onTap;
+
+  const ScheduleCard({
+    super.key,
+    required this.item,
+    this.isDetailView = false,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = item.isEvent ? Colors.purple : Colors.blue;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: color.shade50,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.shade200),
+          ),
+          child: InkWell(
+            onTap: isDetailView && onTap != null ? () => onTap!(item) : null,
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      if (item.isEvent) ...[
+                        Icon(Icons.music_note, color: color.shade700, size: 24),
+                        const SizedBox(width: 10),
+                      ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.time,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: color.shade800,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              item.title,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: color.shade900,
+                              ),
+                            ),
+                            Text(
+                              item.subtitle,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: color.shade700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (isDetailView) ...[
+                    const Divider(height: 16),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.room_outlined,
+                          size: 16,
+                          color: color.shade700,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          item.isEvent
+                              ? 'Ubicación: ${item.location ?? item.subtitle}'
+                              : 'Aula/Estructura Auxiliar ETSIIT',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: color.shade800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
