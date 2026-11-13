@@ -16,11 +16,13 @@ import 'floating_day_picker.dart';
 class ScheduleScreen extends StatefulWidget {
   final ScheduleController controller;
   final LocationRepository? locationRepository;
+  final WidgetBuilder? eventsPageBuilder;
 
   const ScheduleScreen({
     super.key,
     required this.controller,
     this.locationRepository,
+    this.eventsPageBuilder,
   });
 
   @override
@@ -122,6 +124,42 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  Future<void> _handleScheduleItemDelete(ScheduleItem item) async {
+    if (!widget.controller.isRegistered || !item.isSavedEvent) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar evento'),
+        content: Text('¿Quieres quitar "${item.title}" de tu horario?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirm != true) return;
+    final removed = await widget.controller.removeUserEvent(item.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          removed
+              ? 'Evento "${item.title}" eliminado del horario'
+              : 'No se ha podido eliminar el evento',
+        ),
+      ),
+    );
+  }
+
   Future<void> _handleAuthButtonPressed() async {
     if (widget.controller.isRegistered) {
       final success = await widget.controller.logout();
@@ -209,6 +247,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                               isDetailView: false,
                               onDaySelected: _scrollToDay,
                               onItemTap: _handleScheduleItemTap,
+                              onItemDelete: _handleScheduleItemDelete,
                             ),
                           ] else ...[
                             ...['L', 'M', 'X', 'J', 'V'].map((day) {
@@ -223,6 +262,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   isDetailView: true,
                                   onDaySelected: _scrollToDay,
                                   onItemTap: _handleScheduleItemTap,
+                                  onItemDelete: _handleScheduleItemDelete,
                                 ),
                               );
                             }),
@@ -283,15 +323,21 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                               icon: Icons.diamond_outlined,
                               label: 'Explorar eventos',
                               color: Colors.purple.shade600,
-                              onTap: () {
-                                Navigator.push(
+                              onTap: () async {
+                                await Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => EventsMainPage(
-                                      username: widget.controller.username,
-                                    ),
+                                    builder: (context) =>
+                                        widget.eventsPageBuilder?.call(
+                                          context,
+                                        ) ??
+                                        EventsMainPage(
+                                          username: widget.controller.username,
+                                        ),
                                   ),
                                 );
+                                if (!mounted) return;
+                                await widget.controller.loadSchedule();
                               },
                             ),
                             const SizedBox(height: 10),
