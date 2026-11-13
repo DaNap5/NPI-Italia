@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:npi/ui/orientation/models/waypoint.dart';
+import 'package:npi/ui/orientation/widgets/navigation_controls.dart';
 
 class WaypointGuide extends StatelessWidget {
   const WaypointGuide({
@@ -9,6 +10,11 @@ class WaypointGuide extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onHome,
+    required this.distanceMeters,
+    required this.waypointReached,
+    required this.automaticValidation,
+    required this.locationUnavailable,
+    required this.trackedWaypointName,
   });
 
   final List<Waypoint> waypoints;
@@ -16,6 +22,11 @@ class WaypointGuide extends StatelessWidget {
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onHome;
+  final double? distanceMeters;
+  final bool waypointReached;
+  final bool automaticValidation;
+  final bool locationUnavailable;
+  final String? trackedWaypointName;
 
   Widget _waypointImage(
     BuildContext context,
@@ -25,61 +36,68 @@ class WaypointGuide extends StatelessWidget {
     required Key key,
     required bool interactive,
   }) {
-    final image = ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: Image.asset(
-        waypoint.image,
-        height: height,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => ColoredBox(
-          color: Colors.black,
-          child: Center(
-            child: Text(
-              waypoint.name,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 20),
-            ),
+    final image = Image.asset(
+      waypoint.image,
+      height: height,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) => ColoredBox(
+        color: Colors.black,
+        child: Center(
+          child: Text(
+            waypoint.name,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white, fontSize: 20),
           ),
         ),
       ),
     );
 
-    final content = Stack(
-      key: key,
-      children: [
-        image,
-        if (showArrow)
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 48),
-              child: Container(
-                padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  color: Colors.black54,
-                  shape: BoxShape.circle,
+    final content = ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Stack(
+        key: key,
+        children: [
+          image,
+          if (showArrow)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 48),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    waypoint.direction,
+                    color: Colors.white,
+                    size: 76,
+                  ),
                 ),
-                child: Icon(waypoint.direction, color: Colors.white, size: 76),
+              ),
+            ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: ColoredBox(
+              color: Colors.black54,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Text(
+                  waypoint.name,
+                  style: const TextStyle(color: Colors.white, fontSize: 16),
+                ),
               ),
             ),
           ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: ColoredBox(
-            color: Colors.black54,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: Text(
-                waypoint.name,
-                style: const TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
 
     final semanticContent = Semantics(
@@ -138,21 +156,45 @@ class WaypointGuide extends StatelessWidget {
     final hasPrevious = currentIndex > 0;
     final hasNext = currentIndex < waypoints.length - 1;
     final next = hasNext ? waypoints[currentIndex + 1] : null;
+    final Widget? distanceStatus = automaticValidation && !locationUnavailable
+        ? Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              distanceMeters == null
+                  ? 'Calculando distancia...'
+                  : waypointReached
+                  ? 'Has llegado a ${trackedWaypointName ?? "tu destino"}'
+                  : '${distanceMeters!.toStringAsFixed(0)}m hasta llegar',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          )
+        : null;
 
     return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        key: ValueKey('guide-step-$currentIndex'),
+      builder: (context, _) => Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
+          key: ValueKey('guide-step-$currentIndex'),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _waypointImage(
-              context,
-              current,
-              height: constraints.maxHeight >= 600 ? 360 : 220,
-              showArrow: hasNext || current.id == 'auxiliary_door',
-              key: const ValueKey('current-waypoint-image'),
-              interactive: false,
+            Expanded(
+              flex: hasNext ? 5 : 6,
+              child: _waypointImage(
+                context,
+                current,
+                height: double.infinity,
+                showArrow: hasNext || current.id == 'auxiliary_door',
+                key: const ValueKey('current-waypoint-image'),
+                interactive: false,
+              ),
             ),
             if (next != null) ...[
               const SizedBox(height: 16),
@@ -204,17 +246,20 @@ class WaypointGuide extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              _waypointImage(
-                context,
-                next,
-                height: 128,
-                showArrow: false,
-                key: const ValueKey('next-waypoint-image'),
-                interactive: true,
+              ?distanceStatus,
+              Expanded(
+                flex: 2,
+                child: _waypointImage(
+                  context,
+                  next,
+                  height: double.infinity,
+                  showArrow: false,
+                  key: const ValueKey('next-waypoint-image'),
+                  interactive: true,
+                ),
               ),
             ] else ...[
-              const SizedBox(height: 16),
+              ?distanceStatus,
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -233,24 +278,11 @@ class WaypointGuide extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 16),
-            Row(
-              children: [
-                if (hasPrevious)
-                  IconButton(
-                    onPressed: onPrevious,
-                    icon: const Icon(Icons.arrow_back),
-                    iconSize: 76,
-                    tooltip: 'Paso anterior',
-                  ),
-                const Spacer(),
-                if (hasNext)
-                  IconButton(
-                    onPressed: onNext,
-                    icon: const Icon(Icons.arrow_forward),
-                    iconSize: 76,
-                    tooltip: 'Siguiente paso',
-                  ),
-              ],
+            NavigationControls(
+              hasPrevious: hasPrevious,
+              hasNext: hasNext,
+              onPrevious: onPrevious,
+              onNext: onNext,
             ),
           ],
         ),

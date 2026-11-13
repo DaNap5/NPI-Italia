@@ -64,7 +64,7 @@ The indoor image guide corresponds to screen (12). Its waypoint presentation and
 
 1. Choosing outside on screen (1) opens screen (7), which asks where the user wants to go and shows several destinations outside the faculty. Only “Edificio auxiliar” advances. Other destination buttons give pressed colour feedback but do not navigate.
 2. Selecting “Edificio auxiliar” opens screen (8), which says “Ve a la entrada principal de la facultad” and offers “Ya estoy en la Entrada” and “Llévame a la Entrada”. Screen (9) from the earlier sketch is no longer used.
-3. “Ya estoy en la Entrada” opens the outdoor image guide, screen (10). It uses the same waypoint presentation and manual controls as the indoor guide (12). GPS-based automatic progression is a possible future implementation; the prototype's manual progression works without GPS access.
+3. “Ya estoy en la Entrada” opens the outdoor image guide, screen (10). It uses the same waypoint presentation and manual controls as the indoor guide (12). Manual progression works without GPS access. When GPS measures a distance of 35 m or less to the next waypoint, the guide asks “¿Has llegado?” once for that waypoint; confirming Yes advances, while No or dismissing the question leaves the current step unchanged.
 4. “Llévame a la Entrada” joins the GPS/near-or-far decision used after screen (2). The near branch follows the classroom 2.7 origin and then guides the user through the entrance to the auxiliary building as one continuous five-waypoint route. The entrance is an intermediate waypoint, shown once; there is no continuation question or arrival state at the entrance in this combined journey.
 5. In the far branch, the mock Google Maps option refers to the auxiliary building rather than ETSIIT. Its Maps button does nothing; X returns to Home and ends the flow.
 
@@ -81,14 +81,17 @@ For the combined journey, concatenate these lists without repeating “Puerta fa
 
 For a waypoint that has a next waypoint, show:
 
-- A large image of the current waypoint, with a directional arrow over the image.
-- A text instruction in the form “Ve hacia [nombre del siguiente waypoint]”; for example, “Ve hacia las escaleras”.
+- A large image of the current waypoint, with a directional arrow in a dark circle near the bottom of the image.
+- A blue instruction panel pointing to the next waypoint, with text in the form “Indicaciones: ve hacia [nombre del siguiente waypoint]”.
+- On GPS-tracked steps, a grey panel below the instruction shows “Xm hasta llegar”, rounded to whole metres. It shows a calculation or reached message when applicable, and disappears if location is unavailable while manual navigation remains possible.
 - A smaller image of the next waypoint so the user can recognise the place to reach.
 - Large left and right arrow buttons. Left moves to the previous step; right moves to the next step. The left button is absent on the first waypoint and the right button is absent on the last.
 
 On advancing, the former next-waypoint image becomes the large current image, and the smaller image changes to the following waypoint. On the last waypoint, show its image large, remove the next-waypoint image, and show “Has llegado a tu destino” with a “Volver a pantalla de inicio” button that opens Home. For the combined journey, the arrival state appears only at the auxiliary building.
 
-This prototype advances and goes back only with the on-screen buttons, in both guides. Automatic advancement using steps and barometer indoors or GPS outdoors belongs to a future implementation. Advancing with one phone shake is exploratory; a first-use tutorial would be needed if that interaction is later adopted.
+On outdoor GPS-tracked steps, arrival detection uses the measured distance to the tracked waypoint (35 m or less) after checking that the location fix is valid. The “¿Has llegado?” question appears once per waypoint in a route. No, Back, or tapping outside keeps the current step; Yes advances, or returns Home when already on the final step. The same final waypoint is not prompted again after a confirmation from the preceding step.
+
+Both guides allow manual advancement and backtracking with the on-screen buttons. On GPS-tracked outdoor steps, arrival prompts can also advance the guide; manual advancement is always available. Automatic advancement without confirmation using steps and barometer indoors or GPS outdoors belongs to a future implementation. Advancing with one phone shake is exploratory; a first-use tutorial would be needed if that interaction is later adopted.
 
 ### Screen inventory
 

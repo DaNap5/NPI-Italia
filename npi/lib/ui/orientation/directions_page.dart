@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/origin_map_page.dart';
+import 'package:npi/ui/orientation/widgets/location_warning_overlay.dart';
 import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
 import 'package:npi/ui/qr/widgets/qr_scanner_screen.dart';
 
@@ -24,6 +25,9 @@ class _DirectionsPageState extends State<DirectionsPage> {
     locationRepository: widget.locationRepository,
     initialDestination: widget.initialDestination,
   );
+  bool _locationWarningShown = false;
+  OverlayEntry? _locationWarningEntry;
+  bool _arrivalDialogOpen = false;
 
   @override
   void initState() {
@@ -35,6 +39,7 @@ class _DirectionsPageState extends State<DirectionsPage> {
 
   @override
   void dispose() {
+    _locationWarningEntry?.remove();
     _viewModel.dispose();
     super.dispose();
   }
@@ -53,6 +58,67 @@ class _DirectionsPageState extends State<DirectionsPage> {
 
   void _goHome() {
     Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  void _showLocationWarningIfNeeded() {
+    if (!_viewModel.waypointLocationUnavailable) {
+      _locationWarningShown = false;
+      _locationWarningEntry?.remove();
+      _locationWarningEntry = null;
+      return;
+    }
+    if (_locationWarningShown || _locationWarningEntry != null) return;
+    _locationWarningShown = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      late final OverlayEntry entry;
+      entry = OverlayEntry(
+        builder: (_) => LocationWarningOverlay(
+          onDismissed: () {
+            if (_locationWarningEntry == entry) {
+              entry.remove();
+              _locationWarningEntry = null;
+            }
+          },
+        ),
+      );
+      _locationWarningEntry = entry;
+      Overlay.of(context, rootOverlay: true).insert(entry);
+    });
+  }
+
+  void _showArrivalPromptIfNeeded() {
+    if (_arrivalDialogOpen || _viewModel.pendingArrivalWaypointIndex == null) {
+      return;
+    }
+    _arrivalDialogOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final target = _viewModel.takePendingArrivalPrompt();
+      if (target == null) {
+        _arrivalDialogOpen = false;
+        return;
+      }
+      final arrived = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('¿Has llegado?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('No'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Sí'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      _arrivalDialogOpen = false;
+      if (arrived == true && _viewModel.confirmArrival(target)) _goHome();
+    });
   }
 
   Future<void> _openOriginMap() async {
@@ -193,6 +259,14 @@ class _DirectionsPageState extends State<DirectionsPage> {
         onPrevious: _viewModel.previousWaypoint,
         onNext: _viewModel.nextWaypoint,
         onHome: _goHome,
+        distanceMeters: _viewModel.waypointDistanceMeters,
+        waypointReached: _viewModel.waypointReached,
+        automaticValidation: _viewModel.route != DirectionsRoute.indoor &&
+            (_viewModel.route == DirectionsRoute.outdoor ||
+                _viewModel.waypointIndex >=
+                    DirectionsFlowViewModel.indoorWaypoints.length),
+        locationUnavailable: _viewModel.waypointLocationUnavailable,
+        trackedWaypointName: _viewModel.trackedWaypointName,
       ),
     };
   }
@@ -201,7 +275,10 @@ class _DirectionsPageState extends State<DirectionsPage> {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _viewModel,
-      builder: (context, child) => PopScope(
+      builder: (context, child) {
+        _showLocationWarningIfNeeded();
+        _showArrivalPromptIfNeeded();
+        return PopScope(
         canPop: widget.initialDestination != null || !_viewModel.canGoBack,
         onPopInvokedWithResult: (didPop, result) {
           if (!didPop && _viewModel.canGoBack) _viewModel.goBack();
@@ -226,7 +303,8 @@ class _DirectionsPageState extends State<DirectionsPage> {
           ),
           body: SafeArea(child: _currentScreen()),
         ),
-      ),
+        );
+      },
     );
   }
 }
