@@ -156,9 +156,53 @@ class WaypointGuide extends StatelessWidget {
             ),
             if (next != null) ...[
               const SizedBox(height: 16),
-              Text(
-                'Ve hacia ${next.name}',
-                style: Theme.of(context).textTheme.titleMedium,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.blue.shade200, width: 1.5),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.directions,
+                      color: Colors.blue.shade700,
+                      size: 26,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          style: const TextStyle(
+                            fontSize: 18,
+                            height: 1.3,
+                            color: Color(0xFF0F172A),
+                          ),
+                          children: [
+                            TextSpan(
+                              text: 'Indicaciones: ',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: Colors.blue.shade800,
+                              ),
+                            ),
+                            TextSpan(
+                              text: 've hacia ${next.name}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               _waypointImage(
