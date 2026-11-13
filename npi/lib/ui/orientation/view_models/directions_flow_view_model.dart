@@ -194,15 +194,6 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     });
   }
 
-  void resolveExternalGpsDecision({required bool granted}) {
-    if (_destination == null) return;
-    _advance(
-      granted
-          ? DirectionsStage.suggestedOrigin
-          : DirectionsStage.locationUnavailable,
-    );
-  }
-
   void chooseManualLocation({required bool near}) {
     _advance(
       near ? DirectionsStage.suggestedOrigin : DirectionsStage.farFromFaculty,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 
 import 'package:npi/ui/auth/selection/widgets/auth_selection_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
@@ -6,7 +7,6 @@ import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
 import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
-import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 
 import '../view_models/schedule_controller.dart';
 import 'action_button.dart';
@@ -15,8 +15,13 @@ import 'floating_day_picker.dart';
 
 class ScheduleScreen extends StatefulWidget {
   final ScheduleController controller;
+  final LocationRepository? locationRepository;
 
-  const ScheduleScreen({super.key, required this.controller});
+  const ScheduleScreen({
+    super.key,
+    required this.controller,
+    this.locationRepository,
+  });
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -93,30 +98,25 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
 
   Future<void> _handleScheduleItemTap(ScheduleItem item) async {
     if (item.location != ScheduleItem.facultyEntranceLocation) return;
-    final granted = await showDialog<bool>(
+    final openDirections = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(item.title),
         content: Text('Ubicación: ${item.location}'),
         actions: [
           TextButton(
-            onPressed: () async {
-              final decision = await showMockGpsPermissionDialog(dialogContext);
-              if (dialogContext.mounted && decision != null) {
-                Navigator.of(dialogContext).pop(decision);
-              }
-            },
+            onPressed: () => Navigator.of(dialogContext).pop(true),
             child: const Text('Llévame'),
           ),
         ],
       ),
     );
-    if (!mounted || granted == null) return;
+    if (!mounted || openDirections != true) return;
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
         builder: (_) => DirectionsPage(
           initialDestination: DirectionsDestination.facultyEntrance,
-          initialGpsGranted: granted,
+          locationRepository: widget.locationRepository,
         ),
       ),
     );

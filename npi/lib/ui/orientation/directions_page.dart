@@ -8,15 +8,10 @@ class DirectionsPage extends StatefulWidget {
   const DirectionsPage({
     super.key,
     this.initialDestination,
-    this.initialGpsGranted,
     this.locationRepository,
-  }) : assert(
-         (initialDestination == null) == (initialGpsGranted == null),
-         'An external entry requires both destination and GPS decision.',
-       );
+  });
 
   final DirectionsDestination? initialDestination;
-  final bool? initialGpsGranted;
   final LocationRepository? locationRepository;
 
   @override
@@ -32,8 +27,8 @@ class _DirectionsPageState extends State<DirectionsPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialGpsGranted case final granted?) {
-      _viewModel.resolveExternalGpsDecision(granted: granted);
+    if (widget.initialDestination != null) {
+      _viewModel.checkLocation();
     }
   }
 
