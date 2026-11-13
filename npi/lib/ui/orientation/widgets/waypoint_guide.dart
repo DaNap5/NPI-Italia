@@ -156,6 +156,27 @@ class WaypointGuide extends StatelessWidget {
     final hasPrevious = currentIndex > 0;
     final hasNext = currentIndex < waypoints.length - 1;
     final next = hasNext ? waypoints[currentIndex + 1] : null;
+    final Widget? distanceStatus = automaticValidation && !locationUnavailable
+        ? Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              distanceMeters == null
+                  ? 'Calculando distancia...'
+                  : waypointReached
+                  ? 'Has llegado a ${trackedWaypointName ?? "tu destino"}'
+                  : '${distanceMeters!.toStringAsFixed(0)}m hasta llegar',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          )
+        : null;
 
     return LayoutBuilder(
       builder: (context, _) => Padding(
@@ -175,33 +196,6 @@ class WaypointGuide extends StatelessWidget {
                 interactive: false,
               ),
             ),
-            if (automaticValidation) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  locationUnavailable
-                      ? 'Navegación manual'
-                      : distanceMeters == null
-                      ? 'Calculando distancia...'
-                      : waypointReached
-                      ? 'Has llegado a ${trackedWaypointName ?? "tu destino"}'
-                      : '${distanceMeters!.toStringAsFixed(0)} m hasta '
-                          '${trackedWaypointName ?? "el siguiente punto"}',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
             if (next != null) ...[
               const SizedBox(height: 16),
               Container(
@@ -252,6 +246,7 @@ class WaypointGuide extends StatelessWidget {
                   ],
                 ),
               ),
+              ?distanceStatus,
               Expanded(
                 flex: 2,
                 child: _waypointImage(
@@ -264,6 +259,7 @@ class WaypointGuide extends StatelessWidget {
                 ),
               ),
             ] else ...[
+              ?distanceStatus,
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),

@@ -83,6 +83,7 @@ For a waypoint that has a next waypoint, show:
 
 - A large image of the current waypoint, with a directional arrow in a dark circle near the bottom of the image.
 - A blue instruction panel pointing to the next waypoint, with text in the form “Indicaciones: ve hacia [nombre del siguiente waypoint]”.
+- On GPS-tracked steps, a grey panel below the instruction shows “Xm hasta llegar”, rounded to whole metres. It shows a calculation or reached message when applicable, and disappears if location is unavailable while manual navigation remains possible.
 - A smaller image of the next waypoint so the user can recognise the place to reach.
 - Large left and right arrow buttons. Left moves to the previous step; right moves to the next step. The left button is absent on the first waypoint and the right button is absent on the last.
 

@@ -123,6 +123,69 @@ void main() {
     );
   });
 
+  testWidgets('distance follows directions and hides without location', (
+    tester,
+  ) async {
+    var advanced = false;
+
+    Future<void> showStep({
+      int index = 0,
+      bool automaticValidation = true,
+      bool locationUnavailable = false,
+      bool waypointReached = false,
+      double? distanceMeters,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: WaypointGuide(
+              waypoints: DirectionsFlowViewModel.outdoorWaypoints,
+              currentIndex: index,
+              onPrevious: () {},
+              onNext: () => advanced = true,
+              onHome: () {},
+              distanceMeters: distanceMeters,
+              waypointReached: waypointReached,
+              automaticValidation: automaticValidation,
+              locationUnavailable: locationUnavailable,
+              trackedWaypointName: 'Siguiente punto',
+            ),
+          ),
+        ),
+      );
+    }
+
+    await showStep(distanceMeters: 123.6);
+    final directions = find.textContaining('Indicaciones:', findRichText: true);
+    final distance = find.text('124m hasta llegar');
+    expect(distance, findsOneWidget);
+    expect(
+      tester.getTopLeft(directions).dy,
+      lessThan(tester.getTopLeft(distance).dy),
+    );
+    expect(find.textContaining('Siguiente punto'), findsNothing);
+
+    await showStep();
+    expect(find.text('Calculando distancia...'), findsOneWidget);
+
+    await showStep(distanceMeters: 0, waypointReached: true);
+    expect(find.text('Has llegado a Siguiente punto'), findsOneWidget);
+
+    await showStep(locationUnavailable: true);
+    expect(find.text('Navegación manual'), findsNothing);
+    expect(find.text('Calculando distancia...'), findsNothing);
+    expect(find.text('124m hasta llegar'), findsNothing);
+    await tester.tap(find.byTooltip('Siguiente paso'));
+    expect(advanced, isTrue);
+
+    await showStep(index: 2, locationUnavailable: true);
+    expect(find.text('Has llegado a tu destino'), findsOneWidget);
+    expect(find.text('Navegación manual'), findsNothing);
+
+    await showStep(automaticValidation: false, distanceMeters: 123.6);
+    expect(find.text('124m hasta llegar'), findsNothing);
+  });
+
   testWidgets('indoor guide advances, retreats and returns Home', (
     tester,
   ) async {
