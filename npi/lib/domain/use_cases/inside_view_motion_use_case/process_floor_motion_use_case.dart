@@ -1,36 +1,36 @@
 import 'package:npi/domain/models/floor_motion.dart';
+import 'package:npi/domain/models/floor_motion_calibration.dart';
 
 class ProcessFloorMotionUseCase {
-  // Rango válido del giroscopio (rad/s)
-  static const double _gyroMinThreshold = 2.8;
+  // Límites máximos de seguridad: no se modifican con la calibración.
   static const double _gyroMaxThreshold = 8.5;
-
-  // Rango válido del acelerómetro lineal (m/s²)
-  static const double _accelMinThreshold = 1.8;
   static const double _accelMaxThreshold = 14.0;
 
   (FloorMotion, FloorMotionError) execute({
     required double accelerationZ,
     required double gyroX,
+    FloorMotionCalibration? calibration,
   }) {
-    // 1. Comprobar si el movimiento es excesivamente brusco (sacudida violenta)
+    final thresholds =
+        calibration ?? FloorMotionCalibration.defaultCalibration;
+
+    // Comprobamos primero los límites máximos de seguridad.
     if (accelerationZ.abs() > _accelMaxThreshold ||
         gyroX.abs() > _gyroMaxThreshold) {
       return (FloorMotion.none, FloorMotionError.excessiveMotion);
     }
 
-    // 2. Comprobar que alcanza el impulso lineal mínimo
-    if (accelerationZ.abs() < _accelMinThreshold) {
+    // Comprobamos si el movimiento tiene suficiente intensidad.
+    if (accelerationZ.abs() < thresholds.accelMinThreshold) {
       return (FloorMotion.none, FloorMotionError.none);
     }
 
-    // 3. Flip hacia adelante dentro del rango válido -> BAJAR PLANTA
-    if (gyroX < -_gyroMinThreshold) {
+    // Determinamos la dirección del movimiento.
+    if (gyroX < -thresholds.gyroMinThreshold) {
       return (FloorMotion.down, FloorMotionError.none);
     }
 
-    // 4. Flip hacia atrás dentro del rango válido -> SUBIR PLANTA
-    if (gyroX > _gyroMinThreshold) {
+    if (gyroX > thresholds.gyroMinThreshold) {
       return (FloorMotion.up, FloorMotionError.none);
     }
 
