@@ -55,7 +55,9 @@ If multiple devices are listed, use `fvm flutter run -d <device-id>`, replacing 
 - **No device detected:** check the emulator is running, or the phone has authorised USB debugging. Linux USB permissions may require host-specific configuration.
 - **Editor uses a different SDK:** open the repository root and check the configured SDK resolves to the FVM installation. The existing VS Code setting points to `.fvm/versions/stable`.
 - **CMake reports that `armeabi` is unsupported while building `jni`:** the project's Android Gradle configuration limits that plugin's native build to Flutter's supported ABIs. If this error recurs, confirm the current `npi/android/build.gradle.kts` is present and run the build through FVM. The SDK XML version warning alone does not cause this CMake failure.
-- **Location unavailable in a future native flow:** enable device location and grant the app location permission. An emulator needs a configured simulated position. The current UX prototype plans to simulate GPS; see [UX prototype](UX_PROTOTYPE.md).
+- **Location check opens the manual choice:** enable device location and grant the app foreground location permission. An emulator needs a configured simulated position. The app requests a current position for up to 15 seconds. If Android grants only approximate location and its accuracy overlaps the 750 m near/far boundary, the app asks the user to choose their location manually. See [UX prototype](UX_PROTOTYPE.md).
+
+To diagnose a location decision on Android, run `fvm flutter run -d <device-id>` from `npi/`, repeat the route, and look for `[Location]` in the console. Debug builds log permission state, measured distance, accuracy, the 750 m threshold, and the reason for a manual fallback. They do not log device coordinates.
 
 ## Optional Linux desktop tooling
 

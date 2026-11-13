@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
+import 'package:npi/data/repositories/location_repository.dart';
+import 'package:npi/data/services/location_service.dart';
 import 'package:npi/ui/orientation/models/waypoint.dart';
 
 enum DirectionsStage {
@@ -7,6 +8,7 @@ enum DirectionsStage {
   insideDestinations,
   outsideDestinations,
   entranceChoice,
+  checkingLocation,
   locationUnavailable,
   farFromFaculty,
   suggestedOrigin,
@@ -20,8 +22,17 @@ enum DirectionsDestination { facultyEntrance, auxiliaryBuilding }
 enum DirectionsRoute { indoor, outdoor, combined }
 
 class DirectionsFlowViewModel extends ChangeNotifier {
-  DirectionsFlowViewModel({DirectionsDestination? initialDestination})
-    : _destination = initialDestination;
+  DirectionsFlowViewModel({
+    LocationRepository? locationRepository,
+    DirectionsDestination? initialDestination,
+  }) : _locationRepository =
+           locationRepository ??
+           LocationRepository(GeolocatorLocationService()),
+       _destination = initialDestination;
+
+  final LocationRepository _locationRepository;
+  int _locationRequestId = 0;
+  bool _disposed = false;
   static const indoorWaypoints = <Waypoint>[
     Waypoint(
       id: 'door_2_7',
@@ -164,12 +175,23 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     _advance(DirectionsStage.entranceChoice);
   }
 
-  void resolveMockGpsPermission({required bool granted}) {
-    _advance(
-      granted
-          ? DirectionsStage.suggestedOrigin
-          : DirectionsStage.locationUnavailable,
-    );
+  Future<void> checkLocation() async {
+    if (_destination == null || _stage == DirectionsStage.checkingLocation) {
+      return;
+    }
+    final requestId = ++_locationRequestId;
+    _advance(DirectionsStage.checkingLocation);
+    final proximity = await _locationRepository.checkFacultyProximity();
+    if (_disposed ||
+        requestId != _locationRequestId ||
+        _stage != DirectionsStage.checkingLocation) {
+      return;
+    }
+    _advance(switch (proximity) {
+      FacultyProximity.near => DirectionsStage.suggestedOrigin,
+      FacultyProximity.far => DirectionsStage.farFromFaculty,
+      FacultyProximity.unavailable => DirectionsStage.locationUnavailable,
+    });
   }
 
   void chooseManualLocation({required bool near}) {
@@ -214,11 +236,16 @@ class DirectionsFlowViewModel extends ChangeNotifier {
 
   void goBack() {
     if (_history.isEmpty) return;
+    if (_stage == DirectionsStage.checkingLocation) _locationRequestId++;
     if (_stage == DirectionsStage.waypointGuide) {
       _route = null;
       _waypointIndex = 0;
     }
     _stage = _history.removeLast();
+    if (_stage == DirectionsStage.checkingLocation && _history.isNotEmpty) {
+      _locationRequestId++;
+      _stage = _history.removeLast();
+    }
     if (_stage == DirectionsStage.destinationArea) _destination = null;
     notifyListeners();
   }
@@ -233,5 +260,12 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     _history.add(_stage);
     _stage = next;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _locationRequestId++;
+    super.dispose();
   }
 }

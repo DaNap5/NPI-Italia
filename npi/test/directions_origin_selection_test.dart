@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
+
+import 'support/fake_location_repository.dart';
 
 void main() {
   Future<void> openDirections(
@@ -15,7 +18,13 @@ void main() {
           body: Builder(
             builder: (context) => TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const DirectionsPage()),
+                MaterialPageRoute<void>(
+                  builder: (_) => DirectionsPage(
+                    locationRepository: FakeLocationRepository(
+                      FacultyProximity.near,
+                    ),
+                  ),
+                ),
               ),
               child: const Text('Abrir rutas'),
             ),
@@ -37,8 +46,6 @@ void main() {
       await tester.scrollUntilVisible(find.text('Puerta de la facultad'), 100);
       await tester.tap(find.text('Puerta de la facultad'));
     }
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Permitir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('No'));
     await tester.pumpAndSettle();

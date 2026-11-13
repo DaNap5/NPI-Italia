@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/origin_map_page.dart';
 import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
-import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 
 class DirectionsPage extends StatefulWidget {
   const DirectionsPage({
     super.key,
     this.initialDestination,
-    this.initialGpsGranted,
-  }) : assert(
-         (initialDestination == null) == (initialGpsGranted == null),
-         'An external entry requires both destination and GPS decision.',
-       );
+    this.locationRepository,
+  });
 
   final DirectionsDestination? initialDestination;
-  final bool? initialGpsGranted;
+  final LocationRepository? locationRepository;
 
   @override
   State<DirectionsPage> createState() => _DirectionsPageState();
@@ -23,14 +20,15 @@ class DirectionsPage extends StatefulWidget {
 
 class _DirectionsPageState extends State<DirectionsPage> {
   late final DirectionsFlowViewModel _viewModel = DirectionsFlowViewModel(
+    locationRepository: widget.locationRepository,
     initialDestination: widget.initialDestination,
   );
 
   @override
   void initState() {
     super.initState();
-    if (widget.initialGpsGranted case final granted?) {
-      _viewModel.resolveMockGpsPermission(granted: granted);
+    if (widget.initialDestination != null) {
+      _viewModel.checkLocation();
     }
   }
 
@@ -38,12 +36,6 @@ class _DirectionsPageState extends State<DirectionsPage> {
   void dispose() {
     _viewModel.dispose();
     super.dispose();
-  }
-
-  Future<void> _askForMockGpsPermission() async {
-    final granted = await showMockGpsPermissionDialog(context);
-    if (!mounted || granted == null) return;
-    _viewModel.resolveMockGpsPermission(granted: granted);
   }
 
   void _goBack() {
@@ -157,7 +149,7 @@ class _DirectionsPageState extends State<DirectionsPage> {
           label: 'Puerta de la facultad',
           onPressed: () {
             _viewModel.chooseFacultyEntrance();
-            _askForMockGpsPermission();
+            _viewModel.checkLocation();
           },
         ),
       ]),
@@ -176,8 +168,13 @@ class _DirectionsPageState extends State<DirectionsPage> {
             label: 'Ya estoy en la Entrada',
             onPressed: _viewModel.startGuideFromEntrance,
           ),
-          (label: 'Llévame a la Entrada', onPressed: _askForMockGpsPermission),
+          (label: 'Llévame a la Entrada', onPressed: _viewModel.checkLocation),
         ],
+      ),
+      DirectionsStage.checkingLocation => const Center(
+        child: CircularProgressIndicator(
+          semanticsLabel: 'Comprobando ubicación',
+        ),
       ),
       DirectionsStage.locationUnavailable => _choices('¿Dónde estás?', [
         (
