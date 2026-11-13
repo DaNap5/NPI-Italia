@@ -7,6 +7,8 @@ import 'package:npi/data/repositories/linear_accelerometer/linear_accelerometer_
 import 'package:npi/domain/models/floor_motion.dart';
 import 'package:npi/domain/use_cases/inside_view_motion_use_case/calibrate_floor_motion_use_case.dart';
 import 'package:npi/domain/use_cases/inside_view_motion_use_case/process_floor_motion_use_case.dart';
+import 'package:npi/data/repositories/location_repository.dart';
+import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
 import 'package:npi/ui/orientation/data/basement_zones.dart';
 import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
 import 'package:npi/ui/orientation/data/first_floor_zones.dart';
@@ -42,12 +44,14 @@ class InsideView extends StatefulWidget {
     this.initialFloorIndex = 1,
     this.additionalZonesByFloor = const {},
     this.onZoneSelected,
+    this.locationRepository,
   });
 
   final String title;
   final int initialFloorIndex;
   final Map<int, List<MapZone>> additionalZonesByFloor;
   final Future<void> Function(MapZone zone)? onZoneSelected;
+  final LocationRepository? locationRepository;
 
   @override
   State<InsideView> createState() => _InsideViewState();
@@ -270,7 +274,7 @@ class _InsideViewState extends State<InsideView> {
     if (_selectedZone != null) return;
     final floorName = orientationFloors[_floorIndex].name;
     setState(() => _selectedZone = zone);
-    bool? gpsGranted;
+    var openDirections = false;
     try {
       await showGeneralDialog<void>(
         context: context,
@@ -289,13 +293,9 @@ class _InsideViewState extends State<InsideView> {
                   zone: zone,
                   floorName: floorName,
                   onClose: () => Navigator.of(dialogContext).pop(),
-                  onDirections: () async {
+                  onDirections: () {
                     if (zone.id != 'faculty-entrance') return;
-                    final decision = await showMockGpsPermissionDialog(
-                      dialogContext,
-                    );
-                    if (!dialogContext.mounted || decision == null) return;
-                    gpsGranted = decision;
+                    openDirections = true;
                     Navigator.of(dialogContext).pop();
                   },
                 ),
@@ -320,12 +320,12 @@ class _InsideViewState extends State<InsideView> {
     } finally {
       if (mounted) setState(() => _selectedZone = null);
     }
-    if (mounted && gpsGranted != null) {
+    if (mounted && openDirections) {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
           builder: (_) => DirectionsPage(
             initialDestination: DirectionsDestination.facultyEntrance,
-            initialGpsGranted: gpsGranted,
+            locationRepository: widget.locationRepository,
           ),
         ),
       );
