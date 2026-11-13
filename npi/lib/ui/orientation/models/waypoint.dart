@@ -24,6 +24,8 @@ class Waypoint {
     this.latitude,
     this.longitude,
     this.floor,
+    this.gpsRadiusMeters = 20,
+    this.requiresManualConfirmation = false,
     this.sensorSnapshot,
     this.direction = Icons.arrow_upward,
   });
@@ -34,6 +36,13 @@ class Waypoint {
   final double? latitude;
   final double? longitude;
   final int? floor;
+  final double gpsRadiusMeters;
+  final bool requiresManualConfirmation;
   final SensorSnapshot? sensorSnapshot;
   final IconData direction;
+
+  bool get hasGpsCoordinates => latitude != null && longitude != null;
+
+  bool get canBeValidatedAutomatically =>
+      hasGpsCoordinates && !requiresManualConfirmation;
 }

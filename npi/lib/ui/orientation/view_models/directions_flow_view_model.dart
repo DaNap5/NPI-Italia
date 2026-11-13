@@ -28,6 +28,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       latitude: 37.197386,
       longitude: -3.624223,
       floor: 2,
+      gpsRadiusMeters: 20,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: -0.1, y: 4.4, z: 8.9),
         gyroscope: (x: 0.0, y: 0.0, z: 0.0),
@@ -44,6 +45,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       latitude: 37.197386,
       longitude: -3.624223,
       floor: 0,
+      gpsRadiusMeters: 20,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.3, y: 6.9, z: 7.1),
         gyroscope: (x: -0.1, y: 0.0, z: 0.0),
@@ -59,6 +61,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/indoor_faculty_door.jpg',
       latitude: 37.196972,
       longitude: -3.624286,
+      gpsRadiusMeters: 20,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.8, y: 1.9, z: 11.4),
         gyroscope: (x: -0.1, y: 0.0, z: 0.1),
@@ -74,6 +77,9 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       id: 'faculty_door',
       name: 'Puerta facultad',
       image: 'assets/orientation/waypoints/outdoor_faculty_door.jpg',
+      latitude: 37.196972,
+      longitude: -3.624286,
+      gpsRadiusMeters: 20,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 1.7, y: 7.1, z: 7.7),
         gyroscope: (x: 0.1, y: 0.0, z: -0.1),
@@ -87,6 +93,9 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       id: 'between_faculty_auxiliary',
       name: 'Lugar entre la puerta de la facultad y el edificio auxiliar',
       image: 'assets/orientation/waypoints/between_faculty_auxiliary.jpg',
+      latitude: 37.197418,
+      longitude: -3.626194,
+      gpsRadiusMeters: 20,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.5, y: 4.9, z: 9.1),
         gyroscope: (x: -0.1, y: 0.3, z: 0.1),
@@ -100,6 +109,9 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       id: 'auxiliary_door',
       name: 'Puerta edificio Auxiliar',
       image: 'assets/orientation/waypoints/outdoor_auxiliary_door.jpg',
+      latitude: 37.197788,
+      longitude: -3.630030,
+      gpsRadiusMeters: 20,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.4, y: 4.5, z: 10.6),
         gyroscope: (x: 0.1, y: -0.3, z: -0.1),
