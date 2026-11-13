@@ -3,6 +3,7 @@ import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/origin_map_page.dart';
 import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
+import 'package:npi/ui/qr/widgets/qr_scanner_screen.dart';
 
 class DirectionsPage extends StatefulWidget {
   const DirectionsPage({
@@ -60,27 +61,14 @@ class _DirectionsPageState extends State<DirectionsPage> {
     if (mounted && selected == true) _viewModel.startGuideFromClassroom();
   }
 
-  Widget _qrOriginMock() => ListView(
-    padding: const EdgeInsets.all(24),
-    children: [
-      Text(
-        'Escanea el QR de tu ubicación',
-        style: Theme.of(context).textTheme.headlineSmall,
-      ),
-      const SizedBox(height: 24),
-      Container(
-        height: 280,
-        alignment: Alignment.center,
-        color: Colors.black,
-        child: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 96),
-      ),
-      const SizedBox(height: 24),
-      OutlinedButton(
-        onPressed: _viewModel.startGuideFromClassroom,
-        child: const Text('Simular lectura de QR'),
-      ),
-    ],
-  );
+  Future<void> _openQrScanner() async {
+    final result = await Navigator.of(
+      context,
+    ).push<Object?>(MaterialPageRoute(builder: (_) => const QrScannerScreen()));
+    if (mounted && result != null) {
+      _viewModel.startGuideFromClassroom();
+    }
+  }
 
   Widget _choices(
     String question,
@@ -194,11 +182,11 @@ class _DirectionsPageState extends State<DirectionsPage> {
       DirectionsStage.originMethod => _choices(
         '¿Cómo quieres indicar tu origen?',
         [
-          (label: 'Escanear un QR', onPressed: _viewModel.chooseQrOrigin),
+          (label: 'Escanear un QR', onPressed: _openQrScanner),
           (label: 'Seleccionar en el mapa', onPressed: _openOriginMap),
         ],
       ),
-      DirectionsStage.qrOrigin => _qrOriginMock(),
+      DirectionsStage.qrOrigin => const SizedBox.shrink(),
       DirectionsStage.waypointGuide => WaypointGuide(
         waypoints: _viewModel.waypoints,
         currentIndex: _viewModel.waypointIndex,
