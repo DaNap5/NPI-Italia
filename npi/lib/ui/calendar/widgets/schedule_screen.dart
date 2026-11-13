@@ -5,6 +5,8 @@ import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
+import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
+import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 
 import '../view_models/schedule_controller.dart';
 import 'action_button.dart';
@@ -89,6 +91,37 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     });
   }
 
+  Future<void> _handleScheduleItemTap(ScheduleItem item) async {
+    if (item.location != ScheduleItem.facultyEntranceLocation) return;
+    final granted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(item.title),
+        content: Text('Ubicación: ${item.location}'),
+        actions: [
+          TextButton(
+            onPressed: () async {
+              final decision = await showMockGpsPermissionDialog(dialogContext);
+              if (dialogContext.mounted && decision != null) {
+                Navigator.of(dialogContext).pop(decision);
+              }
+            },
+            child: const Text('Llévame'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || granted == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => DirectionsPage(
+          initialDestination: DirectionsDestination.facultyEntrance,
+          initialGpsGranted: granted,
+        ),
+      ),
+    );
+  }
+
   Future<void> _handleAuthButtonPressed() async {
     if (widget.controller.isRegistered) {
       final success = await widget.controller.logout();
@@ -165,6 +198,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             showHorizontalDays: false,
                             isDetailView: false,
                             onDaySelected: _scrollToDay,
+                            onItemTap: _handleScheduleItemTap,
                           ),
                         ] else ...[
                           ...['L', 'M', 'X', 'J', 'V'].map((day) {
@@ -178,6 +212,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                 showHorizontalDays: false,
                                 isDetailView: true,
                                 onDaySelected: _scrollToDay,
+                                onItemTap: _handleScheduleItemTap,
                               ),
                             );
                           }),
