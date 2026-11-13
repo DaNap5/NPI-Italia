@@ -2,10 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
 
 class ScheduleItem {
+  static const facultyEntranceLocation = 'Entrada principal';
+
   final String id;
   final String time;
   final String title;
   final String subtitle;
+  final String? location;
   final bool isEvent;
 
   const ScheduleItem({
@@ -13,6 +16,7 @@ class ScheduleItem {
     required this.time,
     required this.title,
     required this.subtitle,
+    this.location,
     this.isEvent = false,
   });
 }
@@ -166,6 +170,7 @@ class ScheduleController extends ChangeNotifier {
             time: '17:00 - 18:30',
             title: 'Taller de Hackathon',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
           ),
         ];
@@ -176,6 +181,7 @@ class ScheduleController extends ChangeNotifier {
             time: '16:00 - 17:00',
             title: 'Eventos de música',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
           ),
         ];
@@ -186,6 +192,7 @@ class ScheduleController extends ChangeNotifier {
             time: '18:00 - 19:30',
             title: 'Conferencia de IA y Ética',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
           ),
         ];
@@ -196,6 +203,7 @@ class ScheduleController extends ChangeNotifier {
             time: '16:30 - 18:00',
             title: 'Torneo de Ajedrez',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
           ),
         ];
@@ -206,6 +214,7 @@ class ScheduleController extends ChangeNotifier {
             time: '15:00 - 17:00',
             title: 'Feria de Empresas y Empleo',
             subtitle: 'Entrada ETSIIT',
+            location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
           ),
         ];
