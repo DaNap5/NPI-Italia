@@ -50,7 +50,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
         magneticField: 29.7,
         ambientLight: 40.6,
       ),
-      direction: Icons.arrow_forward,
+      direction: Icons.arrow_turn_left,
     ),
     Waypoint(
       id: 'faculty_door',
@@ -65,7 +65,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
         magneticField: 35.5,
         ambientLight: 515.3,
       ),
-      direction: Icons.arrow_right_alt,
+      direction: Icons.turn_slight_right,
     ),
   ];
   static const outdoorWaypoints = <Waypoint>[
