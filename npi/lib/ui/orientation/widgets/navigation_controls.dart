@@ -7,18 +7,12 @@ class NavigationControls extends StatelessWidget {
     required this.hasNext,
     required this.onPrevious,
     required this.onNext,
-    required this.automaticValidation,
-    required this.waypointReached,
-    required this.locationUnavailable,
   });
 
   final bool hasPrevious;
   final bool hasNext;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
-  final bool automaticValidation;
-  final bool waypointReached;
-  final bool locationUnavailable;
 
   @override
   Widget build(BuildContext context) {
@@ -34,12 +28,7 @@ class NavigationControls extends StatelessWidget {
         const Spacer(),
         if (hasNext)
           IconButton(
-            onPressed:
-                !automaticValidation ||
-                waypointReached ||
-                locationUnavailable
-                ? onNext
-                : null,
+            onPressed: onNext,
             icon: const Icon(Icons.arrow_forward),
             iconSize: 56,
             tooltip: 'Siguiente paso',

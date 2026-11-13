@@ -97,7 +97,7 @@ class LocationRepository {
         return const WaypointProximity.unavailable();
       }
 
-      final reached = distance + accuracy <= waypoint.gpsRadiusMeters;
+      final reached = distance <= waypoint.gpsRadiusMeters;
       _debugLocation(
         'waypoint=${waypoint.id}, distance=${distance.toStringAsFixed(1)}m, '
         'accuracy=${accuracy.toStringAsFixed(1)}m, reached=$reached',

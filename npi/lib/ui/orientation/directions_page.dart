@@ -27,6 +27,7 @@ class _DirectionsPageState extends State<DirectionsPage> {
   );
   bool _locationWarningShown = false;
   OverlayEntry? _locationWarningEntry;
+  bool _arrivalDialogOpen = false;
 
   @override
   void initState() {
@@ -83,6 +84,40 @@ class _DirectionsPageState extends State<DirectionsPage> {
       );
       _locationWarningEntry = entry;
       Overlay.of(context, rootOverlay: true).insert(entry);
+    });
+  }
+
+  void _showArrivalPromptIfNeeded() {
+    if (_arrivalDialogOpen || _viewModel.pendingArrivalWaypointIndex == null) {
+      return;
+    }
+    _arrivalDialogOpen = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final target = _viewModel.takePendingArrivalPrompt();
+      if (target == null) {
+        _arrivalDialogOpen = false;
+        return;
+      }
+      final arrived = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('¿Has llegado?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('No'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Sí'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      _arrivalDialogOpen = false;
+      if (arrived == true && _viewModel.confirmArrival(target)) _goHome();
     });
   }
 
@@ -242,6 +277,7 @@ class _DirectionsPageState extends State<DirectionsPage> {
       animation: _viewModel,
       builder: (context, child) {
         _showLocationWarningIfNeeded();
+        _showArrivalPromptIfNeeded();
         return PopScope(
         canPop: widget.initialDestination != null || !_viewModel.canGoBack,
         onPopInvokedWithResult: (didPop, result) {

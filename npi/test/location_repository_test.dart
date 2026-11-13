@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/data/services/location_service.dart';
+import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 
 class FakeLocationService implements LocationService {
   bool enabled = true;
@@ -157,6 +158,26 @@ void main() {
     expect(
       await repository.checkFacultyProximity(),
       FacultyProximity.unavailable,
+    );
+  });
+
+  test('outdoor waypoint uses measured distance at the 35 m boundary', () async {
+    final waypoint = DirectionsFlowViewModel.outdoorWaypoints.first;
+    expect(waypoint.gpsRadiusMeters, 35);
+    service.accuracy = 40;
+    service.distance = 35;
+    expect((await repository.checkWaypointProximity(waypoint)).reached, isTrue);
+    service.distance = 35.1;
+    expect((await repository.checkWaypointProximity(waypoint)).reached, isFalse);
+  });
+
+  test('invalid waypoint location cannot report arrival', () async {
+    final waypoint = DirectionsFlowViewModel.outdoorWaypoints.first;
+    service.distance = 10;
+    service.hasAccuracy = false;
+    expect(
+      (await repository.checkWaypointProximity(waypoint)).isAvailable,
+      isFalse,
     );
   });
 }

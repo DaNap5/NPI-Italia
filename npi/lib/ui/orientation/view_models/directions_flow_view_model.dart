@@ -94,7 +94,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/outdoor_faculty_door.jpg',
       latitude: 37.196972,
       longitude: -3.624286,
-      gpsRadiusMeters: 50,
+      gpsRadiusMeters: 35,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 1.7, y: 7.1, z: 7.7),
         gyroscope: (x: 0.1, y: 0.0, z: -0.1),
@@ -110,7 +110,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/between_faculty_auxiliary.jpg',
       latitude: 37.197418,
       longitude: -3.626194,
-      gpsRadiusMeters: 50,
+      gpsRadiusMeters: 35,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.5, y: 4.9, z: 9.1),
         gyroscope: (x: -0.1, y: 0.3, z: 0.1),
@@ -126,7 +126,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/outdoor_auxiliary_door.jpg',
       latitude: 37.197788,
       longitude: -3.630030,
-      gpsRadiusMeters: 50,
+      gpsRadiusMeters: 35,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.4, y: 4.5, z: 10.6),
         gyroscope: (x: 0.1, y: -0.3, z: -0.1),
@@ -145,9 +145,12 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   final List<DirectionsStage> _history = [];
   Timer? _waypointTimer;
   int _waypointRequestId = 0;
+  bool _waypointRequestInFlight = false;
   double? _waypointDistanceMeters;
   bool _waypointReached = false;
   bool _waypointLocationUnavailable = false;
+  final Set<int> _promptedWaypointIndices = {};
+  int? _pendingArrivalWaypointIndex;
 
   DirectionsStage get stage => _stage;
   DirectionsDestination? get destination => _destination;
@@ -156,6 +159,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   double? get waypointDistanceMeters => _waypointDistanceMeters;
   bool get waypointReached => _waypointReached;
   bool get waypointLocationUnavailable => _waypointLocationUnavailable;
+  int? get pendingArrivalWaypointIndex => _pendingArrivalWaypointIndex;
   List<Waypoint> get waypoints => switch (_route) {
     DirectionsRoute.indoor => indoorWaypoints,
     DirectionsRoute.outdoor => outdoorWaypoints,
@@ -249,11 +253,6 @@ class DirectionsFlowViewModel extends ChangeNotifier {
         _waypointIndex >= waypoints.length - 1) {
       return;
     }
-    if (_usesAutomaticWaypointValidation &&
-        !_waypointReached &&
-        !_waypointLocationUnavailable) {
-      return;
-    }
     _waypointIndex++;
     _startWaypointTracking();
     notifyListeners();
@@ -266,11 +265,30 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  int? takePendingArrivalPrompt() {
+    final target = _pendingArrivalWaypointIndex;
+    _pendingArrivalWaypointIndex = null;
+    return target;
+  }
+
+  bool confirmArrival(int targetWaypointIndex) {
+    if (_stage != DirectionsStage.waypointGuide ||
+        !_usesAutomaticWaypointValidation ||
+        _trackedWaypointIndex != targetWaypointIndex) {
+      return false;
+    }
+    if (_waypointIndex == waypoints.length - 1) return true;
+    nextWaypoint();
+    return false;
+  }
+
   void goBack() {
     if (_history.isEmpty) return;
     if (_stage == DirectionsStage.checkingLocation) _locationRequestId++;
     if (_stage == DirectionsStage.waypointGuide) {
       _waypointTimer?.cancel();
+      _waypointRequestId++;
+      _pendingArrivalWaypointIndex = null;
       _route = null;
       _waypointIndex = 0;
     }
@@ -286,6 +304,8 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   void _startGuide(DirectionsRoute route) {
     _route = route;
     _waypointIndex = 0;
+    _promptedWaypointIndices.clear();
+    _pendingArrivalWaypointIndex = null;
     _advance(DirectionsStage.waypointGuide);
     _startWaypointTracking();
   }
@@ -294,6 +314,8 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     _waypointTimer?.cancel();
     _waypointTimer = null;
     _waypointRequestId++;
+    _waypointRequestInFlight = false;
+    _pendingArrivalWaypointIndex = null;
     _waypointDistanceMeters = null;
     _waypointReached = false;
     _waypointLocationUnavailable = false;
@@ -311,13 +333,21 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   Future<void> _checkWaypointLocation() async {
     if (_disposed ||
         _stage != DirectionsStage.waypointGuide ||
-        !_usesAutomaticWaypointValidation) {
+        !_usesAutomaticWaypointValidation ||
+        _waypointRequestInFlight) {
       return;
     }
     final requestId = ++_waypointRequestId;
-    final result = await _locationRepository.checkWaypointProximity(
-      waypoints[_trackedWaypointIndex],
-    );
+    _waypointRequestInFlight = true;
+    WaypointProximity result;
+    try {
+      result = await _locationRepository.checkWaypointProximity(
+        waypoints[_trackedWaypointIndex],
+      );
+    } catch (_) {
+      result = const WaypointProximity.unavailable();
+    }
+    if (requestId == _waypointRequestId) _waypointRequestInFlight = false;
     if (_disposed ||
         requestId != _waypointRequestId ||
         _stage != DirectionsStage.waypointGuide) {
@@ -326,6 +356,10 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     _waypointDistanceMeters = result.distanceMeters;
     _waypointReached = result.reached;
     _waypointLocationUnavailable = !result.isAvailable;
+    if (result.reached &&
+        _promptedWaypointIndices.add(_trackedWaypointIndex)) {
+      _pendingArrivalWaypointIndex = _trackedWaypointIndex;
+    }
     notifyListeners();
   }
 
