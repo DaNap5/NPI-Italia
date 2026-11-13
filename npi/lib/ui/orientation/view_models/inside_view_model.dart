@@ -99,10 +99,12 @@ class InsideViewModel extends ChangeNotifier {
 
   bool _isArmed = true;
   bool _attemptInProgress = false;
+  bool _isTutorialOpen = false;
   bool _disposed = false;
 
   double _lastAccelerationZ = 0.0;
-  DateTime _lastAccelTime = DateTime.fromMillisecondsSinceEpoch(0);
+  double _recentPeakAccelZ = 0.0;
+  DateTime _lastAccelPeakTime = DateTime.fromMillisecondsSinceEpoch(0);
   double _lastGyroX = 0.0;
 
   Timer? _rearmTimer;
@@ -112,8 +114,25 @@ class InsideViewModel extends ChangeNotifier {
   static const double _rearmAccelThreshold = 1.0;
   static const double _rearmGyroThreshold = 0.6;
 
-  static const Duration _rearmDuration = Duration(milliseconds: 250);
-  static const Duration _sensorSyncWindow = Duration(milliseconds: 120);
+  // Reducido de 250ms a 120ms para respuesta más ágil entre gestos consecutivos
+  static const Duration _rearmDuration = Duration(milliseconds: 120);
+  // Ampliado de 120ms a 220ms para absorber el desfase natural entre acelerómetro y giroscopio
+  static const Duration _sensorSyncWindow = Duration(milliseconds: 220);
+
+  void setTutorialOpen(bool isOpen) {
+    if (_disposed || _isTutorialOpen == isOpen) return;
+
+    _isTutorialOpen = isOpen;
+
+    if (isOpen) {
+      _rearmTimer?.cancel();
+      _rearmTimer = null;
+      _isArmed = false;
+      _attemptInProgress = false;
+    } else if (!isCalibrating) {
+      _waitUntilResting();
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // CALIBRACIÓN AUTOMÁTICA
@@ -630,7 +649,13 @@ class InsideViewModel extends ChangeNotifier {
         if (!accelerationZ.isFinite) return;
 
         _lastAccelerationZ = accelerationZ;
-        _lastAccelTime = DateTime.now();
+
+        final now = DateTime.now();
+        if (now.difference(_lastAccelPeakTime) > _sensorSyncWindow ||
+            accelerationZ.abs() >= _recentPeakAccelZ.abs()) {
+          _recentPeakAccelZ = accelerationZ;
+          _lastAccelPeakTime = now;
+        }
 
         if (_calibrationStep == FloorMotionCalibrationStep.resting) {
           _restAccelSamples.add(accelerationZ);
@@ -685,15 +710,15 @@ class InsideViewModel extends ChangeNotifier {
   // DETECCIÓN DE MOVIMIENTO
   // ---------------------------------------------------------------------------
 
-  void _evaluateMovement() {
-    if (_disposed || isCalibrating) return;
+ void _evaluateMovement() {
+    if (_disposed || _isTutorialOpen || isCalibrating) return;
 
     final now = DateTime.now();
 
     final double effectiveAccelZ =
-        now.difference(_lastAccelTime) <= _sensorSyncWindow
-            ? _lastAccelerationZ
-            : 0.0;
+        now.difference(_lastAccelPeakTime) <= _sensorSyncWindow
+            ? _recentPeakAccelZ
+            : _lastAccelerationZ;
 
     final (motion, detectionError) = _processFloorMotion.execute(
       accelerationZ: effectiveAccelZ,

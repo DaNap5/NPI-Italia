@@ -17,7 +17,19 @@ class InsideOrientationTutorial extends StatefulWidget {
 
 class _InsideOrientationTutorialState
     extends State<InsideOrientationTutorial> {
-  int _currentStep = 0;
+    int _currentStep = 0;
+
+    @override
+    void initState() {
+      super.initState();
+      widget.viewModel.setTutorialOpen(true);
+    }
+
+    @override
+    void dispose() {
+      widget.viewModel.setTutorialOpen(false);
+      super.dispose();
+    }
 
   static const _steps = [
     (
