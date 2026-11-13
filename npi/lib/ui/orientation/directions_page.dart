@@ -21,6 +21,8 @@ class DirectionsPage extends StatefulWidget {
 }
 
 class _DirectionsPageState extends State<DirectionsPage> {
+  static const _choiceColor = Color(0xFF0D47A1);
+  static const _secondaryChoiceColor = Color(0xFFBBDEFB);
   late final DirectionsFlowViewModel _viewModel = DirectionsFlowViewModel(
     locationRepository: widget.locationRepository,
     initialDestination: widget.initialDestination,
@@ -138,19 +140,47 @@ class _DirectionsPageState extends State<DirectionsPage> {
 
   Widget _choices(
     String question,
-    List<({String label, VoidCallback onPressed})> options,
-  ) {
+    List<({String label, VoidCallback onPressed})> options, {
+    Set<String> highlightedLabels = const {},
+  }) {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
         Text(question, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         for (final option in options) ...[
-          OutlinedButton(
-            onPressed: option.onPressed,
-            child: Text(option.label),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: option.onPressed,
+              style: FilledButton.styleFrom(
+                backgroundColor:
+                    highlightedLabels.isNotEmpty &&
+                        !highlightedLabels.contains(option.label)
+                    ? _secondaryChoiceColor
+                    : _choiceColor,
+                foregroundColor:
+                    highlightedLabels.isNotEmpty &&
+                        !highlightedLabels.contains(option.label)
+                    ? const Color(0xFF0D47A1)
+                    : Colors.white,
+                minimumSize: const Size.fromHeight(84),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 18,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                textStyle: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              child: Text(option.label, textAlign: TextAlign.center),
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
         ],
       ],
     );
@@ -169,10 +199,26 @@ class _DirectionsPageState extends State<DirectionsPage> {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         const SizedBox(height: 24),
-        OutlinedButton.icon(
-          onPressed: () {},
-          icon: const Icon(Icons.map_outlined),
-          label: Text('Google Maps: $destination'),
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            onPressed: () {},
+            style: FilledButton.styleFrom(
+              backgroundColor: _choiceColor,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(84),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              textStyle: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            icon: const Icon(Icons.map_outlined),
+            label: Text('Google Maps: $destination'),
+          ),
         ),
       ],
     );
@@ -193,28 +239,36 @@ class _DirectionsPageState extends State<DirectionsPage> {
           ),
         ],
       ),
-      DirectionsStage.insideDestinations => _choices('¿A dónde vas?', [
-        (label: 'Secretaría', onPressed: () {}),
-        (label: 'Conserjería', onPressed: () {}),
-        (label: 'Biblioteca', onPressed: () {}),
-        (label: 'Cafetería', onPressed: () {}),
-        (label: 'Comedor', onPressed: () {}),
-        (
-          label: 'Puerta de la facultad',
-          onPressed: () {
-            _viewModel.chooseFacultyEntrance();
-            _viewModel.checkLocation();
-          },
-        ),
-      ]),
-      DirectionsStage.outsideDestinations => _choices('¿A dónde vas?', [
-        (label: 'CSIRC', onPressed: () {}),
-        (label: 'Facultad de Ciencias', onPressed: () {}),
-        (
-          label: 'Edificio auxiliar',
-          onPressed: _viewModel.chooseAuxiliaryBuilding,
-        ),
-      ]),
+      DirectionsStage.insideDestinations => _choices(
+        '¿A dónde vas?',
+        [
+          (label: 'Secretaría', onPressed: () {}),
+          (label: 'Conserjería', onPressed: () {}),
+          (label: 'Biblioteca', onPressed: () {}),
+          (label: 'Cafetería', onPressed: () {}),
+          (label: 'Comedor', onPressed: () {}),
+          (
+            label: 'Puerta de la facultad',
+            onPressed: () {
+              _viewModel.chooseFacultyEntrance();
+              _viewModel.checkLocation();
+            },
+          ),
+        ],
+        highlightedLabels: const {'Puerta de la facultad'},
+      ),
+      DirectionsStage.outsideDestinations => _choices(
+        '¿A dónde vas?',
+        [
+          (label: 'CSIRC', onPressed: () {}),
+          (label: 'Facultad de Ciencias', onPressed: () {}),
+          (
+            label: 'Edificio auxiliar',
+            onPressed: _viewModel.chooseAuxiliaryBuilding,
+          ),
+        ],
+        highlightedLabels: const {'Edificio auxiliar'},
+      ),
       DirectionsStage.entranceChoice => _choices(
         'Ve a la entrada principal de la facultad',
         [
@@ -261,7 +315,8 @@ class _DirectionsPageState extends State<DirectionsPage> {
         onHome: _goHome,
         distanceMeters: _viewModel.waypointDistanceMeters,
         waypointReached: _viewModel.waypointReached,
-        automaticValidation: _viewModel.route != DirectionsRoute.indoor &&
+        automaticValidation:
+            _viewModel.route != DirectionsRoute.indoor &&
             (_viewModel.route == DirectionsRoute.outdoor ||
                 _viewModel.waypointIndex >=
                     DirectionsFlowViewModel.indoorWaypoints.length),
@@ -279,30 +334,30 @@ class _DirectionsPageState extends State<DirectionsPage> {
         _showLocationWarningIfNeeded();
         _showArrivalPromptIfNeeded();
         return PopScope(
-        canPop: widget.initialDestination != null || !_viewModel.canGoBack,
-        onPopInvokedWithResult: (didPop, result) {
-          if (!didPop && _viewModel.canGoBack) _viewModel.goBack();
-        },
-        child: Scaffold(
-          appBar: AppBar(
-            title: const Text('Llévame a algún sitio'),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              tooltip: 'Atrás',
-              onPressed: _goBack,
+          canPop: widget.initialDestination != null || !_viewModel.canGoBack,
+          onPopInvokedWithResult: (didPop, result) {
+            if (!didPop && _viewModel.canGoBack) _viewModel.goBack();
+          },
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Llévame a algún sitio'),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                tooltip: 'Atrás',
+                onPressed: _goBack,
+              ),
+              actions: _viewModel.stage == DirectionsStage.farFromFaculty
+                  ? [
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Volver a inicio',
+                        onPressed: _goHome,
+                      ),
+                    ]
+                  : null,
             ),
-            actions: _viewModel.stage == DirectionsStage.farFromFaculty
-                ? [
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      tooltip: 'Volver a inicio',
-                      onPressed: _goHome,
-                    ),
-                  ]
-                : null,
+            body: SafeArea(child: _currentScreen()),
           ),
-          body: SafeArea(child: _currentScreen()),
-        ),
         );
       },
     );

@@ -131,6 +131,17 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
                   const SizedBox(height: 48),
                   FilledButton.icon(
                     onPressed: isBusy ? null : _scanTui,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(76),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 18,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     icon: (_isScanning || _qrScanViewModel.isLoading)
                         ? const SizedBox(
                             height: 18,
@@ -154,6 +165,17 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
                               ),
                             );
                           },
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size.fromHeight(76),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 18,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     icon: const Icon(Icons.person),
                     label: const Text('Tengo correo y contraseña'),
                   ),
@@ -162,6 +184,15 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
                     onPressed: isBusy ? null : _continueAsGuest,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).colorScheme.error,
+                      minimumSize: const Size.fromHeight(68),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     child: const Text('Continuar sin credenciales'),
                   ),

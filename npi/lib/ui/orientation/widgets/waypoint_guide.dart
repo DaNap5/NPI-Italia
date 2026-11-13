@@ -171,9 +171,8 @@ class WaypointGuide extends StatelessWidget {
                   ? 'Has llegado a ${trackedWaypointName ?? "tu destino"}'
                   : '${distanceMeters!.toStringAsFixed(0)}m hasta llegar',
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
           )
         : null;
@@ -260,20 +259,63 @@ class WaypointGuide extends StatelessWidget {
               ),
             ] else ...[
               ?distanceStatus,
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Text('Has llegado a tu destino'),
-                      const SizedBox(height: 12),
-                      OutlinedButton(
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFBBDEFB),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle,
+                          color: Color(0xFF0D47A1),
+                          size: 30,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Has llegado a tu destino',
+                            style: TextStyle(
+                              color: Color(0xFF0D47A1),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
                         onPressed: onHome,
-                        child: const Text('Volver a pantalla de inicio'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF0D47A1),
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(68),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        child: const Text(
+                          'Volver a pantalla de inicio',
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ],

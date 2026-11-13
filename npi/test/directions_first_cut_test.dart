@@ -57,6 +57,68 @@ void main() {
     );
   });
 
+  testWidgets(
+    'question choices use large shared-color buttons on narrow screens',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await openDirections(tester);
+      final button = tester.widget<FilledButton>(
+        find.ancestor(
+          of: find.text('Dentro de la facultad'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      final rect = tester.getRect(
+        find.ancestor(
+          of: find.text('Dentro de la facultad'),
+          matching: find.byType(FilledButton),
+        ),
+      );
+
+      expect(
+        button.style!.backgroundColor!.resolve({}),
+        const Color(0xFF1E88E5),
+      );
+      expect(rect.height, greaterThanOrEqualTo(84));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('working destinations are highlighted over inactive choices', (
+    tester,
+  ) async {
+    await openDirections(tester);
+    await tester.tap(find.text('Dentro de la facultad'));
+    await tester.pumpAndSettle();
+
+    Color buttonColor(String label) {
+      final button = find.ancestor(
+        of: find.text(label),
+        matching: find.byType(FilledButton),
+      );
+      return tester
+          .widget<FilledButton>(button)
+          .style!
+          .backgroundColor!
+          .resolve({})!;
+    }
+
+    expect(buttonColor('Secretaría'), const Color(0xFFBBDEFB));
+    await tester.ensureVisible(find.text('Puerta de la facultad'));
+    expect(buttonColor('Puerta de la facultad'), const Color(0xFF0D47A1));
+
+    await tester.tap(find.byTooltip('Atrás'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fuera de la facultad'));
+    await tester.pumpAndSettle();
+    expect(buttonColor('CSIRC'), const Color(0xFFBBDEFB));
+    expect(buttonColor('Edificio auxiliar'), const Color(0xFF0D47A1));
+  });
+
   testWidgets('unavailable GPS can reach the far branch and close to Home', (
     tester,
   ) async {

@@ -14,7 +14,9 @@ The current design discussion focuses on **Getting somewhere** and **Explore fac
 
 ### Language
 
-The first screen presents language choices. Spanish is the only working choice in this mockup; selecting it continues to credentials. Other language buttons may be visible to communicate that a real application should consider multiple languages, but they do not need to change the interface language.
+The first screen presents language choices with a country flag. Spanish is the only working choice in this mockup; tapping it continues directly to credentials. Other language choices may be visible to communicate that a real application should consider multiple languages, but they do not change the interface language.
+
+The implemented language list emphasizes working Spanish with a dark blue tile. Unsupported language choices use a light blue tile with dark text. In the destination lists, the working route choice uses the dark blue treatment and inactive destinations use the light treatment.
 
 ### Credentials
 
@@ -47,6 +49,12 @@ For signed-in users, the schedule also shows up to four saved catalogue events. 
 This module corresponds to the existing overhead ETSIIT view. Users explore the faculty floor by floor with a slider. Selecting a location polygon or marker shows more information about that place. Every information panel has a fixed-footer “Llévame” button with pressed feedback. Only the provisional square “Puerta de la facultad” zone on the ground floor advances: it closes the information panel and opens directions to the entrance, where Android location is checked. Other zones remain on their information panel. Back from directions returns to the Explore map.
 
 ## “Llévame a algún sitio”: destination inside ETSIIT
+
+The implemented pre-guide question screens use large, vertically stacked blue
+buttons with white labels. This treatment also applies to destination choices,
+manual location choices, origin-method choices and the mock Google Maps action.
+The origin floor map and its classroom confirmation retain their map and dialog
+presentations. The image guides are unchanged.
 
 The two routes planned for the prototype are from classroom 2.7 to the ETSIIT entrance, and from the ETSIIT entrance to the auxiliary building. “Puerta de la facultad” and “entrada de la ETSIIT” name the same place.
 
@@ -87,7 +95,7 @@ For a waypoint that has a next waypoint, show:
 - A smaller image of the next waypoint so the user can recognise the place to reach.
 - Large left and right arrow buttons. Left moves to the previous step; right moves to the next step. The left button is absent on the first waypoint and the right button is absent on the last.
 
-On advancing, the former next-waypoint image becomes the large current image, and the smaller image changes to the following waypoint. On the last waypoint, show its image large, remove the next-waypoint image, and show “Has llegado a tu destino” with a “Volver a pantalla de inicio” button that opens Home. For the combined journey, the arrival state appears only at the auxiliary building.
+On advancing, the former next-waypoint image becomes the large current image, and the smaller image changes to the following waypoint. On the last waypoint, show its image large, remove the next-waypoint image, and show “Has llegado a tu destino” in a light-blue arrival panel with a large dark-blue “Volver a pantalla de inicio” button that opens Home. For the combined journey, the arrival state appears only at the auxiliary building.
 
 On outdoor GPS-tracked steps, arrival detection uses the measured distance to the tracked waypoint (35 m or less) after checking that the location fix is valid. The “¿Has llegado?” question appears once per waypoint in a route. No, Back, or tapping outside keeps the current step; Yes advances, or returns Home when already on the final step. The same final waypoint is not prompted again after a confirmation from the preceding step.
 

@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
 class LoginForm extends StatelessWidget {
-  static final _studentEmailPattern = RegExp(
-    r'^e\.[a-zA-Z]+@go\.ugr\.es$',
-  );
+  static final _studentEmailPattern = RegExp(r'^e\.[a-zA-Z]+@go\.ugr\.es$');
 
   final GlobalKey<FormState> formKey;
   final TextEditingController emailController;
@@ -30,10 +28,7 @@ class LoginForm extends StatelessWidget {
           const Text(
             'Accede a tu cuenta',
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 24),
@@ -93,13 +88,19 @@ class LoginForm extends StatelessWidget {
           // Login button.
           ElevatedButton(
             onPressed: isLoading ? null : onSubmit,
+            style: ElevatedButton.styleFrom(
+              minimumSize: const Size.fromHeight(64),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              textStyle: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             child: isLoading
                 ? const SizedBox(
                     width: 22,
                     height: 22,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Text('Entrar'),
           ),

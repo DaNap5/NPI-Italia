@@ -29,8 +29,10 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
     super.dispose();
   }
 
-  void _handleLanguageTap(String language) {
-    if (!_viewModel.selectLanguage(language)) {
+  Future<void> _handleLanguageTap(String language) async {
+    if (_viewModel.selectLanguage(language)) {
+      await _navigateToNextScreen();
+    } else {
       ScaffoldMessenger.of(context).clearSnackBars();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -86,28 +88,15 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                       for (final language in _viewModel.languages) ...[
                         LanguageListItem(
                           languageName: language,
-                          isSelected: _viewModel.selectedLanguage == language,
+                          isEnabled: LanguageSelectionViewModel
+                              .supportedLanguages
+                              .contains(language),
                           onTap: () => _handleLanguageTap(language),
                         ),
                         if (language != _viewModel.languages.last)
                           const SizedBox(height: 8),
                       ],
                     ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: _viewModel.canContinue
-                          ? _navigateToNextScreen
-                          : null,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      child: const Text('Continuar'),
-                    ),
                   ),
                 ),
               ],
