@@ -22,7 +22,6 @@ import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/view_models/inside_view_model.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
 import 'package:npi/ui/orientation/widgets/inside_orientation_tutorial.dart';
-import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
