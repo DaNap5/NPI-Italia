@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:npi/ui/auth/selection/view_models/auth_selection_view_model.dart';
 import 'package:npi/ui/auth/login/widgets/login_page.dart';
 import 'package:npi/ui/auth/qr/widgets/qr_scan_page.dart';
-import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
-import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
+import 'package:npi/ui/home/view_models/schedule_controller.dart';
+import 'package:npi/ui/home/widgets/schedule_screen.dart';
 
 class AuthSelectionScreen extends StatefulWidget {
   const AuthSelectionScreen({super.key});

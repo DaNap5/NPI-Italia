@@ -13,18 +13,19 @@ class FloatingDayPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      top: 20,
+      top: 110,
       right: 16,
       child: Material(
-        elevation: 6,
-        borderRadius: BorderRadius.circular(24),
-        shadowColor: Colors.black.withValues(alpha: 0.15),
+        color: Colors.transparent,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Colors.white.withValues(alpha: 0.35),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.blue.shade100, width: 1.5),
+            border: Border.all(
+              color: Colors.blue.shade200.withValues(alpha: 0.45),
+              width: 1.5,
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -41,8 +42,8 @@ class FloatingDayPicker extends StatelessWidget {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isSelected
-                          ? Colors.blue.shade600
-                          : Colors.grey.shade200,
+                          ? Colors.blue.shade600.withValues(alpha: 0.75)
+                          : Colors.grey.shade200.withValues(alpha: 0.4),
                     ),
                     child: Center(
                       child: Text(

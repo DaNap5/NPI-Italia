@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/auth/qr/view_models/qr_scan_view_model.dart';
-import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
-import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
+import 'package:npi/ui/home/view_models/schedule_controller.dart';
+import 'package:npi/ui/home/widgets/schedule_screen.dart';
 
 class QrScanPage extends StatefulWidget {
   const QrScanPage({super.key});

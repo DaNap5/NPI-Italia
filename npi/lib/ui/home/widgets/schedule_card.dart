@@ -14,6 +14,38 @@ class ScheduleCard extends StatelessWidget {
     this.onTap,
   });
 
+  IconData _getEventIcon(ScheduleItem item) {
+    switch (item.category) {
+      case ScheduleEventCategory.music:
+        return Icons.music_note;
+      case ScheduleEventCategory.gaming:
+        return Icons.sports_esports;
+      case ScheduleEventCategory.educational:
+        return Icons.menu_book;
+      case ScheduleEventCategory.other:
+        final text = '${item.title} ${item.subtitle}'.toLowerCase();
+        if (text.contains('música') ||
+            text.contains('musica') ||
+            text.contains('concierto')) {
+          return Icons.music_note;
+        }
+        if (text.contains('gaming') ||
+            text.contains('torneo') ||
+            text.contains('juego') ||
+            text.contains('ajedrez')) {
+          return Icons.sports_esports;
+        }
+        if (text.contains('taller') ||
+            text.contains('conferencia') ||
+            text.contains('charla') ||
+            text.contains('curso') ||
+            text.contains('libro')) {
+          return Icons.menu_book;
+        }
+        return Icons.event;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final color = item.isEvent ? Colors.purple : Colors.blue;
@@ -40,7 +72,11 @@ class ScheduleCard extends StatelessWidget {
                   Row(
                     children: [
                       if (item.isEvent) ...[
-                        Icon(Icons.music_note, color: color.shade700, size: 24),
+                        Icon(
+                          _getEventIcon(item),
+                          color: color.shade700,
+                          size: 24,
+                        ),
                         const SizedBox(width: 10),
                       ],
                       Expanded(
