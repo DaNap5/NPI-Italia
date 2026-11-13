@@ -38,15 +38,7 @@ class EventsList extends StatelessWidget {
         return EventCard(
           event: event,
           showBookmarks: _viewModel.showBookmarks,
-          onTap: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => EventDetailScreen(
-                  eventId: event.id,
-                ),
-              ),
-            );
-          },
+          
 
         );
       },
