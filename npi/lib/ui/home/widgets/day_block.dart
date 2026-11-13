@@ -11,7 +11,7 @@ class DayBlock extends StatelessWidget {
   final bool isDetailView;
   final ValueChanged<String> onDaySelected;
   final ValueChanged<ScheduleItem>? onItemTap;
-  final ValueChanged<ScheduleItem>? onItemLongPress;
+  final ValueChanged<ScheduleItem>? onItemDelete;
 
   const DayBlock({
     super.key,
@@ -19,7 +19,7 @@ class DayBlock extends StatelessWidget {
     required this.controller,
     required this.onDaySelected,
     this.onItemTap,
-    this.onItemLongPress,
+    this.onItemDelete,
     this.showHeaderChip = false,
     this.showHorizontalDays = true,
     this.isDetailView = false,
@@ -105,7 +105,9 @@ class DayBlock extends StatelessWidget {
                 item: item,
                 isDetailView: isDetailView,
                 onTap: onItemTap,
-                onLongPress: onItemLongPress,
+                onDelete: controller.isRegistered && item.isSavedEvent
+                    ? onItemDelete
+                    : null,
               ),
             ),
           if (showHorizontalDays) ...[

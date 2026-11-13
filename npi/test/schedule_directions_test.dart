@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
-import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
-import 'package:npi/ui/calendar/widgets/schedule_card.dart';
+import 'package:npi/data/repositories/location_repository.dart';
+import 'package:npi/ui/home/view_models/schedule_controller.dart';
+import 'package:npi/ui/home/widgets/schedule_screen.dart';
+import 'package:npi/ui/home/widgets/schedule_card.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
+
+import 'support/fake_location_repository.dart';
 
 void main() {
   Future<void> openExpandedSchedule(
     WidgetTester tester, {
     String? username,
+    FacultyProximity proximity = FacultyProximity.near,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ScheduleScreen(
           controller: ScheduleController(initialUsername: username),
+          locationRepository: FakeLocationRepository(proximity),
         ),
       ),
     );
@@ -50,7 +55,7 @@ void main() {
   });
 
   testWidgets(
-    'an entrance event opens GPS over its prompt and keeps it on dismiss',
+    'an entrance event opens real location flow and returns to schedule',
     (tester) async {
       await openExpandedSchedule(tester);
       await tapItem(tester, 'Eventos de música');
@@ -60,18 +65,10 @@ void main() {
       expect(find.byType(DirectionsPage), findsNothing);
       await tester.tap(find.text('Llévame'));
       await tester.pumpAndSettle();
-      expect(find.text('¿Permitir acceso a la ubicación?'), findsOneWidget);
-      expect(find.text('Eventos de música'), findsWidgets);
-      expect(find.byType(DirectionsPage), findsNothing);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.text('Llévame'), findsOneWidget);
-      await tester.tap(find.text('Llévame'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Permitir'));
-      await tester.pumpAndSettle();
-      expect(find.text('¿Estás en el aula 2.7?'), findsOneWidget);
+      expect(find.byType(DirectionsPage), findsOneWidget);
       expect(find.text('¿Permitir acceso a la ubicación?'), findsNothing);
+      expect(find.text('Ubicación: Entrada principal'), findsNothing);
+      expect(find.text('¿Estás en el aula 2.7?'), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('VER MENOS'), findsOneWidget);
@@ -93,12 +90,21 @@ void main() {
   });
 
   testWidgets('the far branch from an event points to ETSIIT', (tester) async {
-    await openExpandedSchedule(tester);
+    await openExpandedSchedule(tester, proximity: FacultyProximity.far);
     await tapItem(tester, 'Taller de Hackathon');
     await tester.tap(find.text('Llévame'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Denegar'));
+    expect(find.text('Google Maps: ETSIIT'), findsOneWidget);
+  });
+
+  testWidgets('unavailable location keeps manual choice for an event', (
+    tester,
+  ) async {
+    await openExpandedSchedule(tester, proximity: FacultyProximity.unavailable);
+    await tapItem(tester, 'Taller de Hackathon');
+    await tester.tap(find.text('Llévame'));
     await tester.pumpAndSettle();
+    expect(find.text('¿Dónde estás?'), findsOneWidget);
     await tester.tap(find.text('Estoy lejos de la ETSIIT'));
     await tester.pumpAndSettle();
     expect(find.text('Google Maps: ETSIIT'), findsOneWidget);

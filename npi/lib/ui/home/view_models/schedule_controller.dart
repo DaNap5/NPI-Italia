@@ -3,6 +3,8 @@ import 'package:npi/data/repositories/events_repository.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
 import 'package:npi/domain/models/event.dart';
 
+enum ScheduleEventCategory { music, gaming, educational, other }
+
 class ScheduleItem {
   static const facultyEntranceLocation = 'Entrada principal';
 
@@ -12,6 +14,8 @@ class ScheduleItem {
   final String subtitle;
   final String? location;
   final bool isEvent;
+  final bool isSavedEvent;
+  final ScheduleEventCategory category;
 
   const ScheduleItem({
     required this.id,
@@ -20,6 +24,8 @@ class ScheduleItem {
     required this.subtitle,
     this.location,
     this.isEvent = false,
+    this.isSavedEvent = false,
+    this.category = ScheduleEventCategory.other,
   });
 }
 
@@ -38,8 +44,8 @@ class ScheduleController extends ChangeNotifier {
     UserRepository? userRepository,
     EventsRepository? eventsRepository,
     String? initialUsername,
-  })  : _userRepository = userRepository ?? UserRepository(),
-        _eventsRepository = eventsRepository ?? const EventsRepository() {
+  }) : _userRepository = userRepository ?? UserRepository(),
+       _eventsRepository = eventsRepository ?? const EventsRepository() {
     _userRepository.addListener(loadSchedule);
     if (initialUsername != null && initialUsername.isNotEmpty) {
       _username = initialUsername;
@@ -97,14 +103,21 @@ class ScheduleController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> removeUserEvent(String eventId) async {
-    if (!_isRegistered || _username == null || _username!.isEmpty) return;
+  Future<bool> removeUserEvent(String eventId) async {
+    if (!_isRegistered ||
+        _username == null ||
+        _username!.isEmpty ||
+        !_userEvents.any((event) => event.id == eventId)) {
+      return false;
+    }
 
     try {
       await _userRepository.removeUserEvent(_username!, eventId);
       await loadSchedule();
+      return true;
     } catch (e) {
       debugPrint('Error al eliminar evento del usuario: $e');
+      return false;
     }
   }
 
@@ -119,7 +132,7 @@ class ScheduleController extends ChangeNotifier {
       final eventIdList = await _userRepository.getUserEventIDs(_username!);
       var firstFourIds = eventIdList?.take(4);
 
-      firstFourIds??=[];
+      firstFourIds ??= [];
 
       final List<Event> loadedEvents = [];
       for (final id in firstFourIds) {
@@ -139,10 +152,7 @@ class ScheduleController extends ChangeNotifier {
     if (!_isRegistered) {
       return _getEventsForDay(day);
     }
-    return [
-      ..._getClassesForDay(day),
-      ..._getUserEventsForDay(day),
-    ];
+    return [..._getClassesForDay(day), ..._getUserEventsForDay(day)];
   }
 
   List<ScheduleItem> _getClassesForDay(String day) {
@@ -253,6 +263,7 @@ class ScheduleController extends ChangeNotifier {
       subtitle: '${event.location} ($day/$month)',
       location: event.location,
       isEvent: true,
+      isSavedEvent: true,
     );
   }
 
@@ -267,6 +278,7 @@ class ScheduleController extends ChangeNotifier {
             subtitle: 'Entrada ETSIIT',
             location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
+            category: ScheduleEventCategory.educational,
           ),
         ];
       case 'M':
@@ -278,6 +290,7 @@ class ScheduleController extends ChangeNotifier {
             subtitle: 'Entrada ETSIIT',
             location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
+            category: ScheduleEventCategory.music,
           ),
         ];
       case 'X':
@@ -289,6 +302,7 @@ class ScheduleController extends ChangeNotifier {
             subtitle: 'Entrada ETSIIT',
             location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
+            category: ScheduleEventCategory.educational,
           ),
         ];
       case 'J':
@@ -300,6 +314,7 @@ class ScheduleController extends ChangeNotifier {
             subtitle: 'Entrada ETSIIT',
             location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
+            category: ScheduleEventCategory.gaming,
           ),
         ];
       case 'V':
@@ -311,6 +326,7 @@ class ScheduleController extends ChangeNotifier {
             subtitle: 'Entrada ETSIIT',
             location: ScheduleItem.facultyEntranceLocation,
             isEvent: true,
+            category: ScheduleEventCategory.educational,
           ),
         ];
       default:

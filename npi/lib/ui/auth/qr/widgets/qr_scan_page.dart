@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:npi/domain/models/qr_scan_result.dart';
 import 'package:npi/ui/auth/qr/view_models/qr_scan_view_model.dart';
-import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
-import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
+import 'package:npi/ui/home/view_models/schedule_controller.dart';
+import 'package:npi/ui/home/widgets/schedule_screen.dart';
 import 'package:npi/ui/qr/widgets/qr_scanner_screen.dart';
 
 class QrScanPage extends StatefulWidget {
-  const QrScanPage({super.key});
+  final Future<QrScanResult?> Function(BuildContext context)? scanQr;
+
+  const QrScanPage({super.key, this.scanQr});
 
   @override
   State<QrScanPage> createState() => _QrScanPageState();
@@ -14,6 +16,7 @@ class QrScanPage extends StatefulWidget {
 
 class _QrScanPageState extends State<QrScanPage> {
   late final QrScanViewModel _viewModel;
+  bool _isScanning = false;
 
   @override
   void initState() {
@@ -28,24 +31,21 @@ class _QrScanPageState extends State<QrScanPage> {
   }
 
   Future<void> _onStartScanPressed() async {
-    // 1. La Vista abre la pantalla de cámara y espera el resultado
-    final scanResult = await Navigator.of(context).push<QrScanResult>(
-      MaterialPageRoute<QrScanResult>(
-        builder: (_) => const QrScannerScreen(),
-      ),
-    );
-
-    if (!mounted) return;
-
-    // Si el usuario cerró la cámara con el botón "Atrás", no mostramos error
-    if (scanResult == null) return;
-
-    // 2. Delegamos la lógica de negocio y persistencia al ViewModel
+    if (_isScanning || _viewModel.isLoading) return;
+    setState(() => _isScanning = true);
     try {
+      final scanResult =
+          await (widget.scanQr?.call(context) ??
+              Navigator.of(context).push<QrScanResult>(
+                MaterialPageRoute<QrScanResult>(
+                  builder: (_) => const QrScannerScreen(),
+                ),
+              ));
+      if (!mounted || scanResult == null) return;
+
       final username = await _viewModel.simulateScan(scanResult);
       if (!mounted) return;
 
-      // 3. Navegamos a la pantalla principal limpiando el historial
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(
           builder: (_) => ScheduleScreen(
@@ -64,9 +64,10 @@ class _QrScanPageState extends State<QrScanPage> {
         _ => 'No se ha podido completar el escaneo.',
       };
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(errorMessage)),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errorMessage)));
+    } finally {
+      if (mounted) setState(() => _isScanning = false);
     }
   }
 
@@ -75,7 +76,7 @@ class _QrScanPageState extends State<QrScanPage> {
     return ListenableBuilder(
       listenable: _viewModel,
       builder: (context, _) {
-        final isLoading = _viewModel.isLoading;
+        final isLoading = _isScanning || _viewModel.isLoading;
 
         return Scaffold(
           appBar: AppBar(title: const Text('Escanear TUI')),
