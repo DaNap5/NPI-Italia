@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/data/ground_floor_zones.dart';
 import 'package:npi/ui/orientation/data/basement_zones.dart';
 import 'package:npi/ui/orientation/data/first_floor_zones.dart';
@@ -9,6 +10,8 @@ import 'package:npi/ui/orientation/data/third_floor_zones.dart';
 import 'package:npi/ui/orientation/data/fourth_floor_zones.dart';
 import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
 import 'package:npi/ui/orientation/models/map_zone.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
 import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
 
@@ -30,12 +33,14 @@ class InsideView extends StatefulWidget {
     this.initialFloorIndex = 1,
     this.additionalZonesByFloor = const {},
     this.onZoneSelected,
+    this.locationRepository,
   });
 
   final String title;
   final int initialFloorIndex;
   final Map<int, List<MapZone>> additionalZonesByFloor;
   final Future<void> Function(MapZone zone)? onZoneSelected;
+  final LocationRepository? locationRepository;
 
   @override
   State<InsideView> createState() => _InsideViewState();
@@ -86,6 +91,7 @@ class _InsideViewState extends State<InsideView> {
     if (_selectedZone != null) return;
     final floorName = orientationFloors[_floorIndex].name;
     setState(() => _selectedZone = zone);
+    var openDirections = false;
     try {
       await showGeneralDialog<void>(
         context: context,
@@ -104,6 +110,11 @@ class _InsideViewState extends State<InsideView> {
                   zone: zone,
                   floorName: floorName,
                   onClose: () => Navigator.of(dialogContext).pop(),
+                  onDirections: () {
+                    if (zone.id != 'faculty-entrance') return;
+                    openDirections = true;
+                    Navigator.of(dialogContext).pop();
+                  },
                 ),
               ),
             ),
@@ -126,6 +137,16 @@ class _InsideViewState extends State<InsideView> {
       );
     } finally {
       if (mounted) setState(() => _selectedZone = null);
+    }
+    if (mounted && openDirections) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => DirectionsPage(
+            initialDestination: DirectionsDestination.facultyEntrance,
+            locationRepository: widget.locationRepository,
+          ),
+        ),
+      );
     }
   }
 
@@ -161,7 +182,9 @@ class _InsideViewState extends State<InsideView> {
             zones: zones,
             selectedZoneId: _selectedZone?.id,
             onZoneTap: widget.onZoneSelected == null ? _openZone : _selectZone,
-            onPolygonTap: widget.onZoneSelected == null ? null : _selectZone,
+            onPolygonTap: widget.onZoneSelected == null
+                ? _openZone
+                : _selectZone,
           ),
         ),
       ),

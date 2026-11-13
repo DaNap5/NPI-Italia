@@ -77,4 +77,21 @@ const groundFloorZones = <MapZone>[
       ],
     ],
   ),
+  // Provisional square around the entrance in the lower-left of the render.
+  MapZone(
+    id: 'faculty-entrance',
+    number: 4,
+    name: 'Puerta de la facultad',
+    description: 'Entrada principal de la ETSIIT.',
+    color: Color(0xFFB87932),
+    marker: Offset(.152, .802),
+    polygons: [
+      [
+        Offset(.122, .762),
+        Offset(.182, .762),
+        Offset(.182, .842),
+        Offset(.122, .842),
+      ],
+    ],
+  ),
 ];

@@ -10,12 +10,16 @@ class DayBlock extends StatelessWidget {
   final bool showHorizontalDays;
   final bool isDetailView;
   final ValueChanged<String> onDaySelected;
+  final ValueChanged<ScheduleItem>? onItemTap;
+  final ValueChanged<ScheduleItem>? onItemDelete;
 
   const DayBlock({
     super.key,
     required this.dayCode,
     required this.controller,
     required this.onDaySelected,
+    this.onItemTap,
+    this.onItemDelete,
     this.showHeaderChip = false,
     this.showHorizontalDays = true,
     this.isDetailView = false,
@@ -97,7 +101,14 @@ class DayBlock extends StatelessWidget {
             )
           else
             ...items.map(
-              (item) => ScheduleCard(item: item, isDetailView: isDetailView),
+              (item) => ScheduleCard(
+                item: item,
+                isDetailView: isDetailView,
+                onTap: onItemTap,
+                onDelete: controller.isRegistered && item.isSavedEvent
+                    ? onItemDelete
+                    : null,
+              ),
             ),
           if (showHorizontalDays) ...[
             const SizedBox(height: 16),

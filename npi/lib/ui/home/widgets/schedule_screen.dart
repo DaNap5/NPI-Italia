@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 
 import 'package:npi/ui/auth/selection/widgets/auth_selection_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
 
 import '../view_models/schedule_controller.dart';
@@ -13,8 +15,15 @@ import 'floating_day_picker.dart';
 
 class ScheduleScreen extends StatefulWidget {
   final ScheduleController controller;
+  final LocationRepository? locationRepository;
+  final WidgetBuilder? eventsPageBuilder;
 
-  const ScheduleScreen({super.key, required this.controller});
+  const ScheduleScreen({
+    super.key,
+    required this.controller,
+    this.locationRepository,
+    this.eventsPageBuilder,
+  });
 
   @override
   State<ScheduleScreen> createState() => _ScheduleScreenState();
@@ -87,6 +96,68 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     setState(() {
       _viewMode = _viewMode == 0 ? 2 : 0;
     });
+  }
+
+  Future<void> _handleScheduleItemTap(ScheduleItem item) async {
+    if (item.location != ScheduleItem.facultyEntranceLocation) return;
+    final openDirections = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(item.title),
+        content: Text('Ubicación: ${item.location}'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Llévame'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || openDirections != true) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => DirectionsPage(
+          initialDestination: DirectionsDestination.facultyEntrance,
+          locationRepository: widget.locationRepository,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleScheduleItemDelete(ScheduleItem item) async {
+    if (!widget.controller.isRegistered || !item.isSavedEvent) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar evento'),
+        content: Text('¿Quieres quitar "${item.title}" de tu horario?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirm != true) return;
+    final removed = await widget.controller.removeUserEvent(item.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          removed
+              ? 'Evento "${item.title}" eliminado del horario'
+              : 'No se ha podido eliminar el evento',
+        ),
+      ),
+    );
   }
 
   Future<void> _handleAuthButtonPressed() async {
@@ -175,6 +246,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                               showHorizontalDays: false,
                               isDetailView: false,
                               onDaySelected: _scrollToDay,
+                              onItemTap: _handleScheduleItemTap,
+                              onItemDelete: _handleScheduleItemDelete,
                             ),
                           ] else ...[
                             ...['L', 'M', 'X', 'J', 'V'].map((day) {
@@ -188,6 +261,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   showHorizontalDays: false,
                                   isDetailView: true,
                                   onDaySelected: _scrollToDay,
+                                  onItemTap: _handleScheduleItemTap,
+                                  onItemDelete: _handleScheduleItemDelete,
                                 ),
                               );
                             }),
@@ -248,15 +323,21 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                               icon: Icons.diamond_outlined,
                               label: 'Explorar eventos',
                               color: Colors.purple.shade600,
-                              onTap: () {
-                                Navigator.push(
+                              onTap: () async {
+                                await Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => EventsMainPage(
-                                      username: widget.controller.username,
-                                    ),
+                                    builder: (context) =>
+                                        widget.eventsPageBuilder?.call(
+                                          context,
+                                        ) ??
+                                        EventsMainPage(
+                                          username: widget.controller.username,
+                                        ),
                                   ),
                                 );
+                                if (!mounted) return;
+                                await widget.controller.loadSchedule();
                               },
                             ),
                             const SizedBox(height: 10),
