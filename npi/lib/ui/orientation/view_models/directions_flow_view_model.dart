@@ -51,7 +51,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
         magneticField: 29.7,
         ambientLight: 40.6,
       ),
-      direction: Icons.arrow_turn_left,
+      direction: Icons.turn_left,
     ),
     Waypoint(
       id: 'faculty_door',
