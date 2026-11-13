@@ -396,6 +396,7 @@ class _InsideViewState extends State<InsideView> {
                               'Planta: ${floor.name}',
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
+                            _floorSlider(floor.name),
                             const SizedBox(height: 8),
                             const Text(
                               'Inclina el teléfono hacia adelante para bajar',
@@ -422,4 +423,24 @@ class _InsideViewState extends State<InsideView> {
   }
 
   void _resetView() => _transformation.value = Matrix4.identity();
+
+  // Cuando modularice esto va a otro sitio
+  Widget _floorSlider(String name) => Slider(
+    value: _floorIndex.toDouble(),
+    min: 0,
+    max: 6,
+    divisions: 6,
+    label: name,
+    semanticFormatterCallback: (value) => orientationFloors[value.round()].name,
+    onChanged: (value) {
+      _selectionTimer?.cancel();
+      _selectionGeneration++;
+
+      _viewModel.setFloor(value.round());
+
+      setState(() {
+        _selectedZone = null;
+      });
+    },
+  );
 }
