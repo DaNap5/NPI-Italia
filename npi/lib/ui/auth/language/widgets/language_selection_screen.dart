@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:npi/ui/auth/language/view_models/language_selection_view_model.dart';
 import 'package:npi/ui/auth/language/widgets/language_list_item.dart';
@@ -8,10 +9,12 @@ class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
 
   @override
-  State<LanguageSelectionScreen> createState() => _LanguageSelectionScreenState();
+  State<LanguageSelectionScreen> createState() =>
+      _LanguageSelectionScreenState();
 }
 
 class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
+  static const String onboardingCompletedKey = 'language_onboarding_completed';
   late final LanguageSelectionViewModel _viewModel;
 
   @override
@@ -40,8 +43,12 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
     }
   }
 
-  void _navigateToNextScreen() {
-    Navigator.of(context).push(
+  Future<void> _navigateToNextScreen() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(onboardingCompletedKey, true);
+    if (!mounted) return;
+
+    Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (context) => const AuthSelectionScreen(),
       ),
@@ -72,7 +79,6 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     ),
                   ),
                 ),
-
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
