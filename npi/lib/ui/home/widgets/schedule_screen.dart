@@ -131,9 +131,9 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             appBar: AppBar(
               elevation: 0,
               backgroundColor: Colors.white,
-              title: const Text(
-                'Horario Académico',
-                style: TextStyle(
+              title: Text(
+                _viewMode == 0 ? '' : 'Horario Semanal',
+                style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF0F172A),
                 ),
