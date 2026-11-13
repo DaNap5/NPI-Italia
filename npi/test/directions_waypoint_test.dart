@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 import 'package:npi/ui/orientation/widgets/waypoint_guide.dart';
+
+import 'support/fake_location_repository.dart';
 
 void main() {
   Future<void> openDirections(WidgetTester tester) async {
@@ -11,7 +14,13 @@ void main() {
           body: Builder(
             builder: (context) => TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const DirectionsPage()),
+                MaterialPageRoute<void>(
+                  builder: (_) => DirectionsPage(
+                    locationRepository: FakeLocationRepository(
+                      FacultyProximity.near,
+                    ),
+                  ),
+                ),
               ),
               child: const Text('Abrir rutas'),
             ),
@@ -48,8 +57,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Puerta de la facultad'), 100);
     await tester.tap(find.text('Puerta de la facultad'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Permitir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sí'));
     await tester.pumpAndSettle();
@@ -118,8 +125,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Llévame a la Entrada'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Permitir'));
-    await tester.pumpAndSettle();
     await tester.tap(find.text('Sí'));
     await tester.pumpAndSettle();
 
@@ -155,8 +160,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Puerta de la facultad'), 100);
     await tester.tap(find.text('Puerta de la facultad'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Permitir'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sí'));
     await tester.pumpAndSettle();
