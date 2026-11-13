@@ -73,19 +73,41 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     Waypoint(
       id: 'faculty_door',
       name: 'Puerta facultad',
-      image: 'assets/orientation/Etsii.jpg',
+      image: 'assets/orientation/waypoints/outdoor_faculty_door.jpg',
+      sensorSnapshot: SensorSnapshot(
+        accelerometer: (x: 1.7, y: 7.1, z: 7.7),
+        gyroscope: (x: 0.1, y: 0.0, z: -0.1),
+        orientation: (azimuth: 225.5, pitch: -39.2, roll: 2.7),
+        magneticField: 30.7,
+        ambientLight: 463.5,
+      ),
+      direction: Icons.turn_slight_right,
     ),
     Waypoint(
       id: 'between_faculty_auxiliary',
       name: 'Lugar entre la puerta de la facultad y el edificio auxiliar',
-      image: 'assets/orientation/CuartaSola.jpg',
+      image: 'assets/orientation/waypoints/between_faculty_auxiliary.jpg',
+      sensorSnapshot: SensorSnapshot(
+        accelerometer: (x: 0.5, y: 4.9, z: 9.1),
+        gyroscope: (x: -0.1, y: 0.3, z: 0.1),
+        orientation: (azimuth: 282.3, pitch: -31.1, roll: 8.7),
+        magneticField: 33.3,
+        ambientLight: 3218.6,
+      ),
       direction: Icons.arrow_forward,
     ),
     Waypoint(
       id: 'auxiliary_door',
       name: 'Puerta edificio Auxiliar',
-      image: 'assets/orientation/QuintaSola.jpg',
-      direction: Icons.arrow_right_alt,
+      image: 'assets/orientation/waypoints/outdoor_auxiliary_door.jpg',
+      sensorSnapshot: SensorSnapshot(
+        accelerometer: (x: 0.4, y: 4.5, z: 10.6),
+        gyroscope: (x: 0.1, y: -0.3, z: -0.1),
+        orientation: (azimuth: 139.9, pitch: -32.7, roll: -3.8),
+        magneticField: 40.0,
+        ambientLight: 980.5,
+      ),
+      direction: Icons.arrow_forward,
     ),
   ];
 
