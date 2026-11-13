@@ -9,7 +9,10 @@ import 'package:npi/ui/orientation/data/third_floor_zones.dart';
 import 'package:npi/ui/orientation/data/fourth_floor_zones.dart';
 import 'package:npi/ui/orientation/data/fifth_floor_zones.dart';
 import 'package:npi/ui/orientation/models/map_zone.dart';
+import 'package:npi/ui/orientation/directions_page.dart';
+import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/widgets/floor_map.dart';
+import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
 import 'package:npi/ui/orientation/widgets/zone_info_panel.dart';
 
 /// Ordered levels share the same framing, so the viewport can remain fixed.
@@ -86,6 +89,7 @@ class _InsideViewState extends State<InsideView> {
     if (_selectedZone != null) return;
     final floorName = orientationFloors[_floorIndex].name;
     setState(() => _selectedZone = zone);
+    bool? gpsGranted;
     try {
       await showGeneralDialog<void>(
         context: context,
@@ -104,6 +108,15 @@ class _InsideViewState extends State<InsideView> {
                   zone: zone,
                   floorName: floorName,
                   onClose: () => Navigator.of(dialogContext).pop(),
+                  onDirections: () async {
+                    if (zone.id != 'faculty-entrance') return;
+                    final decision = await showMockGpsPermissionDialog(
+                      dialogContext,
+                    );
+                    if (!dialogContext.mounted || decision == null) return;
+                    gpsGranted = decision;
+                    Navigator.of(dialogContext).pop();
+                  },
                 ),
               ),
             ),
@@ -126,6 +139,16 @@ class _InsideViewState extends State<InsideView> {
       );
     } finally {
       if (mounted) setState(() => _selectedZone = null);
+    }
+    if (mounted && gpsGranted != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => DirectionsPage(
+            initialDestination: DirectionsDestination.facultyEntrance,
+            initialGpsGranted: gpsGranted,
+          ),
+        ),
+      );
     }
   }
 
@@ -161,7 +184,9 @@ class _InsideViewState extends State<InsideView> {
             zones: zones,
             selectedZoneId: _selectedZone?.id,
             onZoneTap: widget.onZoneSelected == null ? _openZone : _selectZone,
-            onPolygonTap: widget.onZoneSelected == null ? null : _selectZone,
+            onPolygonTap: widget.onZoneSelected == null
+                ? _openZone
+                : _selectZone,
           ),
         ),
       ),
