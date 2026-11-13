@@ -7,6 +7,7 @@ import 'package:npi/ui/orientation/directions_page.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
 import 'package:npi/ui/orientation/view_models/directions_flow_view_model.dart';
 import 'package:npi/ui/orientation/widgets/mock_gps_permission_dialog.dart';
+import 'package:npi/ui/qr/widgets/qr_scanner_screen.dart';
 
 import '../view_models/schedule_controller.dart';
 import 'action_button.dart';
