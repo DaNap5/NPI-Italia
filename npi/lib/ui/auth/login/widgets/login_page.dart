@@ -2,12 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:npi/ui/auth/login/view_models/login_view_model.dart';
 import 'package:npi/ui/auth/login/widgets/login_form.dart';
-import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
-import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
-
-// --------------------------------------------------
-// LOGIN SCREEN
-// --------------------------------------------------
+import 'package:npi/ui/home/view_models/schedule_controller.dart';
+import 'package:npi/ui/home/widgets/schedule_screen.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -30,10 +26,6 @@ class _LoginPageState extends State<LoginPage> {
     _viewModel = LoginViewModel();
   }
 
-  // --------------------------------------------------
-  // DISPOSE
-  // --------------------------------------------------
-
   @override
   void dispose() {
     _emailController.dispose();
@@ -42,10 +34,6 @@ class _LoginPageState extends State<LoginPage> {
 
     super.dispose();
   }
-
-  // --------------------------------------------------
-  // LOGIN
-  // --------------------------------------------------
 
   Future<void> _iniciarSesion() async {
     if (!_formKey.currentState!.validate()) {
@@ -91,10 +79,6 @@ class _LoginPageState extends State<LoginPage> {
         break;
     }
   }
-
-  // --------------------------------------------------
-  // UI
-  // --------------------------------------------------
 
   @override
   Widget build(BuildContext context) {

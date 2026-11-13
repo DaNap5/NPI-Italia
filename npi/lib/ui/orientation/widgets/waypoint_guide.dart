@@ -53,14 +53,14 @@ class WaypointGuide extends StatelessWidget {
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Icon(
-                waypoint.direction,
-                color: Colors.white,
-                size: 56,
-                shadows: const [
-                  Shadow(color: Colors.black, blurRadius: 6),
-                ],
+              padding: const EdgeInsets.only(bottom: 48),
+              child: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(waypoint.direction, color: Colors.white, size: 76),
               ),
             ),
           ),
@@ -71,10 +71,7 @@ class WaypointGuide extends StatelessWidget {
           child: ColoredBox(
             color: Colors.black54,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Text(
                 waypoint.name,
                 style: const TextStyle(color: Colors.white, fontSize: 16),
@@ -153,7 +150,7 @@ class WaypointGuide extends StatelessWidget {
               context,
               current,
               height: constraints.maxHeight >= 600 ? 360 : 220,
-              showArrow: hasNext,
+              showArrow: hasNext || current.id == 'auxiliary_door',
               key: const ValueKey('current-waypoint-image'),
               interactive: false,
             ),
@@ -198,7 +195,7 @@ class WaypointGuide extends StatelessWidget {
                   IconButton(
                     onPressed: onPrevious,
                     icon: const Icon(Icons.arrow_back),
-                    iconSize: 56,
+                    iconSize: 76,
                     tooltip: 'Paso anterior',
                   ),
                 const Spacer(),
@@ -206,7 +203,7 @@ class WaypointGuide extends StatelessWidget {
                   IconButton(
                     onPressed: onNext,
                     icon: const Icon(Icons.arrow_forward),
-                    iconSize: 56,
+                    iconSize: 76,
                     tooltip: 'Siguiente paso',
                   ),
               ],

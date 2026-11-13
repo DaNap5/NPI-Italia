@@ -1,39 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:npi/ui/orientation/orientation_page.dart';
 import 'package:npi/ui/orientation/widgets/inside_view.dart';
 
 void main() {
-  testWidgets('manual entry navigates through both views', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(home: OrientationPage(username: null)),
-    );
-    expect(find.text('Actualizar distancia'), findsNothing);
-    await tester.tap(find.text('Vista superior de la ETSIIT'));
+  testWidgets('Explore faculty opens InsideView directly on ground floor', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: InsideView()));
     await tester.pumpAndSettle();
     expect(find.text('Planta: Baja'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Vista intermedia'));
-    await tester.pumpAndSettle();
-    expect(
-      find.textContaining('Vista provisional: esta pantalla'),
-      findsOneWidget,
-    );
-    expect(
-      find.image(const AssetImage('assets/orientation/Etsii.jpg')),
-      findsOneWidget,
-    );
-    await tester.ensureVisible(find.text('Ver mapa ETSIIT'));
-    await tester.tap(find.text('Ver mapa ETSIIT'));
-    await tester.pumpAndSettle();
-    expect(find.text('Planta: Baja'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text('Ver mapa ETSIIT'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(find.text('Vista superior de la ETSIIT'), findsOneWidget);
+    expect(find.byKey(const ValueKey('zone-marker-hall')), findsOneWidget);
   });
 
   testWidgets('floors preserve the viewport and reset restores it', (

@@ -1,16 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 
+import 'support/fake_location_repository.dart';
+
 void main() {
-  Future<void> openDirections(WidgetTester tester) async {
+  Future<void> openDirections(
+    WidgetTester tester, {
+    FacultyProximity proximity = FacultyProximity.near,
+  }) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: Builder(
             builder: (context) => TextButton(
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const DirectionsPage()),
+                MaterialPageRoute<void>(
+                  builder: (_) => DirectionsPage(
+                    locationRepository: FakeLocationRepository(proximity),
+                  ),
+                ),
               ),
               child: const Text('Abrir rutas'),
             ),
@@ -33,10 +43,6 @@ void main() {
 
     await tester.tap(find.text('Puerta de la facultad'));
     await tester.pumpAndSettle();
-    expect(find.text('¿Permitir acceso a la ubicación?'), findsOneWidget);
-
-    await tester.tap(find.text('Permitir'));
-    await tester.pumpAndSettle();
     expect(find.text('¿Estás en el aula 2.7?'), findsOneWidget);
 
     await tester.binding.handlePopRoute();
@@ -51,17 +57,14 @@ void main() {
     );
   });
 
-  testWidgets('denied GPS can reach the far branch and close to Home', (
+  testWidgets('unavailable GPS can reach the far branch and close to Home', (
     tester,
   ) async {
-    await openDirections(tester);
+    await openDirections(tester, proximity: FacultyProximity.unavailable);
     await tester.tap(find.text('Dentro de la facultad'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Puerta de la facultad'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Denegar'));
-    await tester.pumpAndSettle();
-
     expect(find.text('Estoy en la ETSIIT'), findsOneWidget);
     await tester.tap(find.text('Estoy lejos de la ETSIIT'));
     await tester.pumpAndSettle();
@@ -78,7 +81,7 @@ void main() {
   });
 
   testWidgets('outside destination shares the location branch', (tester) async {
-    await openDirections(tester);
+    await openDirections(tester, proximity: FacultyProximity.unavailable);
     await tester.tap(find.text('Fuera de la facultad'));
     await tester.pumpAndSettle();
 
@@ -91,8 +94,6 @@ void main() {
     expect(find.text('Ya estoy en la Entrada'), findsOneWidget);
 
     await tester.tap(find.text('Llévame a la Entrada'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Denegar'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Estoy lejos de la ETSIIT'));
     await tester.pumpAndSettle();
