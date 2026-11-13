@@ -1,4 +1,3 @@
-// This file implements View Model of Events Module
 import 'package:flutter/foundation.dart';
 import 'package:npi/ui/events/view_models/events_view_model.dart';
 import '../../../data/repositories/user/user_repository.dart';
@@ -46,26 +45,27 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
 
       final loadedEvents = await _eventsRepository.getEvents();
       final username = await UserRepository().getUserSession(); 
-      if (username == null || username.trim().isEmpty) {
-        // Usuario no registrado: todos los eventos por fecha.
-        _events = _sortChronologically(loadedEvents);
-      } else {
-        // Usuario registrado: recuperar sus preferencias.
-        final user = await _userRepository.obtainUserPerUsername(username);
+
+      List<Event> filteredEvents=[];
+      List<String>? discardedEventIDs=[];
+      List<String>? savedEventIDs=[];
+      List<EventCategory> preferredCategories=[];
+      if (username != null && username.trim().isEmpty == false) {
+        discardedEventIDs = await _userRepository.getDiscardedEventIDs(username);
+        savedEventIDs = await _userRepository.getUserEventIDs(username);
+                final user = await _userRepository.obtainUserPerUsername(username);
 
         final rawPreferences = user?['categorias_preferidas'];
 
-        final preferredCategories = rawPreferences is List
+        preferredCategories = rawPreferences is List
             ? rawPreferences
                   .whereType<String>()
                   .map(_parseCategory)
                   .whereType<EventCategory>()
                   .toList()
             : <EventCategory>[];
+        }
 
-        List<Event> filteredEvents=[];
-        List<String>? discardedEventIDs = await _userRepository.getDiscardedEventIDs(username);
-        List<String>? savedEventIDs = await _userRepository.getUserEventIDs(username);
 
         Set<String> discardedEventIDsSet = {}; 
         if(discardedEventIDs != null){
@@ -92,7 +92,7 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
           preferredCategories,
         );
         _events = _events.reversed.toList();
-      }
+      
     } catch (error) {
       _error = error;
     } finally {
@@ -103,24 +103,21 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
 
   void saveEvent(Event event) async {
     String? user = await _userRepository.getUserSession();
-    if(user == null || user.trim().isEmpty){
-      return;
+    if(user != null && user.trim().isNotEmpty){
+      _userRepository.saveUserEvent(user,event.id);
     }
-    _userRepository.saveUserEvent(user,event.id);
     events.remove(event);
     notifyListeners();
   }
 
   void discardEvent(Event event) async {
     String? user = await _userRepository.getUserSession();
-    if(user == null || user.trim().isEmpty){
-      return;
+    if(user != null && user.trim().isNotEmpty){
+      _userRepository.discardEvent(user,event.id);
     }
-    _userRepository.discardEvent(user,event.id);
     events.remove(event);
     notifyListeners();
   }
-
 
   List<Event> _sortChronologically(List<Event> events) {
     final sortedEvents = List<Event>.of(events);
@@ -196,5 +193,4 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
     _userRepository.resetEvents(username);
     await loadEvents();
   }
-
 }

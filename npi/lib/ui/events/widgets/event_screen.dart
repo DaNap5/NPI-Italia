@@ -73,38 +73,49 @@ class _EventsMainPageState extends State<EventsMainPage>
             ),
           );
         }
-          return Scaffold(
-            key: _refreshKey,
-            appBar: AppBar(
-              title: const Text('Eventos'),
-              actions: [
-                TextButton(
-                  onPressed: () async {
-                    await _viewModel.resetEvents();
-                    setState(() {
-                      _startTutorial = true;
-                      _refreshKey = UniqueKey();
-                    });
-                  },
-                  child: const Text('Reset'),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const EventRecoveryTab(),
-                      ),
-                    );
-                  },
-                  child: const Text('Discarded events'),
-                ),
-              ],
-            ),
-            body: EventDiscoverTab(
-              startTutorial: _startTutorial,
-            ),
-          );
 
+        // Parche: Guardamos el estado actual y lo volvemos false para el próximo build. 
+        // Así evitamos que la app entre en un bucle infinito de tutoriales al reconstruirse el widget.
+        final currentStartTutorial = _startTutorial;
+        if (_startTutorial) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _startTutorial = false;
+            }
+          });
+        }
+
+        return Scaffold(
+          key: _refreshKey,
+          appBar: AppBar(
+            title: const Text('Eventos'),
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  await _viewModel.resetEvents();
+                  setState(() {
+                    _startTutorial = true;
+                    _refreshKey = UniqueKey();
+                  });
+                },
+                child: const Text('Reset'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const EventRecoveryTab(),
+                    ),
+                  );
+                },
+                child: const Text('Discarded events'),
+              ),
+            ],
+          ),
+          body: EventDiscoverTab(
+            startTutorial: currentStartTutorial,
+          ),
+        );
       },
     );
   }

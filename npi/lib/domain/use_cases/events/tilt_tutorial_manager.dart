@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../../models/swipe_state.dart'; 
+import '../../models/swipe_state.dart';
 
 enum TiltTutorialStep {
   panSave,      // Deslizar para guardar
@@ -47,30 +47,37 @@ class TiltTutorialManager extends ChangeNotifier {
     if (!_isActive) return false;
 
     // 1. Fase Pan (Deslizar con el dedo)
-    if (_currentStep == TiltTutorialStep.panSave && isFromPan && decision == SwipeDecision.save) {
+    if (_currentStep == TiltTutorialStep.panSave &&
+        isFromPan &&
+        decision == SwipeDecision.save) {
       _currentStep = TiltTutorialStep.panDiscard;
       notifyListeners();
       return true;
     }
 
-    if (_currentStep == TiltTutorialStep.panDiscard && isFromPan && decision == SwipeDecision.discard) {
+    if (_currentStep == TiltTutorialStep.panDiscard &&
+        isFromPan &&
+        decision == SwipeDecision.discard) {
       _currentStep = TiltTutorialStep.tiltSave;
       notifyListeners();
       return true;
     }
 
     // 2. Fase Tilt (Inclinar el móvil)
-    if (_currentStep == TiltTutorialStep.tiltSave && !isFromPan && decision == SwipeDecision.save) {
+    if (_currentStep == TiltTutorialStep.tiltSave &&
+        !isFromPan &&
+        decision == SwipeDecision.save) {
       _currentStep = TiltTutorialStep.tiltDiscard;
       notifyListeners();
       return true;
     }
 
-    if (_currentStep == TiltTutorialStep.tiltDiscard && !isFromPan && decision == SwipeDecision.discard) {
+    if (_currentStep == TiltTutorialStep.tiltDiscard &&
+        !isFromPan &&
+        decision == SwipeDecision.discard) {
       _currentStep = TiltTutorialStep.completed;
       notifyListeners();
 
-      // Cierra el tutorial automáticamente tras un breve delay
       _completionTimer?.cancel();
       _completionTimer = Timer(const Duration(milliseconds: 900), () {
         _isActive = false;
@@ -79,7 +86,7 @@ class TiltTutorialManager extends ChangeNotifier {
       return true;
     }
 
-    return false; // El gesto fue incorrecto para este paso
+    return false;
   }
 
   @override

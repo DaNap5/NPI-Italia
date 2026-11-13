@@ -39,6 +39,14 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
   }
 
   @override
+  void didUpdateWidget(covariant EventsSwipeableList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.startTutorial && !oldWidget.startTutorial) {
+      _deckViewModel.resetTutorial();
+    }
+  }
+
+  @override
   void dispose() {
     _deckViewModel.dispose();
     super.dispose();
@@ -109,8 +117,10 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
                       ],
                     ),
                   ),
-                  TiltTutorialOverlay(
-                    tutorialManager: _deckViewModel.tutorialManager,
+                  Positioned.fill(
+                    child: TiltTutorialOverlay(
+                      tutorialManager: _deckViewModel.tutorialManager,
+                    ),
                   ),
                 ],
               ),
