@@ -100,17 +100,6 @@ class _EventsSwipeableListState extends State<EventsSwipeableList> {
                               key: ValueKey('card_${topEvent.id}'),
                               event: topEvent,
                               showBookmarks: widget._viewModel.showBookmarks,
-                              onTap: () {
-                                if (_deckViewModel.tutorialManager.isActive) return;
-
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => EventDetailScreen(
-                                      eventId: topEvent.id,
-                                    ),
-                                  ),
-                                );
-                              },
                             ),
                           ),
                         ),
