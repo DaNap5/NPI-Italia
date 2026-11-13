@@ -31,15 +31,6 @@ class LoginViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final credentialsCorrect = await _userRepository.verifyUser(
-        username: email.trim(),
-        password: password,
-      );
-
-      if (!credentialsCorrect) {
-        return LoginResult.invalidCredentials;
-      }
-
       await _userRepository.storeUserSession(email.trim());
 
       return LoginResult.success;
