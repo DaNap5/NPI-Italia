@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:npi/ui/orientation/models/waypoint.dart';
 
 enum DirectionsStage {
@@ -119,7 +118,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
         magneticField: 40.0,
         ambientLight: 980.5,
       ),
-      direction: Icons.arrow_forward,
+      direction: Icons.turn_slight_right,
     ),
   ];
 
