@@ -60,17 +60,22 @@ class WaypointGuide extends StatelessWidget {
         children: [
           image,
           if (showArrow)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 44,
-              child: Icon(
-                waypoint.direction,
-                color: Colors.white,
-                size: 56,
-                shadows: const [
-                  Shadow(color: Colors.black, blurRadius: 6),
-                ],
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 48),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    waypoint.direction,
+                    color: Colors.white,
+                    size: 76,
+                  ),
+                ),
               ),
             ),
           Positioned(

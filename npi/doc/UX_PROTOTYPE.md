@@ -81,8 +81,8 @@ For the combined journey, concatenate these lists without repeating “Puerta fa
 
 For a waypoint that has a next waypoint, show:
 
-- A large image of the current waypoint, with a directional arrow over the image.
-- A text instruction in the form “Ve hacia [nombre del siguiente waypoint]”; for example, “Ve hacia las escaleras”.
+- A large image of the current waypoint, with a directional arrow in a dark circle near the bottom of the image.
+- A blue instruction panel pointing to the next waypoint, with text in the form “Indicaciones: ve hacia [nombre del siguiente waypoint]”.
 - A smaller image of the next waypoint so the user can recognise the place to reach.
 - Large left and right arrow buttons. Left moves to the previous step; right moves to the next step. The left button is absent on the first waypoint and the right button is absent on the last.
 
