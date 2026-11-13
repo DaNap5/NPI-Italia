@@ -1,121 +1,42 @@
-## Setup
+# NPI-MV
 
-Once you have clonned this repository on your machine:
-1. Install VSCode.
-2. Install on VSCode the "Flutter" extension.
-3. Install FVM (Flutter Version Management):
+Flutter Android application for the NPI course at the University of Granada, focused on ETSIIT events, academic commitments and orientation. This repository contains the mobile application; the companion kiosk application lives in [NPI-PC](https://github.com/NPI-UGR-International/NPI-PC).
 
-### Linux 
+The application currently uses bundled sample data and local device storage. On first launch, the app presents language selection followed by the credentials choice before entering the single schedule-based Home screen; subsequent launches open Home directly. The [UX prototype guide](npi/doc/UX_PROTOTYPE.md) records the agreed redesign and the current scope of implementation.
 
-On Linux, run:
+## Quick start
 
-```bash
-curl -fsSL https://fvm.app/install.sh | bash
-```
-
-Then, you will need to add `/home/{user}/fvm/bin` to your PATH, by:
-
-```bash
-echo 'export PATH="/home/{user}/fvm/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-```
-
-Check the instalation with `fvm --version`.
-
-### Windows
-
-Open a PowerShell as administrator and run:
-
-```
-iwr -useb https://fvm.app/install.ps1 | iex
-```
-
-Check the instalation with `fvm --version`.
-
-### Continuing with the instalation
-
-4. Open a terminal on the NPI-MV/npi folder and run:
+Install [FVM](https://fvm.app/documentation/getting-started/installation) and configure an Android device or emulator using the [setup guide](npi/doc/SETUP.md). From the repository root:
 
 ```bash
 fvm install
-fvm use
-```
-
-5. Run:
-
-```bash
+cd npi
+fvm flutter pub get
 fvm flutter doctor
-```
-
-in order to see what is missing.
-
-### Lack of Android toolchain
-
-[Install Android Studio](https://developer.android.com/codelabs/basic-android-kotlin-compose-install-android-studio?hl=es-419#0) or only [CLI command tools](https://developer.android.com/studio?hl=es-419#command-line-tools-only).
-
-If you have installed CLI command tools, do the following:
-- `mkdir -p ~/Android/Sdk/cmdline-tools/latest/`
-- Move the downloaded folders `lib/` and `bin/` into the previous folder
-- Run:
-```bash
-echo 'export ANDROID_HOME=$HOME/Android/Sdk' >> ~/.bashrc
-echo 'export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin' >> ~/.bashrc
-echo 'export PATH=$PATH:$ANDROID_HOME/platform-tools' >> ~/.bashrc
-source ~/.bashrc
-```
-
-Run: 
-```bash
-android sdk --sdk_root=$HOME/Android/Sdk "platform-tools" "platforms;android-43" "build-tools;34.0.0"
-```
-
-Run: 
-```bash
-fvm flutter doctor --android-licenses
-```
-and accept (y) all the licenses.
-
-Run: 
-```bash
-sudo apt install android-sdk-platform-tools-common
-sudo usermod -aG plugdev $USER
-sudo udevadm control --reload-rules
-sudo udevadm trigger
-```
-
-Run: 
-```bash
-fvm flutter doctor
-```
-
-to see if is everything right.
-
-### Lack of Linux tookchain
-
-Install the required packages, in my case they were:
-
-```bash
-sudo apt install clang
-sudo apt install ninja-build
-sudo apt install pkg-config
-sudo apt install libgtk-3-dev
-```
-
-Run 
-
-```bash
-fvm flutter doctor
-```
-
-to see if is everything right.
-
-### Run
-
-- Connect your Android device into the computer with USB.
-- Enable Developer Options (I think it is on Xiaomi but it can work for several devices: press continously ~20 times your MIUI version)
-- Settings -> Aditional Settings (bottom) -> Developer Options -> Enable USB Depuration, Install via USB and USB Depuration (Security)
-
-```bash
+fvm flutter devices
 fvm flutter run
 ```
 
+The root `.fvmrc` selects the `stable` channel, rather than an exact Flutter version. The Dart SDK constraint is declared in [pubspec.yaml](npi/pubspec.yaml). The application entry point is `npi/lib/main.dart`.
+
+## Repository map
+
+```text
+npi/
+  lib/
+    main.dart       Application startup and session restoration
+    ui/             Screens, widgets and viewmodels grouped by feature
+    data/           Repositories and platform services
+    domain/         Shared models and space for complex domain logic
+  assets/           Bundled event CSV files
+  test/             Logic and widget tests
+  doc/              Project documentation
+```
+
+## Documentation
+
+- [Setup and troubleshooting](npi/doc/SETUP.md)
+- [Agreed UX for the prototype](npi/doc/UX_PROTOTYPE.md)
+- [Contributing and validation](CONTRIBUTING.md)
+
+The UX guide distinguishes agreed mockup behaviour from what is implemented. Check the current code before treating a design decision as delivered.
