@@ -91,6 +91,7 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
           filteredEvents,
           preferredCategories,
         );
+        _events = _events.reversed.toList();
       }
     } catch (error) {
       _error = error;
