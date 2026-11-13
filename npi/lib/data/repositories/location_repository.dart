@@ -1,8 +1,28 @@
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:npi/data/services/location_service.dart';
+import 'package:npi/ui/orientation/models/waypoint.dart';
 
 enum FacultyProximity { near, far, unavailable }
+
+class WaypointProximity {
+  const WaypointProximity({
+    required this.distanceMeters,
+    required this.accuracyMeters,
+    required this.reached,
+  });
+
+  const WaypointProximity.unavailable()
+    : distanceMeters = null,
+      accuracyMeters = null,
+      reached = false;
+
+  final double? distanceMeters;
+  final double? accuracyMeters;
+  final bool reached;
+
+  bool get isAvailable => distanceMeters != null;
+}
 
 class LocationRepository {
   LocationRepository(this._service);
@@ -36,6 +56,64 @@ class LocationRepository {
         facultyLatitude,
         facultyLongitude,
       );
+
+  Future<WaypointProximity> checkWaypointProximity(
+    Waypoint waypoint,
+  ) async {
+    if (!waypoint.hasGpsCoordinates) {
+      return const WaypointProximity.unavailable();
+    }
+
+    try {
+      if (!await _service.isLocationEnabled()) {
+        _debugLocation('waypoint unavailable: location is disabled');
+        return const WaypointProximity.unavailable();
+      }
+
+      var permission = await _service.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await _service.requestPermission();
+      }
+      if (permission != LocationPermission.whileInUse &&
+          permission != LocationPermission.always) {
+        _debugLocation('waypoint unavailable: permission is $permission');
+        return const WaypointProximity.unavailable();
+      }
+
+      final position = await _service.getCurrentPosition();
+      final distance = distanceBetweenMeters(
+        position.latitude,
+        position.longitude,
+        waypoint.latitude!,
+        waypoint.longitude!,
+      );
+      final accuracy = position.accuracy;
+      final hasUsableAccuracy = position.hasAccuracy || accuracy > 0;
+      if (!hasUsableAccuracy ||
+          !distance.isFinite ||
+          !accuracy.isFinite ||
+          accuracy < 0) {
+        _debugLocation('waypoint unavailable: invalid location fix');
+        return const WaypointProximity.unavailable();
+      }
+
+      final reached = distance + accuracy <= waypoint.gpsRadiusMeters;
+      _debugLocation(
+        'waypoint=${waypoint.id}, distance=${distance.toStringAsFixed(1)}m, '
+        'accuracy=${accuracy.toStringAsFixed(1)}m, reached=$reached',
+      );
+      return WaypointProximity(
+        distanceMeters: distance,
+        accuracyMeters: accuracy,
+        reached: reached,
+      );
+    } catch (error) {
+      _debugLocation(
+        'waypoint unavailable: ${error.runtimeType}: $error',
+      );
+      return const WaypointProximity.unavailable();
+    }
+  }
 
   Future<FacultyProximity> checkFacultyProximity() async {
     try {

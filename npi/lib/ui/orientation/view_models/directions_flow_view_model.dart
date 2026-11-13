@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/location_repository.dart';
 import 'package:npi/data/services/location_service.dart';
@@ -92,7 +94,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/outdoor_faculty_door.jpg',
       latitude: 37.196972,
       longitude: -3.624286,
-      gpsRadiusMeters: 20,
+      gpsRadiusMeters: 50,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 1.7, y: 7.1, z: 7.7),
         gyroscope: (x: 0.1, y: 0.0, z: -0.1),
@@ -108,7 +110,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/between_faculty_auxiliary.jpg',
       latitude: 37.197418,
       longitude: -3.626194,
-      gpsRadiusMeters: 20,
+      gpsRadiusMeters: 50,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.5, y: 4.9, z: 9.1),
         gyroscope: (x: -0.1, y: 0.3, z: 0.1),
@@ -124,7 +126,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
       image: 'assets/orientation/waypoints/outdoor_auxiliary_door.jpg',
       latitude: 37.197788,
       longitude: -3.630030,
-      gpsRadiusMeters: 20,
+      gpsRadiusMeters: 50,
       sensorSnapshot: SensorSnapshot(
         accelerometer: (x: 0.4, y: 4.5, z: 10.6),
         gyroscope: (x: 0.1, y: -0.3, z: -0.1),
@@ -141,11 +143,19 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   DirectionsRoute? _route;
   int _waypointIndex = 0;
   final List<DirectionsStage> _history = [];
+  Timer? _waypointTimer;
+  int _waypointRequestId = 0;
+  double? _waypointDistanceMeters;
+  bool _waypointReached = false;
+  bool _waypointLocationUnavailable = false;
 
   DirectionsStage get stage => _stage;
   DirectionsDestination? get destination => _destination;
   DirectionsRoute? get route => _route;
   int get waypointIndex => _waypointIndex;
+  double? get waypointDistanceMeters => _waypointDistanceMeters;
+  bool get waypointReached => _waypointReached;
+  bool get waypointLocationUnavailable => _waypointLocationUnavailable;
   List<Waypoint> get waypoints => switch (_route) {
     DirectionsRoute.indoor => indoorWaypoints,
     DirectionsRoute.outdoor => outdoorWaypoints,
@@ -156,6 +166,21 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     null => const [],
   };
   bool get canGoBack => _history.isNotEmpty;
+
+  bool get _usesAutomaticWaypointValidation =>
+      _route == DirectionsRoute.outdoor ||
+      (_route == DirectionsRoute.combined &&
+          _waypointIndex >= indoorWaypoints.length);
+
+  int get _trackedWaypointIndex {
+    if (_waypointIndex < waypoints.length - 1) return _waypointIndex + 1;
+    return _waypointIndex;
+  }
+
+  String? get trackedWaypointName =>
+      _usesAutomaticWaypointValidation && waypoints.isNotEmpty
+      ? waypoints[_trackedWaypointIndex].name
+      : null;
 
   void chooseDestinationArea({required bool inside}) {
     _destination = null;
@@ -224,13 +249,20 @@ class DirectionsFlowViewModel extends ChangeNotifier {
         _waypointIndex >= waypoints.length - 1) {
       return;
     }
+    if (_usesAutomaticWaypointValidation &&
+        !_waypointReached &&
+        !_waypointLocationUnavailable) {
+      return;
+    }
     _waypointIndex++;
+    _startWaypointTracking();
     notifyListeners();
   }
 
   void previousWaypoint() {
     if (_stage != DirectionsStage.waypointGuide || _waypointIndex == 0) return;
     _waypointIndex--;
+    _startWaypointTracking();
     notifyListeners();
   }
 
@@ -238,6 +270,7 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     if (_history.isEmpty) return;
     if (_stage == DirectionsStage.checkingLocation) _locationRequestId++;
     if (_stage == DirectionsStage.waypointGuide) {
+      _waypointTimer?.cancel();
       _route = null;
       _waypointIndex = 0;
     }
@@ -254,6 +287,46 @@ class DirectionsFlowViewModel extends ChangeNotifier {
     _route = route;
     _waypointIndex = 0;
     _advance(DirectionsStage.waypointGuide);
+    _startWaypointTracking();
+  }
+
+  void _startWaypointTracking() {
+    _waypointTimer?.cancel();
+    _waypointTimer = null;
+    _waypointRequestId++;
+    _waypointDistanceMeters = null;
+    _waypointReached = false;
+    _waypointLocationUnavailable = false;
+    if (!_usesAutomaticWaypointValidation) {
+      notifyListeners();
+      return;
+    }
+    _checkWaypointLocation();
+    _waypointTimer = Timer.periodic(
+      const Duration(seconds: 3),
+      (_) => _checkWaypointLocation(),
+    );
+  }
+
+  Future<void> _checkWaypointLocation() async {
+    if (_disposed ||
+        _stage != DirectionsStage.waypointGuide ||
+        !_usesAutomaticWaypointValidation) {
+      return;
+    }
+    final requestId = ++_waypointRequestId;
+    final result = await _locationRepository.checkWaypointProximity(
+      waypoints[_trackedWaypointIndex],
+    );
+    if (_disposed ||
+        requestId != _waypointRequestId ||
+        _stage != DirectionsStage.waypointGuide) {
+      return;
+    }
+    _waypointDistanceMeters = result.distanceMeters;
+    _waypointReached = result.reached;
+    _waypointLocationUnavailable = !result.isAvailable;
+    notifyListeners();
   }
 
   void _advance(DirectionsStage next) {
@@ -266,6 +339,8 @@ class DirectionsFlowViewModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _locationRequestId++;
+    _waypointRequestId++;
+    _waypointTimer?.cancel();
     super.dispose();
   }
 }
