@@ -22,11 +22,11 @@ The next screen asks whether the user has credentials and offers three choices:
 
 | Choice | Presentation | Prototype behaviour |
 |---|---|---|
-| “Puedo escanear la TUI” | Green, affirmative action | Opens a camera/QR mock flow. Reading a friend's TUI QR may sign in as that friend using hardcoded credentials; there is no university database integration. |
+| “Puedo escanear la TUI” | Green, affirmative action | Opens the camera QR scanner. The scanned text becomes a local username; there is no university database integration or credential verification. |
 | “Tengo correo y contraseña” | Green, affirmative action | Opens a standard login screen. Credentials are not checked against a production account service. |
 | Continue without credentials | Red action | Continues to Home as a guest. |
 
-The QR and email/password flows are simulations. Session state still distinguishes signed-in and guest users because the interface changes based on that state. A user who has completed first launch reaches Home on subsequent app openings.
+QR capture uses the device camera, but QR identity and email/password authentication remain simulations. Session state still distinguishes signed-in and guest users because the interface changes based on that state. A user who has completed first launch reaches Home on subsequent app openings.
 
 ## Home
 
@@ -39,6 +39,8 @@ Home is the landing screen after first launch and on later app openings. Its agr
 - A corner control whose presentation depends on whether the user has an active session. The exact control and its actions are not specified yet.
 
 In the expanded schedule opened with “VER MÁS”, event and class cards respond visually to taps. Only items whose location is “Entrada principal” open a prompt showing that location and a single “Llévame” button; the five bundled schedule events currently qualify, including the Monday hackathon. Back or tapping outside dismisses this prompt. “Llévame” closes it and opens directions to the faculty entrance, where Android location is checked. Back from directions returns to the expanded schedule. Other cards remain on the schedule after their pressed feedback. This does not change the separate “Explorar eventos” catalogue.
+
+For signed-in users, the schedule also shows up to four saved catalogue events. Each saved event card has a labelled delete button that asks for confirmation before removing the event from local storage. Classes and guest sample events have no delete button. Returning from “Explorar eventos” refreshes the schedule.
 
 ## Explore faculty
 
@@ -110,7 +112,7 @@ Each entry records visible content and behaviour agreed so far. Exact compositio
 
 ## Decisions still to capture
 
-- Exact sign-in screen states, validation feedback and the QR mock's scanning/recognition interaction.
+- Exact sign-in screen states, validation feedback and QR identity rules.
 - The signed-in and guest corner controls and their destinations/actions.
 - The real waypoint photos, arrow directions and sensor data for later implementation.
 - Any other Home content, navigation rules or accessibility behaviour confirmed during the walkthrough.
@@ -119,4 +121,4 @@ Each entry records visible content and behaviour agreed so far. Exact compositio
 
 Home has separate “Explorar facultad” and “Llévame a algún sitio” actions. The Explore map has a provisional entrance polygon; only that zone’s “Llévame” button opens directions. The expanded schedule also opens directions for events at “Entrada principal”. All three entries use the Android location check in directions to choose near or far. If location cannot be resolved reliably, it opens the manual choice on screen (11). Both destinations retain their selected route through the directions flow. The mock Maps button and secondary destinations only show pressed feedback. “Sí” on (4) opens the indoor or combined guide according to the destination; “Ya estoy en la Entrada” on (8) opens the outdoor guide. Both guides use provisional images and arrows.
 
-“No” on (4) opens (5), with QR and map origin choices. The QR screen has a camera placeholder and a simulation button. The map choice opens the existing floor view in a separate selection mode, initially on the second floor. Its aula 2.7 polygon is provisional and appears only in this mode; the precise classroom geometry remains unknown. Only aula 2.7 opens an origin confirmation. `InsideView` owns floor-map presentation, informational panels and generic selection feedback; `OriginMapPage` supplies the provisional classroom zone and owns its confirmation. The standalone Explore map opens location information from markers or polygons. `OrientationPage` remains in the repository but is not the Home entry. Camera and QR data remain simulated. Check the code for the current state as work progresses.
+“No” on (4) opens (5), with QR and map origin choices. The orientation QR screen still has a camera placeholder and a simulation button; it does not use the real scanner from TUI sign-in. The map choice opens the existing floor view in a separate selection mode, initially on the second floor. Its aula 2.7 polygon is provisional and appears only in this mode; the precise classroom geometry remains unknown. Only aula 2.7 opens an origin confirmation. `InsideView` owns floor-map presentation, informational panels and generic selection feedback; `OriginMapPage` supplies the provisional classroom zone and owns its confirmation. The standalone Explore map opens location information from markers or polygons. Home lives in `ui/home/widgets/schedule_screen.dart`; the former `OrientationPage` and calendar schedule screen are removed. Check the code for the current state as work progresses.

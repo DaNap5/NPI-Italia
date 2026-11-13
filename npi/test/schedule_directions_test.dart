@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:npi/data/repositories/location_repository.dart';
-import 'package:npi/ui/calendar/view_models/schedule_controller.dart';
-import 'package:npi/ui/calendar/widgets/schedule_screen.dart';
-import 'package:npi/ui/calendar/widgets/schedule_card.dart';
+import 'package:npi/ui/home/view_models/schedule_controller.dart';
+import 'package:npi/ui/home/widgets/schedule_screen.dart';
+import 'package:npi/ui/home/widgets/schedule_card.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
 
 import 'support/fake_location_repository.dart';

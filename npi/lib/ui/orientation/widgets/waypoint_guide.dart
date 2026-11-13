@@ -153,100 +153,96 @@ class WaypointGuide extends StatelessWidget {
     final next = hasNext ? waypoints[currentIndex + 1] : null;
 
     return LayoutBuilder(
-      builder: (context, _) => Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              key: ValueKey('guide-step-$currentIndex'),
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  flex: hasNext ? 5 : 6,
-                  child: _waypointImage(
-                    context,
-                    current,
-                    height: double.infinity,
-                    showArrow: hasNext,
-                    key: const ValueKey('current-waypoint-image'),
-                    interactive: false,
-                  ),
-                ),
-                if (automaticValidation) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      locationUnavailable
-                          ? 'Navegación manual'
-                          : distanceMeters == null
-                          ? 'Calculando distancia...'
-                          : waypointReached
-                          ? 'Has llegado a ${trackedWaypointName ?? "tu destino"}'
-                          : '${distanceMeters!.toStringAsFixed(0)} m hasta '
-                              '${trackedWaypointName ?? "el siguiente punto"}',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-                if (next != null) ...[
-                  Text(
-                    'Siguiente punto: ${next.name}',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: _waypointImage(
-                      context,
-                      next,
-                      height: double.infinity,
-                      showArrow: false,
-                      key: const ValueKey('next-waypoint-image'),
-                      interactive: true,
-                    ),
-                  ),
-                ] else ...[
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          const Text('Has llegado a tu destino'),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            onPressed: onHome,
-                            child: const Text('Volver a pantalla de inicio'),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                NavigationControls(
-                  hasPrevious: hasPrevious,
-                  hasNext: hasNext,
-                  onPrevious: onPrevious,
-                  onNext: onNext,
-                  automaticValidation: automaticValidation,
-                  waypointReached: waypointReached,
-                  locationUnavailable: locationUnavailable,
-                ),
-              ],
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          key: ValueKey('guide-step-$currentIndex'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: hasNext ? 5 : 6,
+              child: _waypointImage(
+                context,
+                current,
+                height: double.infinity,
+                showArrow: hasNext || current.id == 'auxiliary_door',
+                key: const ValueKey('current-waypoint-image'),
+                interactive: false,
+              ),
             ),
-          ),
-        ],
+            if (automaticValidation) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  locationUnavailable
+                      ? 'Navegación manual'
+                      : distanceMeters == null
+                      ? 'Calculando distancia...'
+                      : waypointReached
+                      ? 'Has llegado a ${trackedWaypointName ?? "tu destino"}'
+                      : '${distanceMeters!.toStringAsFixed(0)} m hasta '
+                          '${trackedWaypointName ?? "el siguiente punto"}',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+            if (next != null) ...[
+              Text(
+                'Siguiente punto: ${next.name}',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Expanded(
+                flex: 2,
+                child: _waypointImage(
+                  context,
+                  next,
+                  height: double.infinity,
+                  showArrow: false,
+                  key: const ValueKey('next-waypoint-image'),
+                  interactive: true,
+                ),
+              ),
+            ] else ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('Has llegado a tu destino'),
+                      const SizedBox(height: 12),
+                      OutlinedButton(
+                        onPressed: onHome,
+                        child: const Text('Volver a pantalla de inicio'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            NavigationControls(
+              hasPrevious: hasPrevious,
+              hasNext: hasNext,
+              onPrevious: onPrevious,
+              onNext: onNext,
+              automaticValidation: automaticValidation,
+              waypointReached: waypointReached,
+              locationUnavailable: locationUnavailable,
+            ),
+          ],
+        ),
       ),
     );
   }
