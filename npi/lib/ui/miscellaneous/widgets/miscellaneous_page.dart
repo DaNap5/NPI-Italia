@@ -112,12 +112,11 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
                       )
                     : GridView.builder(
                         itemCount: opciones.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 15,
                           mainAxisSpacing: 15,
-                          childAspectRatio: 1.05,
+                          childAspectRatio: 0.95, // A mayor número, más bajo será el botón
                         ),
                         itemBuilder: (context, index) {
                           final service = opciones[index];
