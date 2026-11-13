@@ -20,6 +20,8 @@ enum DirectionsDestination { facultyEntrance, auxiliaryBuilding }
 enum DirectionsRoute { indoor, outdoor, combined }
 
 class DirectionsFlowViewModel extends ChangeNotifier {
+  DirectionsFlowViewModel({DirectionsDestination? initialDestination})
+    : _destination = initialDestination;
   static const indoorWaypoints = <Waypoint>[
     Waypoint(
       id: 'door_2_7',
