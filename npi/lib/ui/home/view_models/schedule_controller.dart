@@ -261,7 +261,7 @@ class ScheduleController extends ChangeNotifier {
       time: '$hour:$minute',
       title: '${event.emoji} ${event.title}',
       subtitle: '${event.location} ($day/$month)',
-      location: event.location,
+      location: ScheduleItem.facultyEntranceLocation,
       isEvent: true,
       isSavedEvent: true,
     );
