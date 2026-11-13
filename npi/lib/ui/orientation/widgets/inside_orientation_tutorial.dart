@@ -17,19 +17,24 @@ class InsideOrientationTutorial extends StatefulWidget {
 
 class _InsideOrientationTutorialState
     extends State<InsideOrientationTutorial> {
-    int _currentStep = 0;
+  int _currentStep = 0;
 
-    @override
-    void initState() {
-      super.initState();
-      widget.viewModel.setTutorialOpen(true);
-    }
+  static const _flipUpImage =
+      'assets/floor_movement_gesture_tutorial/flip_up.jpg';
+  static const _flipDownImage =
+      'assets/floor_movement_gesture_tutorial/flip_down.jpg';
 
-    @override
-    void dispose() {
-      widget.viewModel.setTutorialOpen(false);
-      super.dispose();
-    }
+  @override
+  void initState() {
+    super.initState();
+    widget.viewModel.setTutorialOpen(true);
+  }
+
+  @override
+  void dispose() {
+    widget.viewModel.setTutorialOpen(false);
+    super.dispose();
+  }
 
   static const _steps = [
     (
@@ -37,6 +42,7 @@ class _InsideOrientationTutorialState
       description:
           'Para subir una planta, inclina el teléfono hacia atrás '
           'con un movimiento firme y controlado.',
+      imageAsset: _flipUpImage,
       icon: Icons.keyboard_double_arrow_up,
     ),
     (
@@ -44,6 +50,7 @@ class _InsideOrientationTutorialState
       description:
           'Para bajar una planta, inclina el teléfono hacia delante '
           'con un movimiento firme y controlado.',
+      imageAsset: _flipDownImage,
       icon: Icons.keyboard_double_arrow_down,
     ),
     (
@@ -51,6 +58,7 @@ class _InsideOrientationTutorialState
       description:
           'Antes de empezar, vamos a calibrar los sensores de tu teléfono '
           'para adaptar la detección de movimientos a tu forma de utilizarlo.',
+      imageAsset: null,
       icon: Icons.phone_android,
     ),
   ];
@@ -81,6 +89,27 @@ class _InsideOrientationTutorialState
     widget.viewModel.startCalibration();
   }
 
+  Widget _buildVisualIndicator(
+    ThemeData theme, {
+    String? imageAsset,
+    required IconData fallbackIcon,
+    Color? iconColor,
+  }) {
+    if (imageAsset != null) {
+      return Image.asset(
+        imageAsset,
+        height: 150,
+        fit: BoxFit.contain,
+      );
+    }
+
+    return Icon(
+      fallbackIcon,
+      size: 76,
+      color: iconColor ?? theme.colorScheme.primary,
+    );
+  }
+
   Widget _buildCalibrationContent(
     BuildContext context,
     InsideViewModel viewModel,
@@ -94,6 +123,7 @@ class _InsideOrientationTutorialState
         return _buildGestureStage(
           context,
           viewModel: viewModel,
+          imageAsset: _flipUpImage,
           icon: Icons.keyboard_double_arrow_up,
           title: 'Calibrar subida',
           description:
@@ -106,6 +136,7 @@ class _InsideOrientationTutorialState
         return _buildGestureStage(
           context,
           viewModel: viewModel,
+          imageAsset: _flipDownImage,
           icon: Icons.keyboard_double_arrow_down,
           title: 'Calibrar bajada',
           description:
@@ -195,6 +226,7 @@ class _InsideOrientationTutorialState
   Widget _buildGestureStage(
     BuildContext context, {
     required InsideViewModel viewModel,
+    required String imageAsset,
     required IconData icon,
     required String title,
     required String description,
@@ -219,10 +251,11 @@ class _InsideOrientationTutorialState
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 76,
-          color: viewModel.isCapturingGesture
+        _buildVisualIndicator(
+          theme,
+          imageAsset: imageAsset,
+          fallbackIcon: icon,
+          iconColor: viewModel.isCapturingGesture
               ? theme.colorScheme.tertiary
               : theme.colorScheme.primary,
         ),
@@ -386,10 +419,10 @@ class _InsideOrientationTutorialState
           child: Column(
             key: ValueKey(_currentStep),
             children: [
-              Icon(
-                step.icon,
-                size: 76,
-                color: theme.colorScheme.primary,
+              _buildVisualIndicator(
+                theme,
+                imageAsset: step.imageAsset,
+                fallbackIcon: step.icon,
               ),
               const SizedBox(height: 20),
               Text(

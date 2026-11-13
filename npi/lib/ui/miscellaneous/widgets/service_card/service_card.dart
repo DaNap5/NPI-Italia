@@ -21,34 +21,36 @@ class ServiceCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+        // En ServiceCard:
+child: Padding(
+  padding: const EdgeInsets.all(8),
+  child: Column(
+    mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // ICONO
               Container(
-                width: 50,
-                height: 50,
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: Icon(
                   service.icono,
-                  size: 32,
+                  size: 24,
                   color: service.color,
                 ),
               ),
 
-              const SizedBox(height: 15),
+              const SizedBox(height: 8),
 
               // TÍTULO
               Text(
                 service.titulo,
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
