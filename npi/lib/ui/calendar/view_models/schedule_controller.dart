@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+import 'package:npi/data/repositories/events_repository.dart';
 import 'package:npi/data/repositories/user/user_repository.dart';
+import 'package:npi/domain/models/event.dart';
 
 class ScheduleItem {
   static const facultyEntranceLocation = 'Entrada principal';
@@ -23,19 +25,33 @@ class ScheduleItem {
 
 class ScheduleController extends ChangeNotifier {
   final UserRepository _userRepository;
+  final EventsRepository _eventsRepository;
+
   bool _isRegistered = false;
   String? _username;
   String _selectedDay = 'M';
   List<ScheduleItem> _items = [];
+  List<Event> _userEvents = [];
   bool _isLoading = false;
 
-  ScheduleController({UserRepository? userRepository, String? initialUsername})
-    : _userRepository = userRepository ?? UserRepository() {
+  ScheduleController({
+    UserRepository? userRepository,
+    EventsRepository? eventsRepository,
+    String? initialUsername,
+  })  : _userRepository = userRepository ?? UserRepository(),
+        _eventsRepository = eventsRepository ?? const EventsRepository() {
+    _userRepository.addListener(loadSchedule);
     if (initialUsername != null && initialUsername.isNotEmpty) {
       _username = initialUsername;
       _isRegistered = true;
     }
     loadSchedule();
+  }
+
+  @override
+  void dispose() {
+    _userRepository.removeListener(loadSchedule);
+    super.dispose();
   }
 
   bool get isRegistered => _isRegistered;
@@ -55,6 +71,7 @@ class ScheduleController extends ChangeNotifier {
       await _userRepository.logout();
       _username = null;
       _isRegistered = false;
+      _userEvents = [];
       loadSchedule();
       return true;
     } catch (e) {
@@ -65,24 +82,67 @@ class ScheduleController extends ChangeNotifier {
 
   void selectDay(String day) {
     _selectedDay = day;
-    loadSchedule();
+    _items = getItemsForDay(_selectedDay);
+    notifyListeners();
   }
 
-  void loadSchedule() {
+  Future<void> loadSchedule() async {
     _isLoading = true;
     notifyListeners();
 
-    _items = getItemsForDay(_selectedDay);
+    await _loadUserEvents();
 
+    _items = getItemsForDay(_selectedDay);
     _isLoading = false;
     notifyListeners();
+  }
+
+  Future<void> removeUserEvent(String eventId) async {
+    if (!_isRegistered || _username == null || _username!.isEmpty) return;
+
+    try {
+      await _userRepository.removeUserEvent(_username!, eventId);
+      await loadSchedule();
+    } catch (e) {
+      debugPrint('Error al eliminar evento del usuario: $e');
+    }
+  }
+
+  Future<void> _loadUserEvents() async {
+    if (!_isRegistered || _username == null || _username!.isEmpty) {
+      _userEvents = [];
+      return;
+    }
+
+    try {
+      // Si getUserEventIDs devuelve Future<List<String>>, añade 'await' delante:
+      final eventIdList = await _userRepository.getUserEventIDs(_username!);
+      var firstFourIds = eventIdList?.take(4);
+
+      firstFourIds??=[];
+
+      final List<Event> loadedEvents = [];
+      for (final id in firstFourIds) {
+        final event = await _eventsRepository.getEventById(id);
+        if (event != null) {
+          loadedEvents.add(event);
+        }
+      }
+      _userEvents = loadedEvents;
+    } catch (e) {
+      debugPrint('Error cargando eventos del usuario: $e');
+      _userEvents = [];
+    }
   }
 
   List<ScheduleItem> getItemsForDay(String day) {
     if (!_isRegistered) {
       return _getEventsForDay(day);
     }
-    return [..._getClassesForDay(day), ..._getEventsForDay(day)];
+    return [
+      ..._getClassesForDay(day),
+      ..._getUserEventsForDay(day),
+    ];
   }
 
   List<ScheduleItem> _getClassesForDay(String day) {
@@ -159,6 +219,41 @@ class ScheduleController extends ChangeNotifier {
       default:
         return const [];
     }
+  }
+
+  List<ScheduleItem> _getUserEventsForDay(String day) {
+    final List<Event> selectedEvents = [];
+
+    switch (day) {
+      case 'L':
+        if (_userEvents.isNotEmpty) selectedEvents.add(_userEvents[0]);
+        break;
+      case 'X':
+        if (_userEvents.length > 1) selectedEvents.add(_userEvents[1]);
+        if (_userEvents.length > 2) selectedEvents.add(_userEvents[2]);
+        break;
+      case 'J':
+        if (_userEvents.length > 3) selectedEvents.add(_userEvents[3]);
+        break;
+    }
+
+    return selectedEvents.map(_mapEventToScheduleItem).toList();
+  }
+
+  ScheduleItem _mapEventToScheduleItem(Event event) {
+    final hour = event.date.hour.toString().padLeft(2, '0');
+    final minute = event.date.minute.toString().padLeft(2, '0');
+    final day = event.date.day.toString().padLeft(2, '0');
+    final month = event.date.month.toString().padLeft(2, '0');
+
+    return ScheduleItem(
+      id: event.id,
+      time: '$hour:$minute',
+      title: '${event.emoji} ${event.title}',
+      subtitle: '${event.location} ($day/$month)',
+      location: event.location,
+      isEvent: true,
+    );
   }
 
   List<ScheduleItem> _getEventsForDay(String day) {

@@ -6,12 +6,14 @@ class ScheduleCard extends StatelessWidget {
   final ScheduleItem item;
   final bool isDetailView;
   final ValueChanged<ScheduleItem>? onTap;
+  final ValueChanged<ScheduleItem>? onLongPress;
 
   const ScheduleCard({
     super.key,
     required this.item,
     this.isDetailView = false,
     this.onTap,
+    this.onLongPress,
   });
 
   @override
@@ -31,6 +33,7 @@ class ScheduleCard extends StatelessWidget {
           ),
           child: InkWell(
             onTap: isDetailView && onTap != null ? () => onTap!(item) : null,
+            onLongPress: onLongPress != null ? () => onLongPress!(item) : null,
             borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: const EdgeInsets.all(12),

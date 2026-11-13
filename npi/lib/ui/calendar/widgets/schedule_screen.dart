@@ -123,6 +123,36 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
+  Future<void> _handleScheduleItemLongPress(ScheduleItem item) async {
+    if (!item.isEvent || !widget.controller.isRegistered) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar evento'),
+        content: Text('¿Quieres quitar "${item.title}" de tu horario?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true || !mounted) return;
+    await widget.controller.removeUserEvent(item.id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Evento "${item.title}" eliminado del horario')),
+    );
+  }
+
   Future<void> _handleAuthButtonPressed() async {
     if (widget.controller.isRegistered) {
       final success = await widget.controller.logout();
@@ -200,6 +230,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             isDetailView: false,
                             onDaySelected: _scrollToDay,
                             onItemTap: _handleScheduleItemTap,
+                            onItemLongPress: _handleScheduleItemLongPress,
                           ),
                         ] else ...[
                           ...['L', 'M', 'X', 'J', 'V'].map((day) {
@@ -214,6 +245,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                 isDetailView: true,
                                 onDaySelected: _scrollToDay,
                                 onItemTap: _handleScheduleItemTap,
+                                onItemLongPress: _handleScheduleItemLongPress,
                               ),
                             );
                           }),
@@ -273,8 +305,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                             icon: Icons.diamond_outlined,
                             label: 'Explorar eventos',
                             color: Colors.purple.shade600,
-                            onTap: () {
-                              Navigator.push(
+                            onTap: () async {
+                              await Navigator.push(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) => EventsMainPage(
@@ -282,6 +314,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
                                   ),
                                 ),
                               );
+                              if (!mounted) return;
+                              await widget.controller.loadSchedule();
                             },
                           ),
                           const SizedBox(height: 10),

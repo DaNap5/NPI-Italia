@@ -106,7 +106,6 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 32),
 
                 ModulesButton(username: username),
-
                 // LAST COMPONENT
                 if (!isLoggedIn)
                   const UnregisteredButtons(),

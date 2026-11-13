@@ -1,9 +1,8 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:npi/domain/models/event.dart';
-
-mixin UserEvents {
+mixin UserEvents on ChangeNotifier {
   static const String _userEventKey = "user_events";
   static const String _discardedEventKey = "discarded_events";
 
@@ -26,6 +25,7 @@ mixin UserEvents {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userEventKey, jsonEncode(events));
+    notifyListeners();
   }
 
   Future<void> removeUserEvent(String username, String eventID) async {
@@ -37,6 +37,7 @@ mixin UserEvents {
 
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_userEventKey, jsonEncode(events));
+    notifyListeners();
   }
 
   Future<Map<String,List<String>>> _getAllUserEvents() async {
@@ -104,6 +105,6 @@ mixin UserEvents {
     discardedEvents[username]?.clear();
     await prefs.setString(_userEventKey,jsonEncode(userEvents));
     await prefs.setString(_discardedEventKey, jsonEncode(discardedEvents));
-
+    notifyListeners();
   }
 }
