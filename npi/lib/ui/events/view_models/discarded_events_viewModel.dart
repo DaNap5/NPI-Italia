@@ -31,7 +31,8 @@ class DiscardedEventsViewmodel with ChangeNotifier implements EventsViewModel{
       final loadedEvents = await _eventsRepository.getEvents();
       var _userRepository = UserRepository();
       var username = await _userRepository.getUserSession();
-      final user = await _userRepository.obtainUserPerUsername(username!);
+      username??="__unregistered__";
+      final user = await _userRepository.obtainUserPerUsername(username);
 
       List<Event> filteredEvents=[];
       List<String>? discardedEventIDs = await _userRepository.getDiscardedEventIDs(username);
@@ -62,6 +63,7 @@ class DiscardedEventsViewmodel with ChangeNotifier implements EventsViewModel{
       );
       
     } catch (error) {
+      debugPrint(error.toString());
       _error = error;
     } finally {
       _isLoading = false;

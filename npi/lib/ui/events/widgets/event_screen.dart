@@ -1,4 +1,3 @@
-// Creates the events page
 import 'package:flutter/material.dart';
 import 'package:npi/ui/events/widgets/core/events_list.dart';
 import 'package:npi/ui/events/widgets/discarded_events/event_recovery_tab.dart';
@@ -74,8 +73,6 @@ class _EventsMainPageState extends State<EventsMainPage>
           );
         }
 
-        // Parche: Guardamos el estado actual y lo volvemos false para el próximo build. 
-        // Así evitamos que la app entre en un bucle infinito de tutoriales al reconstruirse el widget.
         final currentStartTutorial = _startTutorial;
         if (_startTutorial) {
           WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -44,12 +44,13 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
     try {
 
       final loadedEvents = await _eventsRepository.getEvents();
-      final username = await UserRepository().getUserSession(); 
+      var username = await UserRepository().getUserSession(); 
 
       List<Event> filteredEvents=[];
       List<String>? discardedEventIDs=[];
       List<String>? savedEventIDs=[];
       List<EventCategory> preferredCategories=[];
+      username??="__unregistered__";
       if (username != null && username.trim().isEmpty == false) {
         discardedEventIDs = await _userRepository.getDiscardedEventIDs(username);
         savedEventIDs = await _userRepository.getUserEventIDs(username);
@@ -112,6 +113,7 @@ class DiscoverEventsViewModel with ChangeNotifier implements EventsViewModel{
 
   void discardEvent(Event event) async {
     String? user = await _userRepository.getUserSession();
+    user??="__unregistered__";
     if(user != null && user.trim().isNotEmpty){
       _userRepository.discardEvent(user,event.id);
     }
