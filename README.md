@@ -25,15 +25,21 @@ The root `.fvmrc` selects the `stable` channel, rather than an exact Flutter ver
 
 ## Repository map
 
-This is the current layout. The [agreed architecture](npi/doc/ARCHITECTURE.md) describes the target feature layout; the [refactor plan](npi/doc/REFACTOR_PLAN.md) divides its migration into assignable work packages.
+The [architecture guide](npi/doc/ARCHITECTURE.md) describes the implemented responsibilities and contracts; the [refactor plan](npi/doc/REFACTOR_PLAN.md) records the migration and validation status.
 
 ```text
 npi/
   lib/
-    main.dart       Application startup and session restoration
-    ui/             Screens, widgets and viewmodels grouped by feature
-    data/           Repositories and platform services
-    domain/         Shared models and space for complex domain logic
+    main.dart       Application entry point
+    app.dart        Shared dependencies, session restoration and initial screen
+    auth/           Mock sign-in and shared SessionState
+    home/           Schedule and saved events
+    events/         Catalogue, discovery and discarded-event recovery
+    orientation/    Maps, directions and LocationClient
+    qr/             Shared camera screen
+    miscellaneous/  Faculty service catalogue
+    storage/        Concrete LocalStore for existing preferences
+    input/          Mobile motion capture and gesture recognition
   assets/           Bundled event CSV files
   test/             Logic and widget tests
   doc/              Project documentation
@@ -41,7 +47,8 @@ npi/
 
 ## Documentation
 
+- [Guía de arquitectura para el equipo: organización, responsabilidades y ejemplos de uso](npi/doc/GUIA_ARQUITECTURA.md) — explicación práctica en español.
 - [Agreed architecture and implementation contracts](npi/doc/ARCHITECTURE.md)
 - [Refactor packages, dependencies and validation](npi/doc/REFACTOR_PLAN.md)
 
-The guides describe the agreed destination. Check the current code and validation results before treating a refactor package as implemented.
+The app shares one LocalStore, EventCatalog and SessionState through constructors. Screens own their viewmodels and temporary device resources. There is no global repository/service/domain hierarchy. Android camera, GPS and motion behavior still require device validation after the refactor.
