@@ -1,28 +1,28 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/ui/auth/login/widgets/login_page.dart';
-import 'package:npi/ui/auth/selection/view_models/auth_selection_view_model.dart';
+import 'package:npi/ui/auth/sign_in/view_models/sign_in_view_model.dart';
 import 'package:npi/ui/home/view_models/schedule_controller.dart';
 import 'package:npi/ui/home/widgets/schedule_screen.dart';
 import 'package:npi/ui/qr/widgets/qr_scanner_screen.dart';
 
-class AuthSelectionScreen extends StatefulWidget {
+class SignInScreen extends StatefulWidget {
   final Future<String?> Function(BuildContext context)? scanQr;
 
-  const AuthSelectionScreen({super.key, this.scanQr});
+  const SignInScreen({super.key, this.scanQr});
 
   @override
-  State<AuthSelectionScreen> createState() => _AuthSelectionScreenState();
+  State<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
-  late final AuthSelectionViewModel _viewModel;
+class _SignInScreenState extends State<SignInScreen> {
+  late final SignInViewModel _viewModel;
   bool _isScanning = false;
 
   @override
   void initState() {
     super.initState();
-    _viewModel = AuthSelectionViewModel();
+    _viewModel = SignInViewModel();
   }
 
   @override

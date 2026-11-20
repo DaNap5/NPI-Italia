@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:npi/ui/auth/language/view_models/language_selection_view_model.dart';
-import 'package:npi/ui/auth/selection/widgets/auth_selection_screen.dart';
+import 'package:npi/ui/auth/sign_in/widgets/sign_in_screen.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
   const LanguageSelectionScreen({super.key});
@@ -51,7 +51,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
-        builder: (context) => const AuthSelectionScreen(),
+        builder: (context) => const SignInScreen(),
       ),
     );
   }

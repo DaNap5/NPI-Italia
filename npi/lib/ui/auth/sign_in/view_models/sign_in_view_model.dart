@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 
 import 'package:npi/data/repositories/user/user_repository.dart';
 
-class AuthSelectionViewModel extends ChangeNotifier {
+class SignInViewModel extends ChangeNotifier {
   final UserRepository _userRepository;
 
-  AuthSelectionViewModel({UserRepository? userRepository})
+  SignInViewModel({UserRepository? userRepository})
     : _userRepository = userRepository ?? UserRepository();
 
   bool _isLoading = false;
