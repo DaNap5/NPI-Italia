@@ -1,6 +1,8 @@
 # Architecture agreed for the refactor
 
-Agreed on 2026-11-20. This is the target architecture, not a claim that the current code implements it. See [the migration tasks](REFACTOR_PLAN.md) for scope, ownership and acceptance checks.
+Agreed on 2026-11-20. Implemented in the Android application; native device validation remains pending. See [the migration tasks](REFACTOR_PLAN.md) for scope, ownership and acceptance checks.
+
+For an introduction in Spanish with a project walkthrough and practical examples, start with [the team guide](GUIA_ARQUITECTURA.md).
 
 ## Purpose and limits
 
@@ -20,8 +22,8 @@ The following decisions are agreed:
 
 ```text
 lib/
-  main.dart                         Startup and root dependency construction
-  app.dart                          App widget, initial screen and route composition
+  main.dart                         Application entry point
+  app.dart                          Shared dependencies, restoration and initial screen
   auth/
     session_state.dart              Shared current session
     language_selection_screen.dart
@@ -42,7 +44,6 @@ lib/
     events_screen.dart
     events_view_model.dart          Concrete owner of visible discovery state
     discarded_events_screen.dart
-    discarded_events_view_model.dart
     swipe_deck_view_model.dart      Touch/animation state, not sensor recognition
     widgets/
   orientation/
@@ -155,7 +156,7 @@ Restore before showing session-dependent Home/events. A saved identity must surv
 
 `EventCatalog.loadEvents()` returns `Future<List<Event>>` by parsing the existing bundled CSV. Cache the loaded catalogue and reuse an in-flight load so cards/Home do not independently reread and parse the entire file. Failed loads must remain retryable. No interface, datasource or second implementation is required.
 
-Each events screen has one concrete viewmodel for its visible list. Discovery controls and cards use that same owner; the swipe viewmodel may separately own animation/touch state. The discarded screen may have its own viewmodel because it is a separate flow. A common abstract viewmodel solely for rendering a list is unnecessary: pass `events`, flags and callbacks to list/card widgets.
+Each events screen has one concrete viewmodel for its visible list. Discovery controls and cards use that same owner; the swipe viewmodel may separately own animation/touch state. The discarded screen owns a separate EventsViewModel instance with `discardedOnly: true`; the same concrete implementation handles filtering and mutations without a parallel class. A common abstract viewmodel solely for rendering a list is unnecessary: pass `events`, flags and callbacks to list/card widgets.
 
 Await persistence before confirming save/discard/reset. During the mutation, prevent repeated gestures/buttons from committing the same action. Update/reload the visible list explicitly on success; retain it and expose an error on failure. Keep current ordering, future-event filters, category preferences, guest restrictions and the four-saved-event Home limit. Remove duplicate IDs when interpreting existing collections.
 

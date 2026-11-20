@@ -1,16 +1,14 @@
 # Refactor work packages
 
-Prepared on 2026-11-20 against branch `refactor-pre-PC`. No Jira issue or person has been assigned. These are assignable work packages, not instructions to start every change immediately. The [architecture guide](ARCHITECTURE.md) defines the destination and contracts.
+Prepared on 2026-11-20 against branch `refactor-pre-PC`. No Jira issue or person has been assigned. These work packages record the agreed migration scope. The [architecture guide](ARCHITECTURE.md) defines the destination and contracts.
 
-## Baseline and coordination
+## Implementation status
 
-The working tree already contains QR simplification, removal of disconnected/detail/sharing code, dependency cleanup and the user's `.gitignore` edit. Establish a shared baseline containing the reviewed changes before distributing branches; do not discard or overwrite them. Inspect the current branch and status before Git operations. Do not commit, push or open tickets merely because this plan exists.
+R0–R6 have been implemented on `refactor-pre-PC` in the current working tree. No commit, ticket or NPI-PC repository was created. The package descriptions below retain the original scope and acceptance criteria for review.
 
-Last implementation checks before this documentation task: four QR tests passed; full analysis reported 21 pre-existing warnings/info and no compilation errors. Device behavior remains unverified. This is a baseline, not a test result for future changes.
+The old global `ui`, `data` and `domain` trees and forwarding repository/service chains are removed. Screens use explicitly injected shared LocalStore/EventCatalog/SessionState instances. Input recognition is isolated from feature decisions. The discarded list owns a separate EventsViewModel instance configured with `discardedOnly`, avoiding a duplicate class. Existing preference keys and bundled content are retained; unused account/password code and bcrypt are removed.
 
-Assign one integrator to own root composition, README/guide updates, dependency manifests and cross-feature import edits. Feature owners coordinate changes to these files rather than editing them independently. A work package can be performed by a person or later assigned coding task; this document does not assume team size or authorize parallel agents.
-
-Use one focused branch/PR per package, following current team conventions. Each handoff states the base revision, changed public APIs, pending integration edits, checks actually run and device checks still needed. Keep intermediate changes compiling. A temporary compatibility wrapper may remain only with a named consuming package and removal in R6; it is not the target architecture.
+Automated validation covers storage/session failures and concurrency, startup/auth, catalogue caching and mutations, stale requests, directions and motion algorithms, and manual event discovery/recovery/reset without sensors. Final checks on 2026-11-20: `fvm flutter analyze` reports no issues; `fvm flutter test` passes all 24 tests. Formatting and obsolete-reference/whitespace checks pass. Android camera, permissions, GPS accuracy/fallback, calibration, gestures and background/resume remain unverified. Run `fvm flutter run -d <android-device-id>` locally for these checks; no APK build was run in Codex.
 
 ## Sequence and assignment
 
