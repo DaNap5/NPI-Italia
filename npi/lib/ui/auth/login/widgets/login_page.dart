@@ -61,15 +61,6 @@ class _LoginPageState extends State<LoginPage> {
         );
         break;
 
-      case LoginResult.invalidCredentials:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Correo institucional o contraseña incorrectos.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        break;
-
       case LoginResult.error:
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(

@@ -2,18 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import 'package:npi/data/repositories/user/user_repository.dart';
 
-enum LoginResult {
-  success,
-  invalidCredentials,
-  error,
-}
+enum LoginResult { success, error }
 
 class LoginViewModel extends ChangeNotifier {
   final UserRepository _userRepository;
 
-  LoginViewModel({
-    UserRepository? userRepository,
-  })  : _userRepository = userRepository ?? UserRepository();
+  LoginViewModel({UserRepository? userRepository})
+    : _userRepository = userRepository ?? UserRepository();
 
   bool _isLoading = false;
 

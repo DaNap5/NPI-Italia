@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+
 import '../../../data/repositories/qr_scanning_repository.dart';
 import '../../../data/services/qr_scanning_service.dart';
 import '../view_models/qr_scanner_viewmodel.dart';
@@ -11,7 +12,8 @@ class QrScannerScreen extends StatefulWidget {
   State<QrScannerScreen> createState() => _QrScannerScreenState();
 }
 
-class _QrScannerScreenState extends State<QrScannerScreen> with WidgetsBindingObserver {
+class _QrScannerScreenState extends State<QrScannerScreen>
+    with WidgetsBindingObserver {
   late final QrScannerViewModel _viewModel;
 
   @override
@@ -83,46 +85,49 @@ class _QrScannerScreenState extends State<QrScannerScreen> with WidgetsBindingOb
           ),
           body: switch (currentState) {
             QrScannerInitializing() => const Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
             QrScannerScanning() || QrScannerSuccess() => LayoutBuilder(
-                builder: (context, constraints) {
-                  final double scanAreaSize = constraints.maxWidth * 0.7;
-                  final Rect scanWindow = Rect.fromCenter(
-                    center: Offset(constraints.maxWidth / 2, constraints.maxHeight / 2),
-                    width: scanAreaSize,
-                    height: scanAreaSize,
-                  );
+              builder: (context, constraints) {
+                final double scanAreaSize = constraints.maxWidth * 0.7;
+                final Rect scanWindow = Rect.fromCenter(
+                  center: Offset(
+                    constraints.maxWidth / 2,
+                    constraints.maxHeight / 2,
+                  ),
+                  width: scanAreaSize,
+                  height: scanAreaSize,
+                );
 
-                  return Stack(
-                    children: [
-                      MobileScanner(
-                        controller: _viewModel.cameraController,
-                        scanWindow: scanWindow,
-                        onDetect: _viewModel.onDetect,
-                      ),
-                      CustomPaint(
-                        size: Size(constraints.maxWidth, constraints.maxHeight),
-                        painter: _ScannerOverlayPainter(scanWindow: scanWindow),
-                      ),
-                      Positioned(
-                        top: scanWindow.bottom + 24,
-                        left: 0,
-                        right: 0,
-                        child: const Text(
-                          'Coloca el código QR dentro del recuadro',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w500,
-                          ),
+                return Stack(
+                  children: [
+                    MobileScanner(
+                      controller: _viewModel.cameraController,
+                      scanWindow: scanWindow,
+                      onDetect: _viewModel.onDetect,
+                    ),
+                    CustomPaint(
+                      size: Size(constraints.maxWidth, constraints.maxHeight),
+                      painter: _ScannerOverlayPainter(scanWindow: scanWindow),
+                    ),
+                    Positioned(
+                      top: scanWindow.bottom + 24,
+                      left: 0,
+                      right: 0,
+                      child: const Text(
+                        'Coloca el código QR dentro del recuadro',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                    ],
-                  );
-                },
-              ),
+                    ),
+                  ],
+                );
+              },
+            ),
           },
         );
       },
@@ -137,11 +142,18 @@ class _ScannerOverlayPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final backgroundPath = Path()..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+    final backgroundPath = Path()
+      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height));
     final cutoutPath = Path()
-      ..addRRect(RRect.fromRectAndRadius(scanWindow, const Radius.circular(16)));
+      ..addRRect(
+        RRect.fromRectAndRadius(scanWindow, const Radius.circular(16)),
+      );
 
-    final overlayPath = Path.combine(PathOperation.difference, backgroundPath, cutoutPath);
+    final overlayPath = Path.combine(
+      PathOperation.difference,
+      backgroundPath,
+      cutoutPath,
+    );
 
     final backgroundPaint = Paint()
       ..color = Colors.black.withOpacity(0.6)

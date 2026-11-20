@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:npi/ui/auth/language/view_models/language_selection_view_model.dart';
-import 'package:npi/ui/auth/language/widgets/language_list_item.dart';
 import 'package:npi/ui/auth/selection/widgets/auth_selection_screen.dart';
 
 class LanguageSelectionScreen extends StatefulWidget {
@@ -86,7 +85,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     children: [
                       for (final language in _viewModel.languages) ...[
-                        LanguageListItem(
+                        _LanguageListItem(
                           languageName: language,
                           isEnabled: LanguageSelectionViewModel
                               .supportedLanguages
@@ -104,6 +103,49 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+class _LanguageListItem extends StatelessWidget {
+  const _LanguageListItem({
+    required this.languageName,
+    required this.isEnabled,
+    required this.onTap,
+  });
+
+  final String languageName;
+  final bool isEnabled;
+  final VoidCallback onTap;
+
+  String get _flag => switch (languageName) {
+    'Español' => '🇪🇸',
+    'Italiano' => '🇮🇹',
+    'Inglés' => '🇬🇧',
+    _ => '🏳️',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+
+    return ListTile(
+      onTap: onTap,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 24.0,
+        vertical: 8.0,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
+      tileColor: isEnabled ? const Color(0xFF0D47A1) : const Color(0xFFBBDEFB),
+      leading: Text(_flag, style: const TextStyle(fontSize: 28)),
+      title: Text(
+        languageName,
+        style: textTheme.bodyLarge?.copyWith(
+          fontWeight: isEnabled ? FontWeight.bold : FontWeight.normal,
+          color: isEnabled ? Colors.white : const Color(0xFF0D47A1),
+        ),
+      ),
     );
   }
 }

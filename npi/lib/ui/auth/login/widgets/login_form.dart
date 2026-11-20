@@ -40,7 +40,7 @@ class LoginForm extends StatelessWidget {
             textInputAction: TextInputAction.next,
             decoration: const InputDecoration(
               labelText: 'Correo institucional',
-              hintText: 'e.nomestudiante@go.ugr.es',
+              hintText: 'e.nombrestudiante@go.ugr.es',
               border: OutlineInputBorder(),
               prefixIcon: Icon(Icons.email),
             ),
@@ -50,7 +50,7 @@ class LoginForm extends StatelessWidget {
                 return 'Introduce tu correo institucional';
               }
               if (!_studentEmailPattern.hasMatch(email)) {
-                return 'Usa el formato e.nomestudiante@go.ugr.es';
+                return 'Usa el formato e.nombrestudiante@go.ugr.es';
               }
 
               return null;
