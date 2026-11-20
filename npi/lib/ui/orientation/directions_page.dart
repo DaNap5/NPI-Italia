@@ -130,9 +130,9 @@ class _DirectionsPageState extends State<DirectionsPage> {
   }
 
   Future<void> _openQrScanner() async {
-    final result = await Navigator.of(
-      context,
-    ).push<Object?>(MaterialPageRoute(builder: (_) => const QrScannerScreen()));
+    final result = await Navigator.of(context).push<String>(
+      MaterialPageRoute<String>(builder: (_) => const QrScannerScreen()),
+    );
     if (mounted && result != null) {
       _viewModel.startGuideFromClassroom();
     }

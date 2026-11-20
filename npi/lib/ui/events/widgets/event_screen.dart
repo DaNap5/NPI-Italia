@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:npi/ui/events/widgets/core/events_list.dart';
 import 'package:npi/ui/events/widgets/discarded_events/event_recovery_tab.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

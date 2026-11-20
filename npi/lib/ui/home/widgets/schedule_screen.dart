@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:npi/data/repositories/location_repository.dart';
 
-import 'package:npi/ui/auth/selection/widgets/auth_selection_screen.dart';
+import 'package:npi/ui/auth/sign_in/widgets/sign_in_screen.dart';
 import 'package:npi/ui/events/widgets/event_screen.dart';
 import 'package:npi/ui/miscellaneous/widgets/miscellaneous_page.dart';
 import 'package:npi/ui/orientation/directions_page.dart';
@@ -166,7 +166,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
       if (!mounted) return;
       if (success) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const AuthSelectionScreen()),
+          MaterialPageRoute(builder: (context) => const SignInScreen()),
           (route) => false,
         );
       } else {
@@ -177,7 +177,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const AuthSelectionScreen()),
+        MaterialPageRoute(builder: (context) => const SignInScreen()),
       );
     }
   }

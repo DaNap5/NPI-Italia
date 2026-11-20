@@ -5,7 +5,6 @@ import 'package:npi/ui/events/view_models/swipe_deck_view_model.dart';
 import 'package:npi/ui/events/widgets/core/event_card.dart';
 import 'package:npi/ui/events/widgets/core/events_swipeable_list/swipe_background.dart';
 import 'package:npi/ui/events/widgets/core/events_swipeable_list/swipeable_card_wrapper.dart';
-import 'package:npi/ui/events/widgets/event_details/event_detail_screen.dart';
 import 'package:npi/ui/events/widgets/tilt_tutorial_overlay.dart';
 
 class EventsSwipeableList extends StatefulWidget {

@@ -1,10 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../../data/repositories/qr_scanning_repository.dart';
-import '../../../data/services/qr_scanning_service.dart';
-import '../view_models/qr_scanner_viewmodel.dart';
-
+/// Returns the first nonblank QR text, or null when the user goes back.
 class QrScannerScreen extends StatefulWidget {
   const QrScannerScreen({super.key});
 
@@ -14,123 +13,119 @@ class QrScannerScreen extends StatefulWidget {
 
 class _QrScannerScreenState extends State<QrScannerScreen>
     with WidgetsBindingObserver {
-  late final QrScannerViewModel _viewModel;
+  final _controller = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    facing: CameraFacing.back,
+    formats: [BarcodeFormat.qrCode],
+    returnImage: false,
+  );
+  bool _hasResult = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-
-    final service = QrScanningService();
-    final repository = QrScanningRepositoryImpl(service);
-    _viewModel = QrScannerViewModel(repository: repository);
-
-    // Escuchamos cambios de estado para reaccionar al éxito (navegación)
-    _viewModel.addListener(_onStateChanged);
   }
 
-  void _onStateChanged() {
-    if (_viewModel.state case QrScannerSuccess(result: final qrResult)) {
-      // Eliminamos el listener antes de navegar para evitar llamadas duplicadas
-      _viewModel.removeListener(_onStateChanged);
-      if (mounted) {
-        Navigator.of(context).pop(qrResult);
-      }
+  void _onDetect(BarcodeCapture capture) {
+    if (!mounted || _hasResult) return;
+
+    for (final barcode in capture.barcodes) {
+      final text = barcode.rawValue?.trim();
+      if (text == null || text.isEmpty) continue;
+
+      _hasResult = true;
+      unawaited(_controller.stop());
+      Navigator.of(context).pop(text);
+      return;
     }
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _viewModel.handleLifecycleState(state);
+    if (_hasResult || !_controller.value.hasCameraPermission) return;
+
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_controller.start());
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      unawaited(_controller.stop());
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    _viewModel.removeListener(_onStateChanged);
-    _viewModel.dispose();
+    unawaited(_controller.dispose());
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _viewModel,
-      builder: (context, _) {
-        final currentState = _viewModel.state;
-
-        // Extraemos el estado del flash de forma segura usando pattern matching
-        final bool isFlashOn = switch (currentState) {
-          QrScannerScanning(isFlashOn: final flash) => flash,
-          _ => false,
-        };
-
-        return Scaffold(
-          extendBodyBehindAppBar: true,
-          appBar: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            foregroundColor: Colors.white,
-            title: const Text('Escanear QR'),
-            actions: [
-              IconButton(
-                icon: Icon(isFlashOn ? Icons.flash_on : Icons.flash_off),
-                onPressed: _viewModel.toggleFlash,
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: Colors.white,
+        title: const Text('Escanear QR'),
+        actions: [
+          ValueListenableBuilder<MobileScannerState>(
+            valueListenable: _controller,
+            builder: (context, state, _) => IconButton(
+              icon: Icon(
+                state.torchState == TorchState.on
+                    ? Icons.flash_on
+                    : Icons.flash_off,
               ),
-              IconButton(
-                icon: const Icon(Icons.cameraswitch),
-                onPressed: _viewModel.switchCamera,
+              onPressed: () => _controller.toggleTorch(),
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.cameraswitch),
+            onPressed: () => _controller.switchCamera(),
+          ),
+        ],
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final scanAreaSize = constraints.maxWidth * 0.7;
+          final scanWindow = Rect.fromCenter(
+            center: Offset(constraints.maxWidth / 2, constraints.maxHeight / 2),
+            width: scanAreaSize,
+            height: scanAreaSize,
+          );
+
+          return Stack(
+            children: [
+              MobileScanner(
+                controller: _controller,
+                scanWindow: scanWindow,
+                onDetect: _onDetect,
+              ),
+              CustomPaint(
+                size: Size(constraints.maxWidth, constraints.maxHeight),
+                painter: _ScannerOverlayPainter(scanWindow: scanWindow),
+              ),
+              Positioned(
+                top: scanWindow.bottom + 24,
+                left: 0,
+                right: 0,
+                child: const Text(
+                  'Coloca el código QR dentro del recuadro',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ),
             ],
-          ),
-          body: switch (currentState) {
-            QrScannerInitializing() => const Center(
-              child: CircularProgressIndicator(color: Colors.white),
-            ),
-            QrScannerScanning() || QrScannerSuccess() => LayoutBuilder(
-              builder: (context, constraints) {
-                final double scanAreaSize = constraints.maxWidth * 0.7;
-                final Rect scanWindow = Rect.fromCenter(
-                  center: Offset(
-                    constraints.maxWidth / 2,
-                    constraints.maxHeight / 2,
-                  ),
-                  width: scanAreaSize,
-                  height: scanAreaSize,
-                );
-
-                return Stack(
-                  children: [
-                    MobileScanner(
-                      controller: _viewModel.cameraController,
-                      scanWindow: scanWindow,
-                      onDetect: _viewModel.onDetect,
-                    ),
-                    CustomPaint(
-                      size: Size(constraints.maxWidth, constraints.maxHeight),
-                      painter: _ScannerOverlayPainter(scanWindow: scanWindow),
-                    ),
-                    Positioned(
-                      top: scanWindow.bottom + 24,
-                      left: 0,
-                      right: 0,
-                      child: const Text(
-                        'Coloca el código QR dentro del recuadro',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          },
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -156,7 +151,7 @@ class _ScannerOverlayPainter extends CustomPainter {
     );
 
     final backgroundPaint = Paint()
-      ..color = Colors.black.withOpacity(0.6)
+      ..color = Colors.black.withValues(alpha: 0.6)
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(overlayPath, backgroundPaint);

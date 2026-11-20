@@ -1,6 +1,7 @@
 
 # FVM Version Cache
 .fvm/
+memoria_referencias/
 devtools_options.yaml
 for_ai/**
 
