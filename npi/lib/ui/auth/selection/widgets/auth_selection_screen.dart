@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-import 'package:npi/domain/models/qr_scan_result.dart';
 import 'package:npi/ui/auth/login/widgets/login_page.dart';
-import 'package:npi/ui/auth/qr/view_models/qr_scan_view_model.dart';
 import 'package:npi/ui/auth/selection/view_models/auth_selection_view_model.dart';
 import 'package:npi/ui/home/view_models/schedule_controller.dart';
 import 'package:npi/ui/home/widgets/schedule_screen.dart';
 import 'package:npi/ui/qr/widgets/qr_scanner_screen.dart';
 
 class AuthSelectionScreen extends StatefulWidget {
-  final Future<QrScanResult?> Function(BuildContext context)? scanQr;
+  final Future<String?> Function(BuildContext context)? scanQr;
 
   const AuthSelectionScreen({super.key, this.scanQr});
 
@@ -19,25 +17,22 @@ class AuthSelectionScreen extends StatefulWidget {
 
 class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
   late final AuthSelectionViewModel _viewModel;
-  late final QrScanViewModel _qrScanViewModel;
   bool _isScanning = false;
 
   @override
   void initState() {
     super.initState();
     _viewModel = AuthSelectionViewModel();
-    _qrScanViewModel = QrScanViewModel();
   }
 
   @override
   void dispose() {
     _viewModel.dispose();
-    _qrScanViewModel.dispose();
     super.dispose();
   }
 
   Future<void> _scanTui() async {
-    if (_isScanning || _qrScanViewModel.isLoading || _viewModel.isLoading) {
+    if (_isScanning || _viewModel.isLoading) {
       return;
     }
 
@@ -45,14 +40,14 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
     try {
       final scanResult =
           await (widget.scanQr?.call(context) ??
-              Navigator.of(context).push<QrScanResult>(
-                MaterialPageRoute<QrScanResult>(
+              Navigator.of(context).push<String>(
+                MaterialPageRoute<String>(
                   builder: (_) => const QrScannerScreen(),
                 ),
               ));
-      if (!mounted || scanResult == null) return;
+      if (!mounted || scanResult == null || scanResult.trim().isEmpty) return;
 
-      final username = await _qrScanViewModel.simulateScan(scanResult);
+      final username = await _viewModel.signInWithQr(scanResult);
       if (!mounted) return;
 
       Navigator.of(context).pushAndRemoveUntil(
@@ -68,13 +63,9 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
       debugPrintStack(stackTrace: stackTrace);
       if (!mounted) return;
 
-      final errorMessage = switch (_qrScanViewModel.state) {
-        QrScanError(message: final msg) => msg,
-        _ => 'No se ha podido completar el escaneo.',
-      };
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessage)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se ha podido completar el escaneo.')),
+      );
     } finally {
       if (mounted) setState(() => _isScanning = false);
     }
@@ -108,10 +99,9 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([_viewModel, _qrScanViewModel]),
+      listenable: _viewModel,
       builder: (context, child) {
-        final isBusy =
-            _viewModel.isLoading || _isScanning || _qrScanViewModel.isLoading;
+        final isBusy = _viewModel.isLoading || _isScanning;
 
         return Scaffold(
           appBar: AppBar(title: const Text('Iniciar sesión')),
@@ -142,7 +132,7 @@ class _AuthSelectionScreenState extends State<AuthSelectionScreen> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    icon: (_isScanning || _qrScanViewModel.isLoading)
+                    icon: _isScanning
                         ? const SizedBox(
                             height: 18,
                             width: 18,
