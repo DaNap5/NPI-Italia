@@ -1,89 +1,52 @@
+// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
+// Questo widget presenta il titolo e il sottotitolo di una schermata.
 import 'package:flutter/material.dart';
 
 class Header extends StatelessWidget {
-  final TextEditingController searchController;
-  final String searchQuery;
-  final ValueChanged<String> onSearchChanged;
-  final VoidCallback onClearSearch;
+  final String title;
+  final String subtitle;
+  final double titleFontSize;
+  final double subtitleFontSize;
 
   const Header({
     super.key,
-    required this.searchController,
-    required this.searchQuery,
-    required this.onSearchChanged,
-    required this.onClearSearch,
+    required this.title,
+    required this.subtitle,
+    this.titleFontSize = 29,
+    this.subtitleFontSize = 15,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // ENCABEZADO
-        const Text(
-          '¿Qué necesitas hoy?',
-          style: TextStyle(
-            fontSize: 27,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF263238),
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        Text(
-          'Accede rápidamente a todos nuestros servicios.',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey.shade600,
-          ),
-        ),
-
-        const SizedBox(height: 25),
-
-        // BUSCADOR
-        TextField(
-          controller: searchController,
-          onChanged: onSearchChanged,
-          decoration: InputDecoration(
-            hintText: 'Buscar servicio...',
-            hintStyle: TextStyle(
-              color: Colors.grey.shade500,
-            ),
-            prefixIcon: const Icon(
-              Icons.search,
-              color: Color(0xFF607D8B),
-            ),
-            suffixIcon: searchQuery.isNotEmpty
-                ? IconButton(
-                    icon: const Icon(Icons.clear),
-                    onPressed: onClearSearch,
-                  )
-                : null,
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(
-              vertical: 16,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
-              borderSide: BorderSide.none,
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: titleFontSize,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
+              height: 1.15,
             ),
           ),
-        ),
-
-        const SizedBox(height: 28),
-
-        // TÍTULO DE SECCIÓN
-        const Text(
-          'Nuestros servicios',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF263238),
+          const SizedBox(height: 8),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: 0.92),
+              fontSize: subtitleFontSize,
+              letterSpacing: 0.3,
+              height: 1.35,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

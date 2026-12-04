@@ -1,5 +1,8 @@
+// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
+// Questa scheda visualizza un servizio e inoltra la selezione alla schermata principale.
 import 'package:flutter/material.dart';
-import '../../../../domain/models/service_option.dart';
+
+import '../../models/service_option.dart';
 
 class ServiceCard extends StatelessWidget {
   final ServiceOption service;
@@ -14,48 +17,60 @@ class ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF263D5A),
-      borderRadius: BorderRadius.circular(20),
-      elevation: 5,
-      shadowColor: Colors.black.withOpacity(0.15),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        // En ServiceCard:
-child: Padding(
-  padding: const EdgeInsets.all(8),
-  child: Column(
-    mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(
-                  service.icono,
-                  size: 24,
-                  color: service.color,
-                ),
+     color: Colors.transparent,
+     borderRadius: BorderRadius.circular(27),
+     child: InkWell(
+       borderRadius: BorderRadius.circular(27),
+       onTap: onTap,
+       child: Ink(
+         decoration: BoxDecoration(
+           borderRadius: BorderRadius.circular(27),
+           gradient: LinearGradient(
+             begin: Alignment.topLeft,
+             end: Alignment.bottomRight,
+             colors: [
+               service.accentColor.withValues(alpha: 0.55),
+               service.accentColor.withValues(alpha: 0.3),
+             ],
+           ),
+           border: Border.all(
+             color: service.accentColor.withValues(alpha: 0.8),
+             width: 1.5,
+           ),
+           boxShadow: [
+             BoxShadow(
+               color: service.accentColor.withValues(alpha: 0.23),
+               blurRadius: 18,
+               spreadRadius: 1,
               ),
-
-              const SizedBox(height: 8),
-
-              // TÍTULO
-              Text(
-                service.titulo,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+           ],
+         ),
+         child: Padding(
+           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+           child: Column(
+             mainAxisAlignment: MainAxisAlignment.center,
+             children: [
+               Expanded(
+                 child: Image.asset(
+                   service.imageAsset,
+                   fit: BoxFit.contain,
+                   semanticLabel: service.title,
+                 ),
                 ),
-              ),
-            ],
+               const SizedBox(height: 5),
+               Text(
+                 service.title,
+                 textAlign: TextAlign.center,
+                 maxLines: 1,
+                 overflow: TextOverflow.ellipsis,
+                 style: const TextStyle(
+                   color: Colors.white,
+                   fontSize: 17,
+                   fontWeight: FontWeight.w700,
+                 ),
+               ),
+             ],
+           ),
           ),
         ),
       ),
