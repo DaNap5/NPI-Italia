@@ -11,6 +11,8 @@ import 'swipe_navigation_hint.dart';
 
 class MiscellaneousHomeView extends StatelessWidget {
   final List<ServiceOption> services;
+  final GestureSnapshot gestureSnapshot;
+  final int? highlightedIndex;
   final ValueChanged<ServiceOption> onServiceSelected;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
@@ -18,6 +20,8 @@ class MiscellaneousHomeView extends StatelessWidget {
   const MiscellaneousHomeView({
     super.key,
     required this.services,
+    required this.gestureSnapshot,
+    this.highlightedIndex,
     required this.onServiceSelected,
     required this.onPrevious,
     required this.onNext,
@@ -132,9 +136,32 @@ class MiscellaneousHomeView extends StatelessWidget {
                                     ),
                                 itemBuilder: (context, index) {
                                   final service = services[index];
-                                  return ServiceCard(
-                                    service: service,
-                                    onTap: () => onServiceSelected(service),
+                                  final isHighlighted = highlightedIndex == index;
+                                  return AnimatedContainer(
+                                    duration: const Duration(milliseconds: 160),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(28),
+                                      border: isHighlighted
+                                          ? Border.all(
+                                              color: Colors.tealAccent,
+                                              width: 2.5,
+                                            )
+                                          : null,
+                                      boxShadow: isHighlighted
+                                          ? [
+                                              BoxShadow(
+                                                color: Colors.tealAccent
+                                                    .withValues(alpha: 0.35),
+                                                blurRadius: 14,
+                                                spreadRadius: 1,
+                                              ),
+                                            ]
+                                          : null,
+                                    ),
+                                    child: ServiceCard(
+                                      service: service,
+                                      onTap: () => onServiceSelected(service),
+                                    ),
                                   );
                                 },
                               ),
