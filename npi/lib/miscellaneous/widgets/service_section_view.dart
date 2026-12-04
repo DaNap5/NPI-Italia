@@ -1,10 +1,8 @@
-// Miscellanea visualizza contenuti informativi per Asistencia, Transporte e Deporte.
-// Questa vista riusa sfondo, navigazione e pannello gesture per le sezioni di servizio.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../input/leap_event.dart';
+import 'package:npi/miscellaneous/input/leap_event.dart';
 import '../models/gesture_snapshot.dart';
 import '../models/service_option.dart';
 import '../models/service_section_category.dart';
@@ -13,6 +11,7 @@ import 'cafeteria_category_view.dart';
 import 'comedor_background.dart';
 import 'gesture_status_panel.dart';
 import 'header.dart';
+import 'live_clock_badge.dart';
 import 'swipe_navigation_hint.dart';
 
 class ServiceSectionView extends StatefulWidget {
@@ -106,17 +105,20 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
               ),
               child: Column(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      onPressed: widget.onReturnToHome,
-                      icon: const Icon(Icons.arrow_back, size: 18),
-                      label: const Text('Volver a servicios'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        visualDensity: VisualDensity.compact,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton.icon(
+                        onPressed: widget.onReturnToHome,
+                        icon: const Icon(Icons.arrow_back, size: 18),
+                        label: const Text('Volver a servicios'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          visualDensity: VisualDensity.compact,
+                        ),
                       ),
-                    ),
+                      const LiveClockBadge(),
+                    ],
                   ),
                   Image.asset(
                     widget.service.imageAsset,

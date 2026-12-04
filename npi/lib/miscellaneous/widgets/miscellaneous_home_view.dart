@@ -1,11 +1,10 @@
-// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
-// Questa vista mostra lo sfondo e le schede dei servizi nella homepage.
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../models/service_option.dart';
 import 'header.dart';
+import 'live_clock_badge.dart';
 import 'service_card.dart';
 import 'swipe_navigation_hint.dart';
 
@@ -52,10 +51,8 @@ class MiscellaneousHomeView extends StatelessWidget {
               final horizontalPadding = (constraints.maxWidth * 0.055)
                   .clamp(16.0, 24.0)
                   .toDouble();
-              final pageTopPadding = compact ? 4.0 : 12.0;
-              final navigationSlotHeight = compact ? 32.0 : 40.0;
-              final serviceIconHeight = compact ? 48.0 : 64.0;
-              final titleGap = compact ? 1.0 : 4.0;
+              final pageTopPadding = compact ? 6.0 : 14.0;
+              final serviceIconHeight = compact ? 28.0 : 44.0;
 
               return Padding(
                 padding: EdgeInsets.fromLTRB(
@@ -66,20 +63,17 @@ class MiscellaneousHomeView extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top:
-                            navigationSlotHeight +
-                            serviceIconHeight +
-                            titleGap,
-                      ),
-                      child: Header(
-                        title: '¿Qué necesitas hoy?',
-                        subtitle:
-                            'Accede rápidamente a todos nuestros servicios',
-                        titleFontSize: compact ? 24 : 29,
-                        subtitleFontSize: compact ? 13 : 15,
-                      ),
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: LiveClockBadge(),
+                    ),
+                    SizedBox(height: serviceIconHeight),
+                    Header(
+                      title: '¿Qué necesitas hoy?',
+                      subtitle:
+                          'Accede rápidamente a todos nuestros servicios',
+                      titleFontSize: compact ? 24 : 29,
+                      subtitleFontSize: compact ? 13 : 15,
                     ),
                     SizedBox(height: compact ? 2 : 10),
                     SwipeNavigationHint(onPrevious: onPrevious, onNext: onNext),
@@ -149,7 +143,7 @@ class MiscellaneousHomeView extends StatelessWidget {
                                       boxShadow: isHighlighted
                                           ? [
                                               BoxShadow(
-                                                  color: highlightColor
+                                                color: highlightColor
                                                     .withValues(alpha: 0.35),
                                                 blurRadius: 14,
                                                 spreadRadius: 1,

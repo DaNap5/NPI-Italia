@@ -4,9 +4,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../input/leap_event.dart';
-import '../input/leap_hud_overlay.dart';
-import '../input/leap_websocket_service.dart';
+import 'package:npi/miscellaneous/input/leap_event.dart';
+import 'package:npi/miscellaneous/input/leap_hud_overlay.dart';
+import 'package:npi/miscellaneous/input/leap_websocket_service.dart';
 import 'data/service_catalog.dart';
 import 'data/service_section_catalog.dart';
 import 'models/gesture_snapshot.dart';

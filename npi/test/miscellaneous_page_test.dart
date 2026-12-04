@@ -3,8 +3,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:npi/input/leap_event.dart';
-import 'package:npi/input/leap_websocket_service.dart';
+import 'package:npi/miscellaneous/input/leap_event.dart';
+import 'package:npi/miscellaneous/input/leap_websocket_service.dart';
 import 'package:npi/miscellaneous/miscellaneous_page.dart';
 
 void main() {
