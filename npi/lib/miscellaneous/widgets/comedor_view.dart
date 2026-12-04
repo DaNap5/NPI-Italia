@@ -1,23 +1,24 @@
+// Miscellanea visualizza le categorie del Comedor usando la vista condivisa delle sezioni.
+// Questo adattatore mantiene la navigazione e le etichette specifiche della Cafeteria.
 ﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 
 import '../../input/leap_event.dart';
 import '../data/cafeteria_categories.dart';
+import '../data/service_catalog.dart';
 import '../models/gesture_snapshot.dart';
-import 'cafeteria_category_selector.dart';
-import 'cafeteria_category_view.dart';
-import 'comedor_background.dart';
-import 'gesture_status_panel.dart';
-import 'swipe_navigation_hint.dart';
+import 'service_section_view.dart';
 
-class ComedorView extends StatefulWidget {
+class ComedorView extends StatelessWidget {
   final GestureSnapshot gestureSnapshot;
   final Stream<LeapEvent>? leapEvents;
   final bool isActive;
   final ValueChanged<String>? onGestureLabel;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback onReturnToHome;
+  final VoidCallback onMockReturnGesture;
 
   const ComedorView({
     super.key,
@@ -27,6 +28,8 @@ class ComedorView extends StatefulWidget {
     this.onGestureLabel,
     required this.onPrevious,
     required this.onNext,
+    required this.onReturnToHome,
+    required this.onMockReturnGesture,
   });
 
   @override
@@ -149,98 +152,22 @@ class _ComedorViewState extends State<ComedorView> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedCategory = _selectedCategory;
-
-    return ComedorBackground(
-      child: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final compact = constraints.maxHeight < 680;
-            final horizontalPadding = (constraints.maxWidth * 0.055)
-                .clamp(16.0, 24.0)
-                .toDouble();
-            final previewHeight = (constraints.maxHeight * 0.18)
-                .clamp(84.0, 148.0)
-                .toDouble();
-            final headerIconSize = compact ? 48.0 : 66.0;
-
-            return Padding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                compact ? 6 : 16,
-                horizontalPadding,
-                compact ? 8 : 14,
-              ),
-              child: Column(
-                children: [
-                  Image.asset(
-                    'lib/miscellaneous/assets/service_cafeteria.png',
-                    width: headerIconSize,
-                    height: headerIconSize,
-                    fit: BoxFit.contain,
-                    semanticLabel: 'Cafetería',
-                  ),
-                  SizedBox(height: compact ? 1 : 5),
-                  Text(
-                    'Cafeteria',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: compact ? 27 : 32,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  SizedBox(height: compact ? 1 : 3),
-                  Text(
-                    'Pide tu comida aquí',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: compact ? 13 : 15,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  SizedBox(height: compact ? 2 : 8),
-                  SwipeNavigationHint(
-                    onPrevious: widget.onPrevious,
-                    onNext: widget.onNext,
-                  ),
-                  SizedBox(height: compact ? 2 : 8),
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 220),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      child: SizedBox.expand(
-                        key: ValueKey(selectedCategory),
-                        child: selectedCategory == null
-                            ? _buildCategoryList()
-                            : CafeteriaCategoryView(
-                                category: selectedCategory,
-                                categories: cafeteriaCategories,
-                                onCategorySelected: _showCategory,
-                                onBack: _returnToCategories,
-                              ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: compact ? 4 : 10),
-                  GestureStatusPanel(
-                    snapshot: _gestureSnapshot,
-                    previewHeight: previewHeight,
-                    onMockReturnGesture: selectedCategory == null
-                        ? null
-                        : _simulateReturnGesture,
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ),
+    final service = serviceCatalog.firstWhere(
+      (option) => option.id == 'cafeteria',
     );
-  }
 
+    return ServiceSectionView(
+      key: const ValueKey('cafeteria-section'),
+      service: service,
+      categories: cafeteriaCategories,
+      gestureSnapshot: gestureSnapshot,
+      onPrevious: onPrevious,
+      onNext: onNext,
+      onReturnToHome: onReturnToHome,
+      onMockReturnGesture: onMockReturnGesture,
+      returnGestureLabel: 'Simular gesto para volver',
+      returnGestureTooltip:
+          'Simular gesto Leap Motion para volver a servicios',
   Widget _buildCategoryList() {
     final highlighted = cafeteriaCategories.isEmpty
         ? null

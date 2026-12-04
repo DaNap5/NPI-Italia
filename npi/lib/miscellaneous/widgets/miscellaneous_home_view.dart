@@ -1,10 +1,10 @@
-﻿import 'dart:math' as math;
+// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
+// Questa vista mostra lo sfondo e le schede dei servizi nella homepage.
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../models/gesture_snapshot.dart';
 import '../models/service_option.dart';
-import 'gesture_status_panel.dart';
 import 'header.dart';
 import 'service_card.dart';
 import 'swipe_navigation_hint.dart';
@@ -54,24 +54,34 @@ class MiscellaneousHomeView extends StatelessWidget {
               final horizontalPadding = (constraints.maxWidth * 0.055)
                   .clamp(16.0, 24.0)
                   .toDouble();
-              final previewHeight = (constraints.maxHeight * 0.2)
-                  .clamp(88.0, 150.0)
-                  .toDouble();
+              final pageTopPadding = compact ? 4.0 : 12.0;
+              final navigationSlotHeight = compact ? 32.0 : 40.0;
+              final serviceIconHeight = compact ? 48.0 : 64.0;
+              final titleGap = compact ? 1.0 : 4.0;
 
               return Padding(
                 padding: EdgeInsets.fromLTRB(
                   horizontalPadding,
-                  compact ? 8 : 16,
+                  pageTopPadding,
                   horizontalPadding,
                   compact ? 10 : 20,
                 ),
                 child: Column(
                   children: [
-                    Header(
-                      title: '¿Qué necesitas hoy?',
-                      subtitle: 'Accede rápidamente a todos nuestros servicios',
-                      titleFontSize: compact ? 24 : 29,
-                      subtitleFontSize: compact ? 13 : 15,
+                    Padding(
+                      padding: EdgeInsets.only(
+                        top:
+                            navigationSlotHeight +
+                            serviceIconHeight +
+                            titleGap,
+                      ),
+                      child: Header(
+                        title: '¿Qué necesitas hoy?',
+                        subtitle:
+                            'Accede rápidamente a todos nuestros servicios',
+                        titleFontSize: compact ? 24 : 29,
+                        subtitleFontSize: compact ? 13 : 15,
+                      ),
                     ),
                     SizedBox(height: compact ? 2 : 10),
                     SwipeNavigationHint(onPrevious: onPrevious, onNext: onNext),
@@ -159,11 +169,6 @@ class MiscellaneousHomeView extends StatelessWidget {
                           );
                         },
                       ),
-                    ),
-                    SizedBox(height: compact ? 6 : 14),
-                    GestureStatusPanel(
-                      snapshot: gestureSnapshot,
-                      previewHeight: previewHeight,
                     ),
                   ],
                 ),
