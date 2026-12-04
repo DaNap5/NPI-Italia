@@ -6,10 +6,12 @@ import 'package:flutter/material.dart';
 
 class ComedorBackground extends StatelessWidget {
   final Widget child;
+  final Color glowColor;
 
   const ComedorBackground({
     super.key,
     required this.child,
+    this.glowColor = const Color(0xFFFFB42E),
   });
 
   @override
@@ -31,10 +33,10 @@ class ComedorBackground extends StatelessWidget {
             ),
           ),
         ),
-        _glowOrb(top: -105, left: -88, size: 270, color: const Color(0xFFFFB42E)),
-        _glowOrb(top: 190, right: -138, size: 310, color: const Color(0xFFFFA91D)),
-        _glowOrb(bottom: 110, left: -155, size: 280, color: const Color(0xFFFFB52C)),
-        _glowOrb(bottom: -155, right: -100, size: 300, color: const Color(0xFFFFAC25)),
+        _glowOrb(top: -105, left: -88, size: 270, color: glowColor),
+        _glowOrb(top: 190, right: -138, size: 310, color: glowColor),
+        _glowOrb(bottom: 110, left: -155, size: 280, color: glowColor),
+        _glowOrb(bottom: -155, right: -100, size: 300, color: glowColor),
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
