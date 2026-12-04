@@ -1,126 +1,226 @@
+﻿import 'dart:async';
+
 import 'package:flutter/material.dart';
 
-import 'package:npi/miscellaneous/service_options.dart';
-import 'package:npi/miscellaneous/service_option.dart';
-import 'package:npi/miscellaneous/widgets/service_card.dart';
-import 'package:npi/miscellaneous/widgets/service_details_dialog.dart';
-import 'package:npi/miscellaneous/widgets/header.dart';
+import '../input/leap_event.dart';
+import '../input/leap_hud_overlay.dart';
+import '../input/leap_websocket_service.dart';
+import 'data/service_catalog.dart';
+import 'models/gesture_snapshot.dart';
+import 'models/service_option.dart';
+import 'widgets/comedor_view.dart';
+import 'widgets/miscellaneous_home_view.dart';
+import 'widgets/service_details_dialog.dart';
 
 class MiscellaneousPage extends StatefulWidget {
-  const MiscellaneousPage({super.key});
+  final LeapWebSocketService? leapService;
+
+  const MiscellaneousPage({super.key, this.leapService});
 
   @override
   State<MiscellaneousPage> createState() => _MiscellaneousPageState();
 }
 
 class _MiscellaneousPageState extends State<MiscellaneousPage> {
-  // Controlador del buscador
-  final TextEditingController _searchController = TextEditingController();
+  final PageController _pageController = PageController();
+  late final LeapWebSocketService _leapService;
+  late final bool _ownsLeapService;
+  StreamSubscription<LeapEvent>? _leapSub;
+  Timer? _gestureLabelTimer;
 
-  // Texto introducido en el buscador
-  String _searchQuery = '';
+  GestureSnapshot _gestureSnapshot = const GestureSnapshot(
+    handDetected: false,
+    gestureName: 'Sin detección',
+  );
+  String? _activeGestureLabel;
+  int _currentPage = 0;
+  int? _highlightedServiceIndex;
+  bool _isDialogOpen = false;
 
-  // Servicios filtrados
-  List<ServiceOption> get filteredOptions {
-    return serviceOptions.where((service) {
-      return service.titulo.toLowerCase().contains(_searchQuery.toLowerCase());
-    }).toList();
+  @override
+  void initState() {
+    super.initState();
+    _ownsLeapService = widget.leapService == null;
+    _leapService = widget.leapService ?? (LeapWebSocketService()..connect());
+    _leapSub = _leapService.events.listen(_handleLeapEvent);
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _gestureLabelTimer?.cancel();
+    _leapSub?.cancel();
+    if (_ownsLeapService) {
+      _leapService.dispose();
+    }
+    _pageController.dispose();
     super.dispose();
   }
 
-  // Mostrar información del servicio
-  void _showServiceDetails(ServiceOption service) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return ServiceDetailsDialog(service: service);
-      },
+  void _setTemporaryGestureLabel(String label) {
+    _gestureLabelTimer?.cancel();
+    setState(() {
+      _activeGestureLabel = label;
+      _gestureSnapshot = GestureSnapshot(
+        handDetected: true,
+        gestureName: label,
+      );
+    });
+    _gestureLabelTimer = Timer(const Duration(milliseconds: 1500), () {
+      if (!mounted) return;
+      setState(() {
+        _activeGestureLabel = null;
+        if (_gestureSnapshot.handDetected) {
+          _gestureSnapshot = const GestureSnapshot(
+            handDetected: true,
+            gestureName: 'Mano detectada',
+          );
+        }
+      });
+    });
+  }
+
+  int _computeGridIndex(double x, double y) {
+    final col = x < 0.5 ? 0 : 1;
+    final row = y < 0.55 ? 0 : 1;
+    final idx = row * 2 + col;
+    return idx.clamp(0, serviceCatalog.length - 1);
+  }
+
+  void _handleLeapEvent(LeapEvent event) {
+    if (!mounted) return;
+
+    if (event is LeapHandTracking) {
+      if (!event.isHandDetected) {
+        if (_gestureSnapshot.handDetected || _highlightedServiceIndex != null) {
+          setState(() {
+            _activeGestureLabel = null;
+            _highlightedServiceIndex = null;
+            _gestureSnapshot = const GestureSnapshot(
+              handDetected: false,
+              gestureName: 'Sin detección',
+            );
+          });
+        }
+        return;
+      }
+
+      final hoveredIndex =
+          _currentPage == 0 ? _computeGridIndex(event.normalizedX, event.normalizedY) : null;
+
+      setState(() {
+        _highlightedServiceIndex = hoveredIndex;
+        _gestureSnapshot = GestureSnapshot(
+          handDetected: true,
+          gestureName: _activeGestureLabel ?? 'Mano detectada',
+        );
+      });
+      return;
+    }
+
+    if (event is LeapGestureDetected) {
+      final label = _spanishGestureName(event.gesture);
+      _setTemporaryGestureLabel(label);
+
+      // Si hay un diálogo de detalle abierto, cerrarlo con mano abierta, puño o regreso
+      if (_isDialogOpen) {
+        if (event.gesture == LeapGestureType.openHand ||
+            event.gesture == LeapGestureType.closedFist ||
+            event.gesture == LeapGestureType.swipeRight ||
+            event.gesture == LeapGestureType.pinch) {
+          Navigator.of(context).maybePop();
+        }
+        return;
+      }
+
+      // Gestos en la página 0 (Servicios)
+      if (_currentPage == 0) {
+        switch (event.gesture) {
+          case LeapGestureType.swipeLeft:
+            _navigateToPage(1);
+            break;
+          case LeapGestureType.pinch:
+          case LeapGestureType.closedFist:
+            final idx = _highlightedServiceIndex ?? 0;
+            if (idx >= 0 && idx < serviceCatalog.length) {
+              _onServiceSelected(serviceCatalog[idx]);
+            }
+            break;
+          default:
+            break;
+        }
+      }
+    }
+  }
+
+  String _spanishGestureName(LeapGestureType gesture) {
+    switch (gesture) {
+      case LeapGestureType.swipeLeft:
+        return 'Deslizar izquierda';
+      case LeapGestureType.swipeRight:
+        return 'Gesto de regreso';
+      case LeapGestureType.swipeUp:
+        return 'Deslizar arriba';
+      case LeapGestureType.swipeDown:
+        return 'Deslizar abajo';
+      case LeapGestureType.openHand:
+        return 'Mano abierta';
+      case LeapGestureType.closedFist:
+        return 'Puño cerrado';
+      case LeapGestureType.pinch:
+        return 'Seleccionar';
+    }
+  }
+
+  void _navigateToPage(int page) {
+    _pageController.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
     );
+  }
+
+  Future<void> _onServiceSelected(ServiceOption service) async {
+    if (service.id == 'cafeteria') {
+      _navigateToPage(1);
+      return;
+    }
+
+    if (_isDialogOpen) return;
+    _isDialogOpen = true;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => ServiceDetailsDialog(service: service),
+    );
+    _isDialogOpen = false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<ServiceOption> opciones = filteredOptions;
-
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
-
-      // APP BAR
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        title: const Text(
-          'Otros servicios',
-          style: TextStyle(
-            color: Color(0xFF263238),
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        iconTheme: const IconThemeData(color: Color(0xFF263238)),
-      ),
-
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Header(
-                searchController: _searchController,
-                searchQuery: _searchQuery,
-                onSearchChanged: (value) {
-                  setState(() {
-                    _searchQuery = value;
-                  });
-                },
-                onClearSearch: () {
-                  _searchController.clear();
-                  setState(() {
-                    _searchQuery = '';
-                  });
-                },
-              ),
-              const SizedBox(height: 16),
-
-              // GRILLA DE SERVICIOS
-              Expanded(
-                child: opciones.isEmpty
-                    ? const Center(
-                        child: Text(
-                          'No se encontraron servicios.',
-                          style: TextStyle(fontSize: 15, color: Colors.grey),
-                        ),
-                      )
-                    : GridView.builder(
-                        itemCount: opciones.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 15,
-                              mainAxisSpacing: 15,
-                              childAspectRatio: 0.95, // A mayor número, más bajo será el botón
-                            ),
-                        itemBuilder: (context, index) {
-                          final service = opciones[index];
-
-                          return ServiceCard(
-                            service: service,
-                            onTap: () {
-                              _showServiceDetails(service);
-                            },
-                          );
-                        },
-                      ),
-              ),
-            ],
-          ),
+    return LeapHudOverlay(
+      service: _leapService,
+      child: Scaffold(
+        body: PageView(
+          controller: _pageController,
+          physics: const NeverScrollableScrollPhysics(),
+          onPageChanged: (page) => setState(() => _currentPage = page),
+          children: [
+            MiscellaneousHomeView(
+              services: serviceCatalog,
+              gestureSnapshot: _gestureSnapshot,
+              highlightedIndex: _highlightedServiceIndex,
+              onServiceSelected: _onServiceSelected,
+              onPrevious: _currentPage == 0 ? null : () => _navigateToPage(0),
+              onNext: _currentPage == 1 ? null : () => _navigateToPage(1),
+            ),
+            ComedorView(
+              gestureSnapshot: _gestureSnapshot,
+              leapEvents: _leapService.events,
+              isActive: _currentPage == 1,
+              onGestureLabel: _setTemporaryGestureLabel,
+              onPrevious: _currentPage == 0 ? null : () => _navigateToPage(0),
+              onNext: _currentPage == 1 ? null : () => _navigateToPage(1),
+            ),
+          ],
         ),
       ),
     );

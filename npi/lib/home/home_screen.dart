@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:npi/orientation/location_client.dart';
 
 import 'package:npi/auth/sign_in_screen.dart';

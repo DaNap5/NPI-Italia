@@ -1,7 +1,10 @@
+// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
+// Questo dialogo presenta i dettagli del servizio selezionato e il relativo collegamento.
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:npi/miscellaneous/service_option.dart';
+import '../models/service_option.dart';
 
 class ServiceDetailsDialog extends StatelessWidget {
   final ServiceOption service;
@@ -10,7 +13,6 @@ class ServiceDetailsDialog extends StatelessWidget {
 
   Future<void> _openUrl(BuildContext context) async {
     final Uri uri = Uri.parse(service.url);
-
     try {
       final bool opened = await launchUrl(
         uri,
@@ -22,10 +24,19 @@ class ServiceDetailsDialog extends StatelessWidget {
           const SnackBar(content: Text('No se pudo abrir la página web')),
         );
       }
-    } catch (_) {
+    } on PlatformException catch (error) {
+      if (context.mounted) {
+        final message = error.message ?? error.code;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error al abrir la página web: $message')),
+        );
+      }
+    } on MissingPluginException {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Error al abrir la página web')),
+          const SnackBar(
+            content: Text('El sistema no puede abrir la página web.'),
+          ),
         );
       }
     }
@@ -39,11 +50,16 @@ class ServiceDetailsDialog extends StatelessWidget {
       // TÍTULO
       title: Row(
         children: [
-          Icon(service.icono, color: service.color, size: 28),
+          Image.asset(
+            service.imageAsset,
+            width: 36,
+            height: 36,
+            fit: BoxFit.contain,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              service.titulo,
+              service.title,
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ),
@@ -57,7 +73,7 @@ class ServiceDetailsDialog extends StatelessWidget {
         children: [
           // DESCRIPCIÓN
           Text(
-            service.descripcion,
+            service.description,
             style: const TextStyle(fontSize: 15, height: 1.5),
           ),
 
