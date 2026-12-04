@@ -1,7 +1,10 @@
 // Miscellanea visualizza contenuti informativi per Asistencia, Transporte e Deporte.
 // Questa vista riusa sfondo, navigazione e pannello gesture per le sezioni di servizio.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../input/leap_event.dart';
 import '../models/gesture_snapshot.dart';
 import '../models/service_option.dart';
 import '../models/service_section_category.dart';
@@ -16,6 +19,8 @@ class ServiceSectionView extends StatefulWidget {
   final ServiceOption service;
   final List<ServiceSectionCategory> categories;
   final GestureSnapshot gestureSnapshot;
+  final Stream<LeapEvent>? leapEvents;
+  final bool isActive;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
   final VoidCallback onReturnToHome;
@@ -28,6 +33,8 @@ class ServiceSectionView extends StatefulWidget {
     required this.service,
     required this.categories,
     required this.gestureSnapshot,
+    this.leapEvents,
+    this.isActive = true,
     required this.onPrevious,
     required this.onNext,
     required this.onReturnToHome,
@@ -43,11 +50,15 @@ class ServiceSectionView extends StatefulWidget {
 
 class _ServiceSectionViewState extends State<ServiceSectionView> {
   late ServiceSectionCategory _selectedCategory;
+  late int _highlightedCategoryIndex;
+  StreamSubscription<LeapEvent>? _leapSubscription;
 
   @override
   void initState() {
     super.initState();
     _selectedCategory = widget.categories.first;
+    _highlightedCategoryIndex = 0;
+    _subscribeToLeapEvents();
   }
 
   @override
@@ -55,7 +66,22 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service.id != widget.service.id) {
       _selectedCategory = widget.categories.first;
+      _highlightedCategoryIndex = 0;
     }
+    if (oldWidget.leapEvents != widget.leapEvents) {
+      _leapSubscription?.cancel();
+      _subscribeToLeapEvents();
+    }
+  }
+
+  @override
+  void dispose() {
+    _leapSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _subscribeToLeapEvents() {
+    _leapSubscription = widget.leapEvents?.listen(_handleLeapEvent);
   }
 
   @override
@@ -117,6 +143,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                         .map((category) => category.title)
                         .toList(growable: false),
                     selectedCategory: _selectedCategory.title,
+                    highlightedCategory:
+                        widget.categories[_highlightedCategoryIndex].title,
                     accentColor: widget.service.accentColor,
                     onCategorySelected: _selectCategory,
                   ),
@@ -146,10 +174,57 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   }
 
   void _selectCategory(String title) {
+    final selectedIndex = widget.categories.indexWhere(
+      (category) => category.title == title,
+    );
+    if (selectedIndex < 0) return;
+
     setState(() {
-      _selectedCategory = widget.categories.firstWhere(
-        (category) => category.title == title,
-      );
+      _selectedCategory = widget.categories[selectedIndex];
+      _highlightedCategoryIndex = selectedIndex;
     });
+  }
+
+  void _handleLeapEvent(LeapEvent event) {
+    if (!mounted || !widget.isActive || widget.categories.isEmpty) return;
+
+    if (event is LeapHandTracking) {
+      final nextIndex = event.isHandDetected
+          ? (event.normalizedX * widget.categories.length)
+                .floor()
+                .clamp(0, widget.categories.length - 1)
+          : widget.categories.indexOf(_selectedCategory);
+      if (_highlightedCategoryIndex != nextIndex) {
+        setState(() => _highlightedCategoryIndex = nextIndex);
+      }
+      return;
+    }
+
+    if (event is! LeapGestureDetected) return;
+
+    switch (event.gesture) {
+      case LeapGestureType.pinch:
+      case LeapGestureType.closedFist:
+        _selectCategory(widget.categories[_highlightedCategoryIndex].title);
+        break;
+      case LeapGestureType.swipeLeft:
+      case LeapGestureType.swipeUp:
+        _cycleCategory(1);
+        break;
+      case LeapGestureType.swipeDown:
+        _cycleCategory(-1);
+        break;
+      case LeapGestureType.swipeRight:
+      case LeapGestureType.openHand:
+        widget.onMockReturnGesture();
+        break;
+    }
+  }
+
+  void _cycleCategory(int delta) {
+    final nextIndex =
+        (_highlightedCategoryIndex + delta + widget.categories.length) %
+        widget.categories.length;
+    _selectCategory(widget.categories[nextIndex].title);
   }
 }

@@ -11,7 +11,6 @@ import 'swipe_navigation_hint.dart';
 
 class MiscellaneousHomeView extends StatelessWidget {
   final List<ServiceOption> services;
-  final GestureSnapshot gestureSnapshot;
   final int? highlightedIndex;
   final ValueChanged<ServiceOption> onServiceSelected;
   final VoidCallback? onPrevious;
@@ -20,7 +19,6 @@ class MiscellaneousHomeView extends StatelessWidget {
   const MiscellaneousHomeView({
     super.key,
     required this.services,
-    required this.gestureSnapshot,
     this.highlightedIndex,
     required this.onServiceSelected,
     required this.onPrevious,
@@ -137,20 +135,21 @@ class MiscellaneousHomeView extends StatelessWidget {
                                 itemBuilder: (context, index) {
                                   final service = services[index];
                                   final isHighlighted = highlightedIndex == index;
+                                  final highlightColor = service.accentColor;
                                   return AnimatedContainer(
                                     duration: const Duration(milliseconds: 160),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(28),
                                       border: isHighlighted
                                           ? Border.all(
-                                              color: Colors.tealAccent,
+                                              color: highlightColor,
                                               width: 2.5,
                                             )
                                           : null,
                                       boxShadow: isHighlighted
                                           ? [
                                               BoxShadow(
-                                                color: Colors.tealAccent
+                                                  color: highlightColor
                                                     .withValues(alpha: 0.35),
                                                 blurRadius: 14,
                                                 spreadRadius: 1,

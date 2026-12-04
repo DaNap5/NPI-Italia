@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 class CafeteriaCategorySelector extends StatelessWidget {
   final List<String> categories;
   final String? selectedCategory;
+  final String? highlightedCategory;
   final ValueChanged<String> onCategorySelected;
   final Color? accentColor;
 
@@ -12,6 +13,7 @@ class CafeteriaCategorySelector extends StatelessWidget {
     super.key,
     required this.categories,
     required this.selectedCategory,
+    this.highlightedCategory,
     required this.onCategorySelected,
     this.accentColor,
   });
@@ -33,6 +35,7 @@ class CafeteriaCategorySelector extends StatelessWidget {
 
   Widget _buildCategoryChip(String option, Color selectedColor) {
     final selected = option == selectedCategory;
+    final highlighted = option == highlightedCategory;
 
     return ChoiceChip(
       avatar: selected
@@ -43,10 +46,14 @@ class CafeteriaCategorySelector extends StatelessWidget {
       selected: selected,
       onSelected: (_) => onCategorySelected(option),
       selectedColor: selectedColor,
-      backgroundColor: Colors.white,
+      backgroundColor: highlighted && !selected
+          ? selectedColor.withValues(alpha: 0.28)
+          : Colors.white,
       side: BorderSide(
-        color: selected ? selectedColor : const Color(0xFFCED3DB),
-        width: selected ? 2 : 1,
+        color: selected || highlighted
+            ? selectedColor
+            : const Color(0xFFCED3DB),
+        width: selected || highlighted ? 2 : 1,
       ),
       labelStyle: const TextStyle(
         color: Color(0xFF171717),
