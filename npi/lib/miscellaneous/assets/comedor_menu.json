@@ -1,0 +1,174 @@
+{
+  "categories": [
+    {
+      "id": "tostadas",
+      "title": "Tostadas",
+      "description": "Pan rÃºstico reciÃ©n tostado preparado al momento en la cafeterÃ­a de la ETSIIT.",
+      "products": [
+        {
+          "id": "tostada_tomate",
+          "name": "Tostada con Tomate y AOVE",
+          "description": "Media barra de pan artesanal tostado con tomate triturado natural y aceite de oliva virgen extra.",
+          "price": 1.60,
+          "calories": "240 kcal",
+          "allergens": ["Gluten"],
+          "imageAsset": "lib/miscellaneous/assets/prod_tostada_tomate.png"
+        },
+        {
+          "id": "tostada_mixta",
+          "name": "Tostada Mixta JamÃ³n y Queso",
+          "description": "Pan tostado crujiente con jamÃ³n cocido extra y queso fundido suave.",
+          "price": 2.20,
+          "calories": "340 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos"],
+          "imageAsset": "lib/miscellaneous/assets/prod_tostada_mixta.png"
+        },
+        {
+          "id": "tostada_aguacate",
+          "name": "Tostada de Aguacate y Queso Fresco",
+          "description": "Aguacate laminado con queso fresco de Granada y un toque de semillas.",
+          "price": 2.60,
+          "calories": "310 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos", "SÃ©samo"],
+          "imageAsset": "lib/miscellaneous/assets/prod_tostada_aguacate.png"
+        }
+      ]
+    },
+    {
+      "id": "bocadillos",
+      "title": "Bocadillos",
+      "description": "Bocadillos reciÃ©n hechos ideales para el descanso entre clases.",
+      "products": [
+        {
+          "id": "bocadillo_jamon",
+          "name": "Bocadillo de JamÃ³n Serrano",
+          "description": "Pan crujiente con jamÃ³n curado de TrevÃ©lez y aceite de oliva virgen extra.",
+          "price": 3.10,
+          "calories": "420 kcal",
+          "allergens": ["Gluten"],
+          "imageAsset": "lib/miscellaneous/assets/prod_bocadillo_jamon.png"
+        },
+        {
+          "id": "bocadillo_tortilla",
+          "name": "Bocadillo de Tortilla EspaÃ±ola",
+          "description": "Tortilla casera de patata y cebolla jugosa en pan reciÃ©n horneado.",
+          "price": 2.90,
+          "calories": "460 kcal",
+          "allergens": ["Gluten", "Huevo"],
+          "imageAsset": "lib/miscellaneous/assets/prod_bocadillo_tortilla.png"
+        },
+        {
+          "id": "bocadillo_pollo",
+          "name": "Bocadillo de Pechuga de Pollo",
+          "description": "Pechuga de pollo a la plancha con lechuga fresca, tomate y queso.",
+          "price": 3.40,
+          "calories": "450 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos"],
+          "imageAsset": "lib/miscellaneous/assets/prod_bocadillo_pollo.png"
+        }
+      ]
+    },
+    {
+      "id": "pizza",
+      "title": "Pizza",
+      "description": "Porciones de pizza reciÃ©n horneadas servidas calientes al mediodÃ­a.",
+      "products": [
+        {
+          "id": "pizza_margarita",
+          "name": "PorciÃ³n Pizza Margarita",
+          "description": "Base fina con salsa de tomate natural, mozzarella fundida y albahaca.",
+          "price": 2.40,
+          "calories": "380 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos"],
+          "imageAsset": "lib/miscellaneous/assets/prod_pizza_margarita.png"
+        },
+        {
+          "id": "pizza_barbacoa",
+          "name": "PorciÃ³n Pizza Barbacoa",
+          "description": "Carne picada sazonada, bacon, mozzarella y salsa barbacoa ahumada.",
+          "price": 2.80,
+          "calories": "470 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos", "Soja"],
+          "imageAsset": "lib/miscellaneous/assets/prod_pizza_barbacoa.png"
+        },
+        {
+          "id": "pizza_4quesos",
+          "name": "PorciÃ³n Pizza Cuatro Quesos",
+          "description": "Mezcla cremosa de mozzarella, emmental, gorgonzola y parmesano curado.",
+          "price": 2.75,
+          "calories": "455 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos"],
+          "imageAsset": "lib/miscellaneous/assets/prod_pizza_4quesos.png"
+        }
+      ]
+    },
+    {
+      "id": "bebidas",
+      "title": "Bebidas",
+      "description": "Bebidas frÃ­as y zumos reciÃ©n exprimidos disponibles todo el dÃ­a.",
+      "products": [
+        {
+          "id": "bebida_agua",
+          "name": "Agua Mineral LanjarÃ³n (50 cl)",
+          "description": "Botella de agua mineral natural de Sierra Nevada bien frÃ­a.",
+          "price": 1.00,
+          "calories": "0 kcal",
+          "allergens": [],
+          "imageAsset": "lib/miscellaneous/assets/prod_bebida_agua.png"
+        },
+        {
+          "id": "bebida_zumo",
+          "name": "Zumo de Naranja Natural",
+          "description": "Zumo reciÃ©n exprimido con naranjas de AndalucÃ­a sin azÃºcares aÃ±adidos.",
+          "price": 2.10,
+          "calories": "115 kcal",
+          "allergens": [],
+          "imageAsset": "lib/miscellaneous/assets/prod_bebida_zumo.png"
+        },
+        {
+          "id": "bebida_refresco",
+          "name": "Refresco FrÃ­o (33 cl)",
+          "description": "Lata frÃ­a a elegir entre cola, limÃ³n, naranja o tÃ© frÃ­o.",
+          "price": 1.50,
+          "calories": "135 kcal",
+          "allergens": [],
+          "imageAsset": "lib/miscellaneous/assets/prod_bebida_refresco.png"
+        }
+      ]
+    },
+    {
+      "id": "desayuno",
+      "title": "Desayuno",
+      "description": "Opciones completas de maÃ±ana para empezar las clases con energÃ­a.",
+      "products": [
+        {
+          "id": "desayuno_cafe",
+          "name": "CafÃ© con Leche",
+          "description": "CafÃ© arÃ¡bica reciÃ©n molido con leche entera, semidesnatada o bebida vegetal.",
+          "price": 1.30,
+          "calories": "95 kcal",
+          "allergens": ["LÃ¡cteos"],
+          "imageAsset": "lib/miscellaneous/assets/prod_desayuno_cafe.png"
+        },
+        {
+          "id": "desayuno_croissant",
+          "name": "Croissant a la Plancha",
+          "description": "Croissant de mantequilla dorado con mantequilla y mermelada.",
+          "price": 1.75,
+          "calories": "290 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos", "Huevo"],
+          "imageAsset": "lib/miscellaneous/assets/prod_desayuno_croissant.png"
+        },
+        {
+          "id": "desayuno_combo",
+          "name": "Combo Desayuno ETSIIT",
+          "description": "CafÃ© con leche + media tostada de tomate + zumo de naranja natural.",
+          "price": 3.50,
+          "calories": "410 kcal",
+          "allergens": ["Gluten", "LÃ¡cteos"],
+          "imageAsset": "lib/miscellaneous/assets/prod_desayuno_combo.png"
+        }
+      ]
+    }
+  ]
+}

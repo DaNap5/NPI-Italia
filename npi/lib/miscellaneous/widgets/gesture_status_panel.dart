@@ -1,5 +1,3 @@
-// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
-// Questo pannello mostra la vista del sensore, la gesture rilevata e la simulazione di ritorno.
 import 'package:flutter/material.dart';
 
 import '../models/gesture_snapshot.dart';
@@ -8,19 +6,18 @@ class GestureStatusPanel extends StatelessWidget {
   final GestureSnapshot snapshot;
   final VoidCallback? onMockReturnGesture;
   final double previewHeight;
+  final bool showPreview;
   final String returnGestureLabel;
   final String returnGestureTooltip;
-  final bool showPreview;
 
   const GestureStatusPanel({
     super.key,
     required this.snapshot,
     this.onMockReturnGesture,
     this.previewHeight = 150,
-    this.returnGestureLabel = 'Simular gesto para volver',
-    this.returnGestureTooltip =
-        'Simular gesto Leap Motion para volver a la lista',
     this.showPreview = true,
+    this.returnGestureLabel = 'Simular gesto para volver',
+    this.returnGestureTooltip = 'Simular gesto Leap Motion para volver a la lista',
   });
 
   @override
@@ -34,13 +31,13 @@ class GestureStatusPanel extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
+                const Expanded(
                   flex: 6,
                   child: _GesturePreviewCard(
                     title: 'Vista del sensor',
                     imageAsset: 'lib/miscellaneous/assets/sensor_hand.png',
                     semanticLabel:
-                        'Vista simulada de la mano en el sensor Leap Motion',
+                        'Vista de la mano en el sensor Leap Motion',
                     caption: null,
                   ),
                 ),
@@ -48,9 +45,7 @@ class GestureStatusPanel extends StatelessWidget {
                 Expanded(
                   flex: 4,
                   child: _GesturePreviewCard(
-                    title: snapshot.handDetected
-                        ? 'Detectado'
-                        : 'Sin detección',
+                    title: snapshot.handDetected ? 'Detectado' : 'Sin detección',
                     imageAsset: snapshot.handDetected
                         ? 'lib/miscellaneous/assets/detected_hand.png'
                         : null,
