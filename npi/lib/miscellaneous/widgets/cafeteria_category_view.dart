@@ -1,112 +1,105 @@
 // Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
-// Questa vista mostra una categoria a tutto spazio e permette di selezionarne un'altra.
+// Questa vista mostra il contenuto della categoria attiva condiviso dalle sezioni.
 import 'package:flutter/material.dart';
 
-import 'cafeteria_category_selector.dart';
+import '../models/service_section_category.dart';
+import '../utils/open_external_url.dart';
+import 'glass_card.dart';
 
 class CafeteriaCategoryView extends StatelessWidget {
-  final String category;
-  final List<String> categories;
-  final ValueChanged<String> onCategorySelected;
-  final VoidCallback onBack;
+  final ServiceSectionCategory category;
+  final Color accentColor;
+  final bool compact;
 
   const CafeteriaCategoryView({
     super.key,
     required this.category,
-    required this.categories,
-    required this.onCategorySelected,
-    required this.onBack,
+    required this.accentColor,
+    required this.compact,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              IconButton(
-                onPressed: onBack,
-                tooltip: 'Volver a todas las categorías',
-                icon: const Icon(Icons.arrow_back, color: Colors.white),
-              ),
-              Expanded(
-                child: Text(
-                  category,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 23,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 48),
-            ],
-          ),
-          CafeteriaCategorySelector(
-            categories: categories,
-            selectedCategory: category,
-            onCategorySelected: onCategorySelected,
-          ),
-          const SizedBox(height: 14),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final inset = constraints.maxHeight < 180 ? 12.0 : 24.0;
+    return GlassCard(
+      borderRadius: 30,
+      blurSigma: 16,
+      tintColor: const Color(0xFF0D1526),
+      tintAlpha: 0.58,
+      padding: EdgeInsets.all(compact ? 14 : 22),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final iconSize = constraints.maxHeight < 180 ? 28.0 : 40.0;
 
-                return Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(inset),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.22),
+          return Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: constraints.maxWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(category.icon, size: iconSize, color: accentColor),
+                    SizedBox(height: compact ? 5 : 10),
+                    Text(
+                      category.title,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: compact ? 19 : 23,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
+                    SizedBox(height: compact ? 5 : 10),
+                    Text(
+                      category.description,
+                      textAlign: TextAlign.center,
+                      maxLines: compact ? 4 : 5,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: compact ? 12 : 15,
+                        height: 1.4,
+                      ),
+                    ),
+                    if (category.isQrResource) ...[
+                      SizedBox(height: compact ? 4 : 8),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        spacing: 6,
                         children: [
-                          const Icon(
-                            Icons.restaurant_menu,
-                            color: Color(0xFFFFC45C),
-                            size: 36,
+                          Icon(
+                            Icons.qr_code_2,
+                            size: compact ? 20 : 24,
+                            color: accentColor,
                           ),
-                          const SizedBox(height: 10),
-                          Text(
-                            category,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
                           const Text(
-                            'El contenido del menú se añadirá en esta sección.',
+                            'Recurso público, sin inicio de sesión',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 15,
-                              height: 1.4,
-                            ),
+                            style:
+                                TextStyle(color: Colors.white70, fontSize: 12),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                );
-              },
+                    ],
+                    if (category.url != null)
+                      TextButton.icon(
+                        onPressed: () => openExternalUrl(
+                          context,
+                          Uri.parse(category.url!),
+                        ),
+                        icon: const Icon(Icons.open_in_new, size: 17),
+                        label: Text(category.actionLabel),
+                        style: TextButton.styleFrom(
+                          foregroundColor: accentColor,
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }
