@@ -1,7 +1,8 @@
-// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
-// Questa schermata coordina la lista, la categoria selezionata e il ritorno tramite gesto mock.
+﻿import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../../input/leap_event.dart';
 import '../data/cafeteria_categories.dart';
 import '../models/gesture_snapshot.dart';
 import 'cafeteria_category_selector.dart';
@@ -12,12 +13,18 @@ import 'swipe_navigation_hint.dart';
 
 class ComedorView extends StatefulWidget {
   final GestureSnapshot gestureSnapshot;
+  final Stream<LeapEvent>? leapEvents;
+  final bool isActive;
+  final ValueChanged<String>? onGestureLabel;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
   const ComedorView({
     super.key,
     required this.gestureSnapshot,
+    this.leapEvents,
+    this.isActive = true,
+    this.onGestureLabel,
     required this.onPrevious,
     required this.onNext,
   });
@@ -28,12 +35,15 @@ class ComedorView extends StatefulWidget {
 
 class _ComedorViewState extends State<ComedorView> {
   String? _selectedCategory;
+  int _highlightedCategoryIndex = 0;
   late GestureSnapshot _gestureSnapshot;
+  StreamSubscription<LeapEvent>? _leapSub;
 
   @override
   void initState() {
     super.initState();
     _gestureSnapshot = widget.gestureSnapshot;
+    _leapSub = widget.leapEvents?.listen(_handleLeapEvent);
   }
 
   @override
@@ -42,6 +52,81 @@ class _ComedorViewState extends State<ComedorView> {
     if (oldWidget.gestureSnapshot != widget.gestureSnapshot) {
       _gestureSnapshot = widget.gestureSnapshot;
     }
+    if (oldWidget.leapEvents != widget.leapEvents) {
+      _leapSub?.cancel();
+      _leapSub = widget.leapEvents?.listen(_handleLeapEvent);
+    }
+  }
+
+  @override
+  void dispose() {
+    _leapSub?.cancel();
+    super.dispose();
+  }
+
+  void _handleLeapEvent(LeapEvent event) {
+    if (!mounted || !widget.isActive) return;
+
+    if (event is LeapHandTracking) {
+      if (event.isHandDetected && cafeteriaCategories.isNotEmpty) {
+        final idx = (event.normalizedX * cafeteriaCategories.length)
+            .floor()
+            .clamp(0, cafeteriaCategories.length - 1);
+        if (_highlightedCategoryIndex != idx) {
+          setState(() => _highlightedCategoryIndex = idx);
+        }
+      }
+      return;
+    }
+
+    if (event is LeapGestureDetected) {
+      switch (event.gesture) {
+        case LeapGestureType.pinch:
+        case LeapGestureType.closedFist:
+          if (_selectedCategory == null) {
+            _showCategory(cafeteriaCategories[_highlightedCategoryIndex]);
+          } else {
+            _cycleCategory(1);
+          }
+          break;
+
+        case LeapGestureType.swipeLeft:
+        case LeapGestureType.swipeUp:
+          if (_selectedCategory == null) {
+            _showCategory(cafeteriaCategories[_highlightedCategoryIndex]);
+          } else {
+            _cycleCategory(1);
+          }
+          break;
+
+        case LeapGestureType.swipeDown:
+          if (_selectedCategory != null) {
+            _cycleCategory(-1);
+          }
+          break;
+
+        case LeapGestureType.swipeRight:
+        case LeapGestureType.openHand:
+          if (_selectedCategory != null) {
+            _returnToCategories();
+            widget.onGestureLabel?.call('Gesto de regreso');
+          } else {
+            widget.onPrevious?.call();
+          }
+          break;
+      }
+    }
+  }
+
+  void _cycleCategory(int delta) {
+    if (cafeteriaCategories.isEmpty) return;
+    final currentIdx = _selectedCategory == null
+        ? _highlightedCategoryIndex
+        : cafeteriaCategories.indexOf(_selectedCategory!);
+    final nextIdx =
+        (currentIdx + delta + cafeteriaCategories.length) %
+            cafeteriaCategories.length;
+    _showCategory(cafeteriaCategories[nextIdx]);
   }
 
   void _showCategory(String category) {
@@ -157,11 +242,15 @@ class _ComedorViewState extends State<ComedorView> {
   }
 
   Widget _buildCategoryList() {
+    final highlighted = cafeteriaCategories.isEmpty
+        ? null
+        : cafeteriaCategories[_highlightedCategoryIndex];
+
     return Column(
       children: [
         CafeteriaCategorySelector(
           categories: cafeteriaCategories,
-          selectedCategory: null,
+          selectedCategory: highlighted,
           onCategorySelected: _showCategory,
         ),
         const SizedBox(height: 12),
