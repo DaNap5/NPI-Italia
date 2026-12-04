@@ -8,12 +8,19 @@ class GestureStatusPanel extends StatelessWidget {
   final GestureSnapshot snapshot;
   final VoidCallback? onMockReturnGesture;
   final double previewHeight;
+  final String returnGestureLabel;
+  final String returnGestureTooltip;
+  final bool showPreview;
 
   const GestureStatusPanel({
     super.key,
     required this.snapshot,
     this.onMockReturnGesture,
     this.previewHeight = 150,
+    this.returnGestureLabel = 'Simular gesto para volver',
+    this.returnGestureTooltip =
+        'Simular gesto Leap Motion para volver a la lista',
+    this.showPreview = true,
   });
 
   @override
@@ -21,45 +28,48 @@ class GestureStatusPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          height: previewHeight,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                flex: 6,
-                child: _GesturePreviewCard(
-                  title: 'Vista del sensor',
-                  imageAsset: 'lib/miscellaneous/assets/sensor_hand.png',
-                  semanticLabel:
-                      'Vista simulada de la mano en el sensor Leap Motion',
-                  caption: null,
+        if (showPreview)
+          SizedBox(
+            height: previewHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 6,
+                  child: _GesturePreviewCard(
+                    title: 'Vista del sensor',
+                    imageAsset: 'lib/miscellaneous/assets/sensor_hand.png',
+                    semanticLabel:
+                        'Vista simulada de la mano en el sensor Leap Motion',
+                    caption: null,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                flex: 4,
-                child: _GesturePreviewCard(
-                  title: snapshot.handDetected ? 'Detectado' : 'Sin detección',
-                  imageAsset: snapshot.handDetected
-                      ? 'lib/miscellaneous/assets/detected_hand.png'
-                      : null,
-                  semanticLabel: snapshot.handDetected
-                      ? snapshot.gestureName
-                      : 'No se detecta ninguna mano',
-                  caption: snapshot.handDetected ? snapshot.gestureName : null,
+                const SizedBox(width: 14),
+                Expanded(
+                  flex: 4,
+                  child: _GesturePreviewCard(
+                    title: snapshot.handDetected
+                        ? 'Detectado'
+                        : 'Sin detección',
+                    imageAsset: snapshot.handDetected
+                        ? 'lib/miscellaneous/assets/detected_hand.png'
+                        : null,
+                    semanticLabel: snapshot.handDetected
+                        ? snapshot.gestureName
+                        : 'No se detecta ninguna mano',
+                    caption: snapshot.handDetected ? snapshot.gestureName : null,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         if (onMockReturnGesture != null)
           Tooltip(
-            message: 'Simular gesto Leap Motion para volver a la lista',
+            message: returnGestureTooltip,
             child: TextButton.icon(
               onPressed: onMockReturnGesture,
               icon: const Icon(Icons.swipe, size: 18),
-              label: const Text('Simular gesto para volver'),
+              label: Text(returnGestureLabel),
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white,
                 visualDensity: VisualDensity.compact,

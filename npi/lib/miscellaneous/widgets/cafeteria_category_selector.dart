@@ -6,37 +6,57 @@ class CafeteriaCategorySelector extends StatelessWidget {
   final List<String> categories;
   final String? selectedCategory;
   final ValueChanged<String> onCategorySelected;
+  final Color? accentColor;
 
   const CafeteriaCategorySelector({
     super.key,
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
+    this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
+    final selectedColor = accentColor ?? const Color(0xFFFFBE47);
+
     return Wrap(
       alignment: WrapAlignment.center,
-      spacing: 8,
-      runSpacing: 2,
+      spacing: 10,
+      runSpacing: 6,
       children: [
         for (final option in categories)
-          ChoiceChip(
-            label: Text(option),
-            selected: option == selectedCategory,
-            onSelected: (_) => onCategorySelected(option),
-            selectedColor: const Color(0xFFFFBE47),
-            backgroundColor: const Color(0xFFE6E8EB),
-            side: const BorderSide(color: Color(0xFFCED3DB)),
-            labelStyle: const TextStyle(
-              color: Color(0xFF171717),
-              fontWeight: FontWeight.w600,
-            ),
-            visualDensity: VisualDensity.compact,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
+          _buildCategoryChip(option, selectedColor),
       ],
+    );
+  }
+
+  Widget _buildCategoryChip(String option, Color selectedColor) {
+    final selected = option == selectedCategory;
+
+    return ChoiceChip(
+      avatar: selected
+          ? const Icon(Icons.check, size: 18, color: Color(0xFF171717))
+          : null,
+      showCheckmark: false,
+      label: Text(option),
+      selected: selected,
+      onSelected: (_) => onCategorySelected(option),
+      selectedColor: selectedColor,
+      backgroundColor: Colors.white,
+      side: BorderSide(
+        color: selected ? selectedColor : const Color(0xFFCED3DB),
+        width: selected ? 2 : 1,
+      ),
+      labelStyle: const TextStyle(
+        color: Color(0xFF171717),
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+      ),
+      labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      visualDensity: VisualDensity.standard,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
     );
   }
 }
