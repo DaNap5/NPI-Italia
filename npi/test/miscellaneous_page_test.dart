@@ -3,9 +3,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:npi/input/leap_event.dart';
-import 'package:npi/input/leap_websocket_service.dart';
 import 'package:npi/miscellaneous/miscellaneous_page.dart';
+import 'package:npi/miscellaneous/input/leap_event.dart';
+import 'package:npi/miscellaneous/input/leap_websocket_service.dart';
 
 void main() {
   Future<FakeLeapWebSocketService> pumpMiscellaneousPage(
@@ -81,19 +81,86 @@ void main() {
     expect(find.text('Instalaciones'), findsNWidgets(2));
 
     leapService.emit(
-      const LeapHandTracking(
-        isHandDetected: true,
-        normalizedX: 0.99,
-      ),
+      const LeapHandTracking(isHandDetected: true, normalizedX: 0.99),
     );
     await tester.pump();
     leapService.emit(const LeapGestureDetected(LeapGestureType.pinch));
     await tester.pumpAndSettle();
     expect(find.text('QR Deporte'), findsNWidgets(2));
 
-    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeRight));
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeDown));
+    await tester.pumpAndSettle();
+    expect(find.text('Transporte'), findsOneWidget);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.closedFist));
     await tester.pumpAndSettle();
     expect(find.text('¿Qué necesitas hoy?'), findsOneWidget);
+  });
+
+  testWidgets('vertical navigation and neutral open-hand behavior', (
+    tester,
+  ) async {
+    final leapService = await pumpMiscellaneousPage(tester);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeUp));
+    await tester.pumpAndSettle();
+    expect(find.text('Tostadas'), findsNWidgets(2));
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.openHand));
+    await tester.pumpAndSettle();
+    expect(find.text('Tostadas'), findsNWidgets(2));
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeRight));
+    await tester.pumpAndSettle();
+    expect(find.text('Bocadillos'), findsNWidgets(2));
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeLeft));
+    await tester.pumpAndSettle();
+    expect(find.text('Tostadas'), findsNWidgets(2));
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeDown));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Qué necesitas hoy?'), findsOneWidget);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeUp));
+    await tester.pumpAndSettle();
+    leapService.emit(const LeapGestureDetected(LeapGestureType.closedFist));
+    await tester.pumpAndSettle();
+    expect(find.text('¿Qué necesitas hoy?'), findsOneWidget);
+  });
+
+  testWidgets('category contents use fixed pages for pinch and tilt gestures', (
+    tester,
+  ) async {
+    final leapService = await pumpMiscellaneousPage(tester);
+
+    await tester.tap(find.text('Asistencia'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Primeros Pasos').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 / 2'), findsOneWidget);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.pinch));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.tiltUp));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.tiltDown));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsOneWidget);
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeRight));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 2'), findsNothing);
+    expect(find.text('Becas y SAE'), findsNWidgets(2));
+
+    leapService.emit(const LeapGestureDetected(LeapGestureType.swipeLeft));
+    await tester.pumpAndSettle();
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 
   testWidgets(

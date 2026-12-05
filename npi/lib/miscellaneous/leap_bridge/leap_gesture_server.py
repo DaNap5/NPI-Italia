@@ -1,8 +1,14 @@
-﻿import os
+﻿"""Server bridge che inoltra tracking e gesture Leap Motion alla UI Miscellanea."""
+import os
 import sys
-
-os.add_dll_directory(r"C:\Program Files\Ultraleap\LeapSDK\leapc_cffi")
-sys.path.insert(0, r"C:\Program Files\Ultraleap\LeapSDK")
+if sys.platform == "win32":
+    os.add_dll_directory(r"C:\Program Files\Ultraleap\LeapSDK\leapc_cffi")
+    sys.path.insert(0, r"C:\Program Files\Ultraleap\LeapSDK")
+elif sys.platform == "darwin":
+    sys.path.insert(
+        0,
+        "/Applications/Ultraleap Hand Tracking.app/Contents/LeapSDK/leapc_cffi",
+    )
 import asyncio
 import json
 import time
@@ -18,12 +24,30 @@ SWIPE_COOLDOWN = 0.75             # Secondi di pausa tra due swipe
 PINCH_COOLDOWN = 0.80             # Secondi di pausa tra due pinch
 POSE_HOLD_TIME = 0.45             # Secondi di mantenimento per mano aperta / pugno chiuso
 SMOOTHING_ALPHA = 0.35            # 0.0 - 1.0 (più basso = più fluido)
+TILT_ENTER_THRESHOLD = 0.55       # Componente verticale della direzione del palmo
+TILT_EXIT_THRESHOLD = 0.35        # Isteresi: ritorno alla zona neutra
 
 connected_clients = set()
 
 
 def clamp(val: float, min_val: float = 0.0, max_val: float = 1.0) -> float:
     return max(min_val, min(max_val, val))
+
+
+def update_tilt_direction(direction_y: float, current: str) -> str:
+    if current == "tiltUp":
+        if direction_y <= -TILT_ENTER_THRESHOLD:
+            return "tiltDown"
+        return "neutral" if direction_y < TILT_EXIT_THRESHOLD else current
+    if current == "tiltDown":
+        if direction_y >= TILT_ENTER_THRESHOLD:
+            return "tiltUp"
+        return "neutral" if direction_y > -TILT_EXIT_THRESHOLD else current
+    if direction_y >= TILT_ENTER_THRESHOLD:
+        return "tiltUp"
+    if direction_y <= -TILT_ENTER_THRESHOLD:
+        return "tiltDown"
+    return "neutral"
 
 
 async def broadcast(payload: dict):
@@ -59,6 +83,8 @@ class LeapBridgeListener(leap.Listener):
         self.smooth_x = 0.5
         self.smooth_y = 0.5
         self.was_hand_detected = False
+        self.was_pinching = False
+        self.tilt_direction = "neutral"
 
     def _emit(self, payload: dict):
         def _put():
@@ -85,6 +111,8 @@ class LeapBridgeListener(leap.Listener):
         if not hands:
             self.current_pose = None
             self.pose_triggered = False
+            self.was_pinching = False
+            self.tilt_direction = "neutral"
             if self.was_hand_detected:
                 self.was_hand_detected = False
                 self._emit({
@@ -110,6 +138,22 @@ class LeapBridgeListener(leap.Listener):
         # 3. Pose sostenute: mano aperta (openHand) / pugno chiuso (closedFist)
         grab = hand.grab_strength
         pinch = hand.pinch_strength
+        self.was_pinching = self.was_pinching and pinch >= 0.65
+
+        # La direzione dal palmo alle dita consente di distinguere l'inclinazione
+        # dalla posizione della mano; tra le soglie resta una zona neutra ampia.
+        next_tilt_direction = update_tilt_direction(
+            hand.palm.direction.y,
+            self.tilt_direction,
+        )
+        if next_tilt_direction != self.tilt_direction:
+            self.tilt_direction = next_tilt_direction
+            if self.tilt_direction != "neutral":
+                print(f"[Gesto] {self.tilt_direction}")
+                self._emit({
+                    "type": "gesture",
+                    "gesture": self.tilt_direction,
+                })
 
         detected_pose = None
         if grab >= 0.85:
@@ -143,8 +187,14 @@ class LeapBridgeListener(leap.Listener):
         })
 
         # 4. Pinch rapido
-        if pinch >= 0.88 and (now - self.last_pinch_time) >= PINCH_COOLDOWN:
+        if (
+            pinch >= 0.88
+            and grab < 0.85
+            and not self.was_pinching
+            and (now - self.last_pinch_time) >= PINCH_COOLDOWN
+        ):
             self.last_pinch_time = now
+            self.was_pinching = True
             print("[Gesto] pinch")
             self._emit({
                 "type": "gesture",

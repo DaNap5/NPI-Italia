@@ -2,9 +2,9 @@
 // Questo adattatore collega la Cafeteria al layout mockup e agli eventi Leap Motion.
 import 'package:flutter/material.dart';
 
-import '../../input/leap_event.dart';
 import '../data/cafeteria_categories.dart';
 import '../data/service_catalog.dart';
+import '../input/leap_event.dart';
 import '../models/gesture_snapshot.dart';
 import 'service_section_view.dart';
 

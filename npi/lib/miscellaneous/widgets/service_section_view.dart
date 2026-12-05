@@ -4,7 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../input/leap_event.dart';
+import '../input/leap_event.dart';
 import '../models/gesture_snapshot.dart';
 import '../models/service_option.dart';
 import '../models/service_section_category.dart';
@@ -51,6 +51,7 @@ class ServiceSectionView extends StatefulWidget {
 class _ServiceSectionViewState extends State<ServiceSectionView> {
   late ServiceSectionCategory _selectedCategory;
   late int _highlightedCategoryIndex;
+  int _contentPageIndex = 0;
   StreamSubscription<LeapEvent>? _leapSubscription;
 
   @override
@@ -67,6 +68,11 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     if (oldWidget.service.id != widget.service.id) {
       _selectedCategory = widget.categories.first;
       _highlightedCategoryIndex = 0;
+      _contentPageIndex = 0;
+    } else if (oldWidget.categories != widget.categories) {
+      _selectedCategory = widget.categories.first;
+      _highlightedCategoryIndex = 0;
+      _contentPageIndex = 0;
     }
     if (oldWidget.leapEvents != widget.leapEvents) {
       _leapSubscription?.cancel();
@@ -154,6 +160,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                       category: _selectedCategory,
                       accentColor: widget.service.accentColor,
                       compact: compact,
+                      pageIndex: _contentPageIndex,
+                      onPageChanged: _setContentPage,
                     ),
                   ),
                   SizedBox(height: compact ? 4 : 8),
@@ -182,6 +190,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     setState(() {
       _selectedCategory = widget.categories[selectedIndex];
       _highlightedCategoryIndex = selectedIndex;
+      _contentPageIndex = 0;
     });
   }
 
@@ -204,27 +213,69 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
-        _selectCategory(widget.categories[_highlightedCategoryIndex].title);
+        if (_contentPageCount > 1) {
+          _moveContentPage(1);
+        } else {
+          _selectCategory(
+            widget.categories[_highlightedCategoryIndex].title,
+          );
+        }
         break;
       case LeapGestureType.swipeLeft:
-      case LeapGestureType.swipeUp:
-        _cycleCategory(1);
-        break;
-      case LeapGestureType.swipeDown:
         _cycleCategory(-1);
         break;
       case LeapGestureType.swipeRight:
+        _cycleCategory(1);
+        break;
+      case LeapGestureType.swipeUp:
+        widget.onNext?.call();
+        break;
+      case LeapGestureType.swipeDown:
+        widget.onPrevious?.call();
+        break;
+      case LeapGestureType.tiltUp:
+        _moveContentPage(1);
+        break;
+      case LeapGestureType.tiltDown:
+        _moveContentPage(-1);
+        break;
+      case LeapGestureType.closedFist:
+        widget.onReturnToHome();
+        break;
       case LeapGestureType.openHand:
-        widget.onMockReturnGesture();
         break;
     }
   }
 
   void _cycleCategory(int delta) {
     final nextIndex =
-        (_highlightedCategoryIndex + delta + widget.categories.length) %
+        (widget.categories.indexOf(_selectedCategory) +
+            delta +
+            widget.categories.length) %
         widget.categories.length;
     _selectCategory(widget.categories[nextIndex].title);
   }
+
+  void _moveContentPage(int delta) {
+    final pageCount = _contentPageCount;
+    if (pageCount <= 1) return;
+
+    setState(() {
+      _contentPageIndex = (_contentPageIndex + delta + pageCount) % pageCount;
+    });
+  }
+
+  void _setContentPage(int pageIndex) {
+    final pageCount = _contentPageCount;
+    if (pageCount <= 1) return;
+
+    setState(() {
+      _contentPageIndex = pageIndex.clamp(0, pageCount - 1);
+    });
+  }
+
+  int get _contentPageCount =>
+      (_selectedCategory.contentItems.length /
+              CafeteriaCategoryView.itemsPerPage)
+          .ceil();
 }

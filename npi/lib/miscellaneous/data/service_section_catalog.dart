@@ -16,8 +16,12 @@ const serviceSectionCatalog = <String, List<ServiceSectionCategory>>{
     ),
     ServiceSectionCategory(
       title: 'Primeros Pasos',
-      description:
-          'Localiza tu campus y facultad, revisa el calendario académico y consulta la guía institucional para configurar la red Wi-Fi. El acceso a eduroam puede requerir credenciales universitarias.',
+      description: 'Guía rápida para orientarte al llegar a la UGR.',
+      details: [
+        'Comprueba el campus, la facultad y el edificio antes de desplazarte.',
+        'Revisa el calendario académico y los plazos publicados por tu centro.',
+        'Configura eduroam con la guía oficial; puede requerir credenciales UGR.',
+      ],
       icon: Icons.explore_outlined,
       url: 'https://www.ugr.es/',
       actionLabel: 'Abrir guía UGR',

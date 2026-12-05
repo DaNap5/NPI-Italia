@@ -1,17 +1,16 @@
 ﻿import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'leap_event.dart';
 import 'leap_websocket_service.dart';
+import '../utils/leap_gesture_label.dart';
 
 class LeapHudOverlay extends StatefulWidget {
   final Widget child;
   final LeapWebSocketService service;
 
-  const LeapHudOverlay({
-    super.key,
-    required this.child,
-    required this.service,
-  });
+  const LeapHudOverlay({super.key, required this.child, required this.service});
 
   static LeapWebSocketService? serviceOf(BuildContext context) {
     return context.findAncestorWidgetOfExactType<LeapHudOverlay>()?.service;
@@ -45,7 +44,7 @@ class _LeapHudOverlayState extends State<LeapHudOverlay> {
       } else if (event is LeapGestureDetected) {
         _badgeTimer?.cancel();
         setState(() {
-          _lastGestureLabel = event.gesture.name;
+          _lastGestureLabel = spanishLeapGestureLabel(event.gesture);
         });
         _badgeTimer = Timer(const Duration(milliseconds: 1200), () {
           if (mounted) setState(() => _lastGestureLabel = null);
@@ -105,13 +104,18 @@ class _LeapHudOverlayState extends State<LeapHudOverlay> {
                 color: Colors.black87,
                 borderRadius: BorderRadius.circular(20),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.pan_tool_alt,
-                          color: Colors.tealAccent, size: 18),
+                      const Icon(
+                        Icons.pan_tool_alt,
+                        color: Colors.tealAccent,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         _lastGestureLabel!,

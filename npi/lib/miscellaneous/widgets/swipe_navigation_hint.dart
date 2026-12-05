@@ -21,7 +21,11 @@ class SwipeNavigationHint extends StatelessWidget {
           onPressed: onPrevious,
           tooltip: 'Pantalla anterior',
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.chevron_left, color: Colors.white, size: 30),
+          icon: const Icon(
+            Icons.keyboard_arrow_up,
+            color: Colors.white,
+            size: 30,
+          ),
         ),
         const Flexible(
           child: Text(
@@ -38,7 +42,11 @@ class SwipeNavigationHint extends StatelessWidget {
           onPressed: onNext,
           tooltip: 'Pantalla siguiente',
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.chevron_right, color: Colors.white, size: 30),
+          icon: const Icon(
+            Icons.keyboard_arrow_down,
+            color: Colors.white,
+            size: 30,
+          ),
         ),
       ],
     );

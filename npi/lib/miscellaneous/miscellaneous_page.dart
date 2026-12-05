@@ -4,11 +4,11 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../input/leap_event.dart';
-import '../input/leap_hud_overlay.dart';
-import '../input/leap_websocket_service.dart';
 import 'data/service_catalog.dart';
 import 'data/service_section_catalog.dart';
+import 'input/leap_event.dart';
+import 'input/leap_hud_overlay.dart';
+import 'input/leap_websocket_service.dart';
 import 'models/gesture_snapshot.dart';
 import 'models/service_option.dart';
 import 'utils/leap_gesture_label.dart';
@@ -143,10 +143,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     _setTemporaryGestureLabel(spanishLeapGestureLabel(event.gesture));
 
     if (_isDialogOpen) {
-      if (event.gesture == LeapGestureType.openHand ||
-          event.gesture == LeapGestureType.closedFist ||
-          event.gesture == LeapGestureType.swipeRight ||
-          event.gesture == LeapGestureType.pinch) {
+      if (event.gesture == LeapGestureType.closedFist) {
         Navigator.of(context).maybePop();
       }
       return;
@@ -155,20 +152,24 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     if (_currentPage != 0) return;
 
     switch (event.gesture) {
-      case LeapGestureType.swipeLeft:
-        _navigateToPage(1);
+      case LeapGestureType.swipeUp:
+        _navigateToPage(_currentPage + 1);
+        break;
+      case LeapGestureType.swipeDown:
+        _navigateToPage(_currentPage - 1);
         break;
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
         final serviceIndex = _highlightedServiceIndex ?? 0;
         if (serviceIndex < serviceCatalog.length) {
           _onServiceSelected(serviceCatalog[serviceIndex]);
         }
         break;
+      case LeapGestureType.swipeLeft:
       case LeapGestureType.swipeRight:
-      case LeapGestureType.swipeUp:
-      case LeapGestureType.swipeDown:
+      case LeapGestureType.tiltUp:
+      case LeapGestureType.tiltDown:
       case LeapGestureType.openHand:
+      case LeapGestureType.closedFist:
         break;
     }
   }
@@ -236,6 +237,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
       child: Scaffold(
         body: PageView(
           controller: _pageController,
+          scrollDirection: Axis.vertical,
           physics: const NeverScrollableScrollPhysics(),
           onPageChanged: (page) => setState(() => _currentPage = page),
           children: [

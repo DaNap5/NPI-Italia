@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 class ServiceSectionCategory {
   final String title;
   final String description;
+  final List<String> details;
   final IconData icon;
   final String? url;
   final String actionLabel;
@@ -14,9 +15,12 @@ class ServiceSectionCategory {
   const ServiceSectionCategory({
     required this.title,
     required this.description,
+    this.details = const [],
     required this.icon,
     this.url,
     this.actionLabel = 'Abrir información oficial',
     this.isQrResource = false,
   });
+
+  List<String> get contentItems => [description, ...details];
 }
