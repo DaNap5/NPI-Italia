@@ -1,13 +1,11 @@
-// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
-// Questa vista mostra lo sfondo e le schede dei servizi nella homepage.
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../models/service_option.dart';
 import 'header.dart';
+import 'live_clock_badge.dart';
 import 'service_card.dart';
-import 'swipe_navigation_hint.dart';
 
 class MiscellaneousHomeView extends StatelessWidget {
   final List<ServiceOption> services;
@@ -21,8 +19,8 @@ class MiscellaneousHomeView extends StatelessWidget {
     required this.services,
     this.highlightedIndex,
     required this.onServiceSelected,
-    required this.onPrevious,
-    required this.onNext,
+    this.onPrevious,
+    this.onNext,
   });
 
   @override
@@ -40,7 +38,7 @@ class MiscellaneousHomeView extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xD9000718), Color(0x52000A22), Color(0xB8000615)],
+              colors: [Color(0xE0000718), Color(0x73000A22), Color(0xCC000615)],
               stops: [0, 0.48, 1],
             ),
           ),
@@ -52,10 +50,8 @@ class MiscellaneousHomeView extends StatelessWidget {
               final horizontalPadding = (constraints.maxWidth * 0.055)
                   .clamp(16.0, 24.0)
                   .toDouble();
-              final pageTopPadding = compact ? 4.0 : 12.0;
-              final navigationSlotHeight = compact ? 32.0 : 40.0;
-              final serviceIconHeight = compact ? 48.0 : 64.0;
-              final titleGap = compact ? 1.0 : 4.0;
+              final pageTopPadding = compact ? 6.0 : 14.0;
+              final serviceIconHeight = compact ? 22.0 : 34.0;
 
               return Padding(
                 padding: EdgeInsets.fromLTRB(
@@ -66,24 +62,19 @@ class MiscellaneousHomeView extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top:
-                            navigationSlotHeight +
-                            serviceIconHeight +
-                            titleGap,
-                      ),
-                      child: Header(
-                        title: '¿Qué necesitas hoy?',
-                        subtitle:
-                            'Accede rápidamente a todos nuestros servicios',
-                        titleFontSize: compact ? 24 : 29,
-                        subtitleFontSize: compact ? 13 : 15,
-                      ),
+                    const Align(
+                      alignment: Alignment.centerRight,
+                      child: LiveClockBadge(),
                     ),
-                    SizedBox(height: compact ? 2 : 10),
-                    SwipeNavigationHint(onPrevious: onPrevious, onNext: onNext),
-                    SizedBox(height: compact ? 2 : 10),
+                    SizedBox(height: serviceIconHeight),
+                    Header(
+                      title: '¿Qué necesitas hoy?',
+                      subtitle:
+                          'Accede rápidamente a todos nuestros servicios',
+                      titleFontSize: compact ? 24 : 29,
+                      subtitleFontSize: compact ? 13 : 15,
+                    ),
+                    SizedBox(height: compact ? 8 : 16),
                     Expanded(
                       child: LayoutBuilder(
                         builder: (context, gridConstraints) {
@@ -134,33 +125,10 @@ class MiscellaneousHomeView extends StatelessWidget {
                                     ),
                                 itemBuilder: (context, index) {
                                   final service = services[index];
-                                  final isHighlighted = highlightedIndex == index;
-                                  final highlightColor = service.accentColor;
-                                  return AnimatedContainer(
-                                    duration: const Duration(milliseconds: 160),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(28),
-                                      border: isHighlighted
-                                          ? Border.all(
-                                              color: highlightColor,
-                                              width: 2.5,
-                                            )
-                                          : null,
-                                      boxShadow: isHighlighted
-                                          ? [
-                                              BoxShadow(
-                                                  color: highlightColor
-                                                    .withValues(alpha: 0.35),
-                                                blurRadius: 14,
-                                                spreadRadius: 1,
-                                              ),
-                                            ]
-                                          : null,
-                                    ),
-                                    child: ServiceCard(
-                                      service: service,
-                                      onTap: () => onServiceSelected(service),
-                                    ),
+                                  return ServiceCard(
+                                    service: service,
+                                    isHighlighted: highlightedIndex == index,
+                                    onTap: () => onServiceSelected(service),
                                   );
                                 },
                               ),

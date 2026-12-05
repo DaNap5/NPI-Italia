@@ -1,0 +1,265 @@
+﻿{
+  "assistance": [
+    {
+      "title": "Sala de Estudio",
+      "description": "Validación instantánea de tu TUI para desbloquear el acceso a la Sala de Estudiantes ETSIIT.",
+      "icon": "meeting_room",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es/la-escuela/instalaciones",
+      "actionLabel": "Instalaciones ETSIIT",
+      "items": [
+        {
+          "title": "Activación TUI · Sala de Estudiantes",
+          "subtitle": "Escanea tu Tarjeta Universitaria Inteligente (TUI) aquí para habilitar el acceso sin acudir al punto de validación físico.",
+          "schedule": "Lunes a viernes · 08:00 – 21:30 (ampliado en exámenes)",
+          "location": "Sala de Estudiantes · Edificio Principal ETSIIT",
+          "contact": "Lector Contactless TUI / TUI Virtual UGR",
+          "tip": "Acerca tu TUI al lector del tótem o pulsa Simular lectura TUI para activar tu acceso al instante.",
+          "icon": "credit_card",
+          "url": "https://etsiit.ugr.es/la-escuela/instalaciones",
+          "actionLabel": "Verificar estado en web ETSIIT",
+          "isTuiActivation": true
+        },
+        {
+          "title": "Normas y Aforo · Sala de Estudio",
+          "subtitle": "Condiciones de acceso con TUI activada, zonas de silencio y disponibilidad de puestos individuales.",
+          "schedule": "Acceso libre con TUI validada en horario lectivo",
+          "location": "Planta Baja / Semisótano · ETSIIT Campus Aynadamar",
+          "contact": "etsiit.ugr.es · Delegación DEIIT",
+          "tip": "Una vez validada tu TUI en este tótem, podrás abrir directamente la puerta de la sala.",
+          "icon": "meeting_room",
+          "url": "https://etsiit.ugr.es/la-escuela/instalaciones",
+          "actionLabel": "Consultar instalaciones"
+        }
+      ]
+    },
+    {
+      "title": "Secretaría",
+      "description": "Trámites académicos, certificados y atención administrativa en la ETSIIT.",
+      "icon": "support_agent",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es/la-escuela/secretaria",
+      "actionLabel": "Secretaría ETSIIT",
+      "items": [
+        {
+          "title": "Secretaría Administrativa ETSIIT",
+          "subtitle": "Matrícula, certificados académicos, convalidaciones y traslado de expediente.",
+          "schedule": "Lunes a viernes · 09:00 – 14:00",
+          "location": "Planta Baja · Edificio Principal ETSIIT",
+          "contact": "secretariaetsiit@ugr.es · 958 24 28 02",
+          "tip": "Acude con tu TUI o DNI en vigor para agilizar cualquier gestión presencial.",
+          "icon": "badge",
+          "url": "https://etsiit.ugr.es/la-escuela/secretaria",
+          "actionLabel": "Web Secretaría ETSIIT"
+        },
+        {
+          "title": "Sede Electrónica UGR",
+          "subtitle": "Solicitudes generales, certificados digitales y consulta de expediente sin colas.",
+          "schedule": "Disponible 24/7 online",
+          "location": "Acceso web institucional UGR",
+          "contact": "sede.ugr.es",
+          "tip": "Escanea el QR para continuar el trámite directamente desde tu móvil.",
+          "icon": "language",
+          "url": "https://sede.ugr.es",
+          "actionLabel": "Abrir Sede Electrónica"
+        }
+      ]
+    },
+    {
+      "title": "Wi-Fi y TIC",
+      "description": "Conexión inalámbrica eduroam, VPN institucional y soporte informático UGR.",
+      "icon": "wifi",
+      "isQrResource": true,
+      "url": "https://csirc.ugr.es/informatica/red/eduroam",
+      "actionLabel": "Guía eduroam UGR",
+      "items": [
+        {
+          "title": "Red Wi-Fi eduroam (ETSIIT)",
+          "subtitle": "Cobertura inalámbrica gratuita en aulas, biblioteca y zonas comunes de la Escuela.",
+          "schedule": "Disponible 24/7",
+          "location": "Todo el recinto ETSIIT · Campus Aynadamar",
+          "contact": "Red: eduroam · Usuario: correo@correo.ugr.es",
+          "tip": "Usa tu cuenta institucional completa (@correo.ugr.es) y tu clave de Acceso Identificado.",
+          "icon": "wifi",
+          "url": "https://csirc.ugr.es/informatica/red/eduroam",
+          "actionLabel": "Configurar eduroam"
+        },
+        {
+          "title": "Soporte TIC y VPN (CSIRC UGR)",
+          "subtitle": "Asistencia técnica para cuentas UGR, acceso remoto VPN y software académico.",
+          "schedule": "Lunes a viernes · 08:30 – 20:30",
+          "location": "Centro de Servicios Informáticos · UGR",
+          "contact": "csirc.ugr.es · Atención telemática",
+          "tip": "Con la VPN UGR puedes acceder a recursos internos y bibliotecas digitales desde casa.",
+          "icon": "devices",
+          "url": "https://csirc.ugr.es",
+          "actionLabel": "Portal CSIRC UGR"
+        }
+      ]
+    },
+    {
+      "title": "Estudiantes",
+      "description": "Representación estudiantil DEIIT y orientación académica para grados ETSIIT.",
+      "icon": "groups",
+      "isQrResource": true,
+      "url": "https://deiit.ugr.es",
+      "actionLabel": "Web DEIIT",
+      "items": [
+        {
+          "title": "DEIIT · Delegación de Estudiantes",
+          "subtitle": "Representación de Informática y Telecomunicación, asesoría académica y actividades.",
+          "schedule": "Horario lectivo (consultar despacho DEIIT)",
+          "location": "Edificio ETSIIT · Campus Aynadamar",
+          "contact": "deiit.ugr.es · Delegación ETSIIT",
+          "tip": "Punto de contacto directo para dudas sobre normativa, exámenes y representación.",
+          "icon": "groups",
+          "url": "https://deiit.ugr.es",
+          "actionLabel": "Visitar DEIIT"
+        },
+        {
+          "title": "Plan de Acción Tutorial (PAT)",
+          "subtitle": "Acompañamiento entre estudiantes veteranos y de nuevo ingreso en la Escuela.",
+          "schedule": "Todo el curso académico",
+          "location": "ETSIIT · Universidad de Granada",
+          "contact": "etsiit.ugr.es",
+          "tip": "Orientación práctica sobre asignaturas, itinerarios, prácticas y movilidad.",
+          "icon": "school",
+          "url": "https://etsiit.ugr.es",
+          "actionLabel": "Info académica ETSIIT"
+        }
+      ]
+    }
+  ],
+  "transport": [
+    {
+      "title": "Autobús Urbano",
+      "description": "Líneas urbanas que conectan la ETSIIT y el Campus Aynadamar con Granada.",
+      "icon": "directions_bus",
+      "isQrResource": true,
+      "url": "https://www.transportesrober.com",
+      "actionLabel": "Horarios Bus Granada",
+      "items": [
+        {
+          "title": "Líneas Universitarias U1 y U2",
+          "subtitle": "Conexión directa del Campus Aynadamar (ETSIIT) con Cartuja, Fuentenueva y Centro.",
+          "schedule": "Lunes a viernes lectivos · Cada 10–15 min",
+          "location": "C/ Periodista Daniel Saucedo Aranda (junto a ETSIIT)",
+          "contact": "Transporte Urbano de Granada",
+          "tip": "La línea U2 enlaza directamente Campus Aynadamar con Campus Fuentenueva.",
+          "icon": "directions_bus",
+          "url": "https://www.transportesrober.com",
+          "actionLabel": "Ver líneas U1 y U2"
+        },
+        {
+          "title": "Líneas Regulares 33 y N5",
+          "subtitle": "Enlace desde Avenida Juan Pablo II hacia Gran Vía, Centro y Estación de Autobuses.",
+          "schedule": "Diario · 06:30 – 23:30 (N5 servicio nocturno)",
+          "location": "Avda. Juan Pablo II / Cerrillo de Maracena",
+          "contact": "Red Urbana Granada · Credibús / Carné UGR",
+          "tip": "Transbordo gratuito durante 60 minutos con tarjeta Credibús o tarjeta universitaria.",
+          "icon": "departure_board",
+          "url": "https://www.transportesrober.com",
+          "actionLabel": "Consultar paradas"
+        }
+      ]
+    },
+    {
+      "title": "Metro Granada",
+      "description": "Paradas del Metropolitano de Granada cercanas al Campus Aynadamar.",
+      "icon": "tram",
+      "isQrResource": true,
+      "url": "https://metropolitanogranada.es",
+      "actionLabel": "Metro de Granada",
+      "items": [
+        {
+          "title": "Parada Villarejo / Estación de Autobuses",
+          "subtitle": "Acceso a la Línea 1 (Albolote – Armilla) con conexión hacia Méndez Núñez y PTS.",
+          "schedule": "Dom–Jue 06:30–23:00 · Vie–Sáb hasta 02:00",
+          "location": "Avda. Juan Pablo II (a 8–10 min a pie desde ETSIIT)",
+          "contact": "Metropolitano de Granada · Línea 1",
+          "tip": "Ideal para conectar con Fuentenueva (parada Méndez Núñez) en pocos minutos.",
+          "icon": "tram",
+          "url": "https://metropolitanogranada.es",
+          "actionLabel": "Horarios Metro Granada"
+        },
+        {
+          "title": "Parada Cerrillo Maracena",
+          "subtitle": "Enlace norte del Metro de Granada hacia Maracena, Albolote y centro urbano.",
+          "schedule": "Diario · Frecuencia 7–10 min en hora punta",
+          "location": "Zona Cerrillo de Maracena (a 10 min a pie)",
+          "contact": "Consorcio de Transporte Metropolitano",
+          "tip": "Puedes usar la tarjeta verde del Consorcio con transbordo integrado en bus.",
+          "icon": "train",
+          "url": "https://metropolitanogranada.es",
+          "actionLabel": "Plano de línea Metro"
+        }
+      ]
+    }
+  ],
+  "sport": [
+    {
+      "title": "Competiciones ETSIIT",
+      "description": "Torneos del Día de la Escuela y participación deportiva de los estudiantes ETSIIT.",
+      "icon": "emoji_events",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es",
+      "actionLabel": "Actividades ETSIIT",
+      "items": [
+        {
+          "title": "Torneos Día de la Escuela (ETSIIT)",
+          "subtitle": "Competiciones tradicionales de la ETSIIT: torneo de ajedrez, videojuegos y deporte.",
+          "schedule": "Convocatoria anual · Inscripción abierta en la Escuela",
+          "location": "ETSIIT · Campus Aynadamar",
+          "contact": "etsiit.ugr.es · Organización Día de la Escuela",
+          "tip": "Consulta las bases y fechas de inscripción en la web oficial de la ETSIIT.",
+          "icon": "emoji_events",
+          "url": "https://etsiit.ugr.es",
+          "actionLabel": "Web oficial ETSIIT"
+        },
+        {
+          "title": "Trofeo Rector y Equipos ETSIIT",
+          "subtitle": "Competiciones internas entre centros de la Universidad de Granada durante el curso.",
+          "schedule": "Fase de grupos octubre – marzo",
+          "location": "Instalaciones Deportivas UGR",
+          "contact": "deportes.ugr.es",
+          "tip": "Abierto a estudiantes matriculados en cualquier grado o máster de la ETSIIT.",
+          "icon": "sports_soccer",
+          "url": "https://deportes.ugr.es",
+          "actionLabel": "Competiciones UGR"
+        }
+      ]
+    },
+    {
+      "title": "Pabellón y CAD UGR",
+      "description": "Acceso al pabellón deportivo y servicios del Centro de Actividades Deportivas UGR.",
+      "icon": "sports_basketball",
+      "isQrResource": true,
+      "url": "https://deportes.ugr.es",
+      "actionLabel": "Portal CAD UGR",
+      "items": [
+        {
+          "title": "Pabellón Deportivo y Reserva de Pistas",
+          "subtitle": "Consulta de disponibilidad y reserva de espacios deportivos para la comunidad UGR.",
+          "schedule": "Lunes a viernes · 09:00 – 22:00",
+          "location": "Campus Universitario UGR (Fuentenueva / Cartuja)",
+          "contact": "deportes.ugr.es",
+          "tip": "Escanea el QR para consultar horarios disponibles desde tu móvil.",
+          "icon": "sports_basketball",
+          "url": "https://deportes.ugr.es",
+          "actionLabel": "Reservas CAD UGR"
+        },
+        {
+          "title": "Centro de Actividades Deportivas (CAD UGR)",
+          "subtitle": "Oferta deportiva universitaria, alta deportiva y reconocimiento de créditos ECTS.",
+          "schedule": "Atención online y presencial L–V",
+          "location": "Paseo Profesor Juan Ossorio · Fuentenueva",
+          "contact": "cad@ugr.es · 958 24 09 56",
+          "tip": "Tarifas reducidas presentando tu acreditación como estudiante de la UGR.",
+          "icon": "fitness_center",
+          "url": "https://deportes.ugr.es",
+          "actionLabel": "Abrir portal CAD"
+        }
+      ]
+    }
+  ]
+}

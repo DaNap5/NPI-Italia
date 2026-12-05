@@ -1,5 +1,3 @@
-// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
-// Questo catalogo contiene i dati e gli asset locali delle schede dei servizi.
 import 'package:flutter/material.dart';
 
 import '../models/service_option.dart';
@@ -18,7 +16,7 @@ const serviceCatalog = <ServiceOption>[
     id: 'cafeteria',
     title: 'Cafeteria',
     description:
-        'Consulta las categorías disponibles en la cafetería universitaria.',
+        'Consulta las categorías y productos disponibles en la cafetería universitaria.',
     url:
         'https://www.ugr.es/info/perfiles/personal/vive-ugr/comedores-universitarios',
     imageAsset: 'lib/miscellaneous/assets/service_cafeteria.png',

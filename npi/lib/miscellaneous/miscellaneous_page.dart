@@ -1,12 +1,10 @@
-// Miscellanea mostra i servizi universitari e integra gli input Leap Motion.
-// Questa pagina coordina navigazione, eventi reali del sensore e viste mockup.
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../input/leap_event.dart';
-import '../input/leap_hud_overlay.dart';
-import '../input/leap_websocket_service.dart';
+import 'package:npi/miscellaneous/input/leap_event.dart';
+import 'package:npi/miscellaneous/input/leap_hud_overlay.dart';
+import 'package:npi/miscellaneous/input/leap_websocket_service.dart';
 import 'data/service_catalog.dart';
 import 'data/service_section_catalog.dart';
 import 'models/gesture_snapshot.dart';
@@ -47,7 +45,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
       .where(
         (service) =>
             service.id != 'cafeteria' &&
-            serviceSectionCatalog.containsKey(service.id),
+            findCategoriesForService(serviceSectionCatalog, service.id) != null,
       )
       .toList(growable: false);
 
@@ -160,8 +158,8 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
         break;
       case LeapGestureType.pinch:
       case LeapGestureType.closedFist:
-        final serviceIndex = _highlightedServiceIndex ?? 0;
-        if (serviceIndex < serviceCatalog.length) {
+        final serviceIndex = _highlightedServiceIndex;
+        if (serviceIndex != null && serviceIndex < serviceCatalog.length) {
           _onServiceSelected(serviceCatalog[serviceIndex]);
         }
         break;
@@ -180,8 +178,8 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     final targetPage = service.id == 'cafeteria'
         ? 1
         : sectionIndex < 0
-        ? null
-        : sectionIndex + 2;
+            ? null
+            : sectionIndex + 2;
 
     if (targetPage != null) {
       setState(() => _gestureSnapshot = GestureSnapshot.mock);
@@ -271,7 +269,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
                 ),
                 service: _sectionServices[index],
                 categories:
-                    serviceSectionCatalog[_sectionServices[index].id]!,
+                    findCategoriesForService(serviceSectionCatalog, _sectionServices[index].id)!,
                 gestureSnapshot: _gestureSnapshot,
                 leapEvents: _leapService.events,
                 isActive: _currentPage == index + 2,
@@ -290,3 +288,4 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     );
   }
 }
+
