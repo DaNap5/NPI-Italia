@@ -16,6 +16,9 @@ SERVER_PORT = 8765
 SWIPE_VELOCITY_THRESHOLD = 650.0  # mm/s minimi per riconoscere uno swipe
 SWIPE_COOLDOWN = 0.75             # Secondi di pausa tra due swipe
 PINCH_COOLDOWN = 0.80             # Secondi di pausa tra due pinch
+TILT_ENTER_THRESHOLD = 0.55       # Soglia netta per inclinazioni intenzionali
+TILT_EXIT_THRESHOLD = 0.30        # Isteresi per evitare ripetizioni vicino al centro
+TILT_COOLDOWN = 0.80              # Secondi di pausa tra due inclinazioni
 POSE_HOLD_TIME = 0.45             # Secondi di mantenimento per mano aperta / pugno chiuso
 SMOOTHING_ALPHA = 0.35            # 0.0 - 1.0 (più basso = più fluido)
 
@@ -53,6 +56,8 @@ class LeapBridgeListener(leap.Listener):
         self.queue = queue
         self.last_swipe_time = 0.0
         self.last_pinch_time = 0.0
+        self.last_tilt_time = 0.0
+        self.current_tilt = None
         self.current_pose = None
         self.pose_start_time = 0.0
         self.pose_triggered = False
@@ -85,6 +90,7 @@ class LeapBridgeListener(leap.Listener):
         if not hands:
             self.current_pose = None
             self.pose_triggered = False
+            self.current_tilt = None
             if self.was_hand_detected:
                 self.was_hand_detected = False
                 self._emit({
@@ -151,7 +157,32 @@ class LeapBridgeListener(leap.Listener):
                 "gesture": "pinch",
             })
 
-        # 5. Swipe basato sulla velocità del palmo (mm/s)
+        # 5. Inclinazioni con zona neutra ampia e isteresi.
+        palm_normal_y = hand.palm.normal.y
+        previous_tilt = self.current_tilt
+        if self.current_tilt is None:
+            if palm_normal_y >= TILT_ENTER_THRESHOLD:
+                self.current_tilt = "tiltUp"
+            elif palm_normal_y <= -TILT_ENTER_THRESHOLD:
+                self.current_tilt = "tiltDown"
+        elif self.current_tilt == "tiltUp" and palm_normal_y <= TILT_EXIT_THRESHOLD:
+            self.current_tilt = None
+        elif self.current_tilt == "tiltDown" and palm_normal_y >= -TILT_EXIT_THRESHOLD:
+            self.current_tilt = None
+
+        if (
+            self.current_tilt is not None
+            and self.current_tilt != previous_tilt
+            and (now - self.last_tilt_time) >= TILT_COOLDOWN
+        ):
+            self.last_tilt_time = now
+            print(f"[Gesto] {self.current_tilt}")
+            self._emit({
+                "type": "gesture",
+                "gesture": self.current_tilt,
+            })
+
+        # 6. Swipe basato sulla velocità del palmo (mm/s)
         vel = hand.palm.velocity
         vx, vy = vel.x, vel.y
         if (now - self.last_swipe_time) >= SWIPE_COOLDOWN:

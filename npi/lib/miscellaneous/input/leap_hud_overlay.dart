@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'leap_event.dart';
 import 'leap_websocket_service.dart';
+import '../utils/leap_gesture_label.dart';
 
 class LeapHudOverlay extends StatefulWidget {
   final Widget child;
@@ -45,7 +46,7 @@ class _LeapHudOverlayState extends State<LeapHudOverlay> {
       } else if (event is LeapGestureDetected) {
         _badgeTimer?.cancel();
         setState(() {
-          _lastGestureLabel = event.gesture.name;
+          _lastGestureLabel = spanishLeapGestureLabel(event.gesture);
         });
         _badgeTimer = Timer(const Duration(milliseconds: 1200), () {
           if (mounted) setState(() => _lastGestureLabel = null);

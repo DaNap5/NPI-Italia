@@ -3,11 +3,13 @@
 import 'package:npi/miscellaneous/input/leap_event.dart';
 
 String spanishLeapGestureLabel(LeapGestureType gesture) => switch (gesture) {
-  LeapGestureType.swipeLeft => 'Deslizar izquierda',
-  LeapGestureType.swipeRight => 'Gesto de regreso',
-  LeapGestureType.swipeUp => 'Deslizar arriba',
-  LeapGestureType.swipeDown => 'Deslizar abajo',
-  LeapGestureType.openHand => 'Mano abierta',
-  LeapGestureType.closedFist => 'Puño cerrado',
+  LeapGestureType.swipeLeft => 'Categoría siguiente',
+  LeapGestureType.swipeRight => 'Categoría anterior',
+  LeapGestureType.swipeUp => 'Pantalla anterior',
+  LeapGestureType.swipeDown => 'Pantalla siguiente',
+  LeapGestureType.tiltUp => 'Página interna siguiente',
+  LeapGestureType.tiltDown => 'Página interna anterior',
+  LeapGestureType.openHand => 'Mano abierta · puntero',
+  LeapGestureType.closedFist => 'Volver al inicio',
   LeapGestureType.pinch => 'Seleccionar',
 };

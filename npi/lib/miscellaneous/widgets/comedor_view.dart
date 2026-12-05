@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:npi/miscellaneous/input/leap_event.dart';
+
 import '../data/service_catalog.dart';
 import '../models/comedor_cart_item.dart';
 import '../models/comedor_menu.dart';
@@ -41,11 +42,14 @@ class ComedorView extends StatefulWidget {
 }
 
 class _ComedorViewState extends State<ComedorView> {
+  static const _productsPerPage = 1;
+
   final KioskQrServer _qrServer = KioskQrServer();
   List<ComedorMenuCategory> _categories = const [];
   final List<ComedorCartItem> _cartItems = [];
   bool _isLoading = true;
   int _selectedCategoryIndex = 0;
+  int _productPageIndex = 0;
   int? _highlightedCategoryIndex;
   int? _highlightedProductIndex;
   bool _isModalOpen = false;
@@ -65,10 +69,14 @@ class _ComedorViewState extends State<ComedorView> {
       if (!mounted) return;
       setState(() {
         _categories = loaded;
+        _selectedCategoryIndex = 0;
+        _productPageIndex = 0;
         _isLoading = false;
       });
-    } catch (_) {
+    } catch (error, stackTrace) {
       if (!mounted) return;
+      debugPrint('Unable to load Comedor menu: $error');
+      debugPrintStack(stackTrace: stackTrace);
       setState(() => _isLoading = false);
     }
   }
@@ -126,6 +134,28 @@ class _ComedorViewState extends State<ComedorView> {
     if (idx < 0) return;
     setState(() {
       _selectedCategoryIndex = idx;
+      _productPageIndex = 0;
+      _highlightedProductIndex = null;
+    });
+  }
+
+  int get _productPageCount {
+    final productCount = _activeCategory?.products.length ?? 0;
+    return productCount == 0 ? 1 : (productCount / _productsPerPage).ceil();
+  }
+
+  int get _productPageStart => _productPageIndex * _productsPerPage;
+
+  int get _productPageEnd => (_productPageStart + _productsPerPage).clamp(
+    0,
+    _activeCategory?.products.length ?? 0,
+  );
+
+  void _changeProductPage(int delta) {
+    if (_productPageCount <= 1) return;
+    setState(() {
+      _productPageIndex =
+          (_productPageIndex + delta + _productPageCount) % _productPageCount;
       _highlightedProductIndex = null;
     });
   }
@@ -185,10 +215,7 @@ class _ComedorViewState extends State<ComedorView> {
   }
 
   void _handleLeapEvent(LeapEvent event) {
-    if (!mounted ||
-        !widget.isActive ||
-        _categories.isEmpty ||
-        _isModalOpen) {
+    if (!mounted || !widget.isActive || _categories.isEmpty || _isModalOpen) {
       return;
     }
 
@@ -206,14 +233,18 @@ class _ComedorViewState extends State<ComedorView> {
         return;
       }
 
-      final nextCat = (event.normalizedX * _categories.length)
-          .floor()
-          .clamp(0, _categories.length - 1);
-      final nextProd = products.isEmpty
+      final nextCat = (event.normalizedX * _categories.length).floor().clamp(
+        0,
+        _categories.length - 1,
+      );
+      final visibleProductCount = _productPageEnd - _productPageStart;
+      final nextProd = visibleProductCount == 0
           ? null
-          : (event.normalizedY * products.length)
-              .floor()
-              .clamp(0, products.length - 1);
+          : _productPageStart +
+                (event.normalizedY * visibleProductCount).floor().clamp(
+                  0,
+                  visibleProductCount - 1,
+                );
 
       if (_highlightedCategoryIndex != nextCat ||
           _highlightedProductIndex != nextProd) {
@@ -231,7 +262,6 @@ class _ComedorViewState extends State<ComedorView> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
         final hoveredCat = _highlightedCategoryIndex;
         if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
           _selectCategoryByTitle(_categories[hoveredCat].title);
@@ -245,31 +275,34 @@ class _ComedorViewState extends State<ComedorView> {
         }
         break;
       case LeapGestureType.swipeLeft:
-        final nextCat = (_selectedCategoryIndex + 1) % _categories.length;
-        _selectCategoryByTitle(_categories[nextCat].title);
-        break;
-      case LeapGestureType.swipeUp:
-        if (products.isNotEmpty) {
-          setState(() {
-            final current = _highlightedProductIndex ?? -1;
-            _highlightedProductIndex = (current + 1) % products.length;
-          });
-        }
-        break;
-      case LeapGestureType.swipeDown:
-        if (products.isNotEmpty) {
-          setState(() {
-            final current = _highlightedProductIndex ?? 0;
-            _highlightedProductIndex =
-                (current - 1 + products.length) % products.length;
-          });
-        }
+        _cycleCategory(1);
         break;
       case LeapGestureType.swipeRight:
+        _cycleCategory(-1);
+        break;
+      case LeapGestureType.swipeUp:
+        widget.onPrevious?.call();
+        break;
+      case LeapGestureType.swipeDown:
+        widget.onNext?.call();
+        break;
+      case LeapGestureType.tiltUp:
+        _changeProductPage(1);
+        break;
+      case LeapGestureType.tiltDown:
+        _changeProductPage(-1);
+        break;
       case LeapGestureType.openHand:
-        widget.onMockReturnGesture();
+      case LeapGestureType.closedFist:
         break;
     }
+  }
+
+  void _cycleCategory(int delta) {
+    final nextCategory =
+        (_selectedCategoryIndex + delta + _categories.length) %
+        _categories.length;
+    _selectCategoryByTitle(_categories[nextCategory].title);
   }
 
   @override
@@ -342,36 +375,79 @@ class _ComedorViewState extends State<ComedorView> {
                             ),
                           )
                         : activeCat == null || activeCat.products.isEmpty
-                            ? const Center(
-                                child: Text(
-                                  'No hay productos disponibles en esta categoría.',
+                        ? const Center(
+                            child: Text(
+                              'No hay productos disponibles en esta categoría.',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          )
+                        : GlassCard(
+                            borderRadius: 30,
+                            blurSigma: 16,
+                            tintColor: const Color(0xFF08101E),
+                            tintAlpha: 0.82,
+                            padding: EdgeInsets.all(compact ? 12 : 18),
+                            child: Column(
+                              children: [
+                                Text(
+                                  activeCat.title,
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w600,
+                                    fontSize: compact ? 19 : 23,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                              )
-                            : ListView.separated(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 4),
-                                itemCount: activeCat.products.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 10),
-                                itemBuilder: (context, index) {
-                                  final product = activeCat.products[index];
-                                  return _HoverableProductCard(
-                                    product: product,
-                                    accentColor: service.accentColor,
-                                    quantityInCart: _quantityInCart(product),
-                                    isHighlighted:
-                                        _highlightedProductIndex == index,
-                                    onTap: () => _openAddProductDialog(
-                                      product,
-                                      service.accentColor,
+                                SizedBox(height: compact ? 8 : 12),
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      for (
+                                        var index = _productPageStart;
+                                        index < _productPageEnd;
+                                        index++
+                                      ) ...[
+                                        Expanded(
+                                          child: _HoverableProductCard(
+                                            product: activeCat.products[index],
+                                            accentColor: service.accentColor,
+                                            quantityInCart: _quantityInCart(
+                                              activeCat.products[index],
+                                            ),
+                                            isHighlighted:
+                                                _highlightedProductIndex ==
+                                                index,
+                                            onTap: () => _openAddProductDialog(
+                                              activeCat.products[index],
+                                              service.accentColor,
+                                            ),
+                                          ),
+                                        ),
+                                        if (index + 1 < _productPageEnd)
+                                          SizedBox(height: compact ? 8 : 12),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                if (_productPageCount > 1) ...[
+                                  SizedBox(height: compact ? 8 : 12),
+                                  Text(
+                                    '${_productPageIndex + 1} / $_productPageCount',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      fontSize: compact ? 13 : 15,
+                                      fontWeight: FontWeight.w800,
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
                   ),
                   if (_cartItems.isNotEmpty) ...[
                     SizedBox(height: compact ? 6 : 8),
@@ -451,14 +527,18 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
         });
         break;
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
         Navigator.of(context).pop(_quantity);
         break;
-      case LeapGestureType.openHand:
       case LeapGestureType.swipeRight:
         Navigator.of(context).pop();
         break;
       case LeapGestureType.swipeLeft:
+      case LeapGestureType.tiltUp:
+      case LeapGestureType.tiltDown:
+      case LeapGestureType.openHand:
+        break;
+      case LeapGestureType.closedFist:
+        Navigator.of(context).pop();
         break;
     }
   }
@@ -559,16 +639,16 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                         ),
                       ]
                     : widget.product.allergens
-                        .map(
-                          (a) => _AllergenBadge(
-                            icon: Icons.warning_amber_rounded,
-                            label: 'Alérgeno: $a',
-                            bg: const Color(0xFF2B1D04),
-                            border: const Color(0xFFFFCA28),
-                            fg: const Color(0xFFFFECB3),
-                          ),
-                        )
-                        .toList(growable: false),
+                          .map(
+                            (a) => _AllergenBadge(
+                              icon: Icons.warning_amber_rounded,
+                              label: 'Alérgeno: $a',
+                              bg: const Color(0xFF2B1D04),
+                              border: const Color(0xFFFFCA28),
+                              fg: const Color(0xFFFFECB3),
+                            ),
+                          )
+                          .toList(growable: false),
               ),
               const SizedBox(height: 16),
               Container(
@@ -824,157 +904,150 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
             color: isSelected
                 ? widget.accentColor
                 : widget.quantityInCart > 0
-                    ? const Color(0xFF00E676).withValues(alpha: 0.70)
-                    : Colors.white.withValues(alpha: 0.20),
+                ? const Color(0xFF00E676).withValues(alpha: 0.70)
+                : Colors.white.withValues(alpha: 0.20),
             width: isSelected ? 1.8 : 1.2,
           ),
         ),
-        child: GlassCard(
-          borderRadius: 23,
-          blurSigma: 14,
-          tintColor: const Color(0xFF08101E),
-          tintAlpha: isSelected ? 0.86 : 0.78,
-          padding: EdgeInsets.zero,
-          child: Material(
-            color: Colors.transparent,
+        child: Material(
+          color: const Color(0xB308101E),
+          borderRadius: radius,
+          child: InkWell(
             borderRadius: radius,
-            child: InkWell(
-              borderRadius: radius,
-              splashColor: widget.accentColor.withValues(alpha: 0.20),
-              highlightColor: widget.accentColor.withValues(alpha: 0.12),
-              onTap: widget.onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        widget.product.imageAsset,
-                        width: 60,
-                        height: 60,
-                        fit: BoxFit.cover,
-                      ),
+            splashColor: widget.accentColor.withValues(alpha: 0.20),
+            highlightColor: widget.accentColor.withValues(alpha: 0.12),
+            onTap: widget.onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset(
+                      widget.product.imageAsset,
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.product.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            widget.product.description,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFE2E8F0),
-                              fontSize: 12.5,
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            widget.product.allergens.isEmpty
-                                ? '${widget.product.calories} · Sin alérgenos'
-                                : '${widget.product.calories} · Alérgenos: ${widget.product.allergens.join(', ')}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFFFE082),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (widget.quantityInCart > 0) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF06291A),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: const Color(0xFF00E676),
-                                width: 1.4,
-                              ),
-                            ),
-                            child: Text(
-                              '${widget.quantityInCart} en pedido',
-                              style: const TextStyle(
-                                color: Color(0xFFB9F6CA),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
+                        Text(
+                          widget.product.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
                           ),
-                          const SizedBox(width: 8),
-                        ] else ...[
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 15,
-                                color: Color(0xFFCBD5E1),
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Añadir',
-                                style: TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          widget.product.description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFE2E8F0),
+                            fontSize: 12.5,
+                            height: 1.3,
                           ),
-                          const SizedBox(width: 8),
-                        ],
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2B1D04),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFFFCA28),
-                              width: 1.4,
-                            ),
-                          ),
-                          child: Text(
-                            widget.product.formattedPrice,
-                            style: const TextStyle(
-                              color: Color(0xFFFFECB3),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                            ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          widget.product.allergens.isEmpty
+                              ? '${widget.product.calories} · Sin alérgenos'
+                              : '${widget.product.calories} · Alérgenos: ${widget.product.allergens.join(', ')}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFFFE082),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 10),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      if (widget.quantityInCart > 0) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF06291A),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFF00E676),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Text(
+                            '${widget.quantityInCart} en pedido',
+                            style: const TextStyle(
+                              color: Color(0xFFB9F6CA),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ] else ...[
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.add_circle_outline_rounded,
+                              size: 15,
+                              color: Color(0xFFCBD5E1),
+                            ),
+                            SizedBox(width: 4),
+                            Text(
+                              'Añadir',
+                              style: TextStyle(
+                                color: Color(0xFFCBD5E1),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF2B1D04),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFFFCA28),
+                            width: 1.4,
+                          ),
+                        ),
+                        child: Text(
+                          widget.product.formattedPrice,
+                          style: const TextStyle(
+                            color: Color(0xFFFFECB3),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
@@ -1064,15 +1137,15 @@ class _DialogStepButtonState extends State<_DialogStepButton> {
             color: !widget.enabled
                 ? const Color(0xFF0B1426).withValues(alpha: 0.5)
                 : _isHovered
-                    ? const Color(0xFF1F3154)
-                    : const Color(0xFF0B1426),
+                ? const Color(0xFF1F3154)
+                : const Color(0xFF0B1426),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: !widget.enabled
                   ? Colors.white.withValues(alpha: 0.12)
                   : _isHovered
-                      ? Colors.white.withValues(alpha: 0.65)
-                      : Colors.white.withValues(alpha: 0.28),
+                  ? Colors.white.withValues(alpha: 0.65)
+                  : Colors.white.withValues(alpha: 0.28),
               width: 1.4,
             ),
           ),
@@ -1111,9 +1184,7 @@ class _SubtleCancelButtonState extends State<_SubtleCancelButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered
-              ? const Color(0xFF1A2947)
-              : const Color(0xFF111C33),
+          color: _isHovered ? const Color(0xFF1A2947) : const Color(0xFF111C33),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: _isHovered
@@ -1214,9 +1285,7 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered
-              ? const Color(0xCC16233B)
-              : const Color(0x9908101E),
+          color: _isHovered ? const Color(0xCC16233B) : const Color(0x9908101E),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: _isHovered

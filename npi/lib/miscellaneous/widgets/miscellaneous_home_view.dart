@@ -51,7 +51,7 @@ class MiscellaneousHomeView extends StatelessWidget {
                   .clamp(16.0, 24.0)
                   .toDouble();
               final pageTopPadding = compact ? 6.0 : 14.0;
-              final serviceIconHeight = compact ? 22.0 : 34.0;
+              final serviceIconHeight = compact ? 47.0 : 69.0;
 
               return Padding(
                 padding: EdgeInsets.fromLTRB(

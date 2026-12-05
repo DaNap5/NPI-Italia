@@ -59,14 +59,15 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
         if (widget.item.isTuiActivation && !_tuiValidated) {
           _triggerTuiValidation();
         } else {
           setState(() => _showMobilePreview = !_showMobilePreview);
         }
         break;
-      case LeapGestureType.openHand:
+      case LeapGestureType.closedFist:
+        Navigator.of(context).maybePop();
+        break;
       case LeapGestureType.swipeRight:
         if (_showMobilePreview) {
           setState(() => _showMobilePreview = false);
@@ -77,6 +78,9 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
       case LeapGestureType.swipeLeft:
       case LeapGestureType.swipeUp:
       case LeapGestureType.swipeDown:
+      case LeapGestureType.tiltUp:
+      case LeapGestureType.tiltDown:
+      case LeapGestureType.openHand:
         break;
     }
   }

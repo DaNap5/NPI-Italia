@@ -80,7 +80,6 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
         });
         break;
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
         setState(() {
           if (!_showMobilePreview) {
             _showMobilePreview = true;
@@ -92,7 +91,9 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
           }
         });
         break;
-      case LeapGestureType.openHand:
+      case LeapGestureType.closedFist:
+        Navigator.of(context).maybePop();
+        break;
       case LeapGestureType.swipeRight:
         if (_showMobilePreview) {
           setState(() => _showMobilePreview = false);
@@ -102,6 +103,9 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
         break;
       case LeapGestureType.swipeUp:
       case LeapGestureType.swipeDown:
+      case LeapGestureType.tiltUp:
+      case LeapGestureType.tiltDown:
+      case LeapGestureType.openHand:
         break;
     }
   }

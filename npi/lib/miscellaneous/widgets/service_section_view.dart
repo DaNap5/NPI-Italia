@@ -32,7 +32,7 @@ class ServiceSectionView extends StatefulWidget {
   const ServiceSectionView({
     super.key,
     required this.service,
-    required this.categories,
+    this.categories = const [],
     required this.gestureSnapshot,
     this.leapEvents,
     this.isActive = true,
@@ -43,17 +43,22 @@ class ServiceSectionView extends StatefulWidget {
     this.returnGestureLabel = 'Simular regreso al inicio',
     this.returnGestureTooltip =
         'Simular gesto Leap Motion para volver a servicios',
-  }) : assert(categories.length > 0);
+  });
 
   @override
   State<ServiceSectionView> createState() => _ServiceSectionViewState();
 }
 
 class _ServiceSectionViewState extends State<ServiceSectionView> {
+  static const _itemsPerPage = 1;
+
   late List<ServiceSectionCategory> _categories;
   int _selectedCategoryIndex = 0;
+  int _itemPageIndex = 0;
   int? _highlightedCategoryIndex;
   int? _highlightedItemIndex;
+  bool _isLoadingCategories = true;
+  String? _categoryLoadError;
   bool _isModalOpen = false;
   StreamSubscription<LeapEvent>? _leapSubscription;
 
@@ -61,6 +66,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   void initState() {
     super.initState();
     _categories = widget.categories;
+    _isLoadingCategories = _categories.isEmpty;
     _loadCategoriesFromJson();
     _subscribeToLeapEvents();
   }
@@ -69,19 +75,33 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     try {
       final loaded = await ServiceSectionRepository.loadFromAsset();
       final sectionCategories = findCategoriesForService(loaded, widget.service.id);
-      if (!mounted ||
-          sectionCategories == null ||
-          sectionCategories.isEmpty) {
+      if (!mounted) return;
+      if (sectionCategories == null || sectionCategories.isEmpty) {
+        setState(() {
+          _isLoadingCategories = false;
+          _categoryLoadError =
+              'No hay categorías disponibles para este servicio.';
+        });
         return;
       }
       setState(() {
         _categories = sectionCategories;
-        if (_selectedCategoryIndex >= _categories.length) {
-          _selectedCategoryIndex = 0;
+        _selectedCategoryIndex = 0;
+        _itemPageIndex = 0;
+        _isLoadingCategories = false;
+        _categoryLoadError = null;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Unable to load service section data: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      setState(() {
+        _isLoadingCategories = false;
+        if (_categories.isEmpty) {
+          _categoryLoadError =
+              'No se pudo cargar la información de este servicio.';
         }
       });
-    } catch (_) {
-      // Mantiene las categorías iniciales si el asset no está disponible en test
     }
   }
 
@@ -91,9 +111,19 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     if (oldWidget.service.id != widget.service.id) {
       _categories = widget.categories;
       _selectedCategoryIndex = 0;
+      _itemPageIndex = 0;
+      _isLoadingCategories = _categories.isEmpty;
+      _categoryLoadError = null;
       _highlightedCategoryIndex = null;
       _highlightedItemIndex = null;
       _loadCategoriesFromJson();
+    } else if (oldWidget.categories != widget.categories) {
+      _categories = widget.categories;
+      _selectedCategoryIndex = _selectedCategoryIndex
+          .clamp(0, _categories.length - 1);
+      _itemPageIndex = 0;
+      _highlightedCategoryIndex = null;
+      _highlightedItemIndex = null;
     }
     if (oldWidget.leapEvents != widget.leapEvents) {
       _leapSubscription?.cancel();
@@ -111,8 +141,20 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     _leapSubscription = widget.leapEvents?.listen(_handleLeapEvent);
   }
 
-  ServiceSectionCategory get _activeCategory =>
-      _categories[_selectedCategoryIndex.clamp(0, _categories.length - 1)];
+  ServiceSectionCategory? get _activeCategory => _categories.isEmpty
+      ? null
+      : _categories[_selectedCategoryIndex.clamp(0, _categories.length - 1)];
+
+  int get _itemPageCount {
+    final itemCount = _activeCategory?.items.length ?? 0;
+    return itemCount == 0 ? 1 : (itemCount / _itemsPerPage).ceil();
+  }
+
+  int get _itemPageStart => _itemPageIndex * _itemsPerPage;
+
+  int get _itemPageEnd =>
+      (_itemPageStart + _itemsPerPage)
+          .clamp(0, _activeCategory?.items.length ?? 0);
 
   Future<void> _openItemModal(ServiceSectionItem item) async {
     if (_isModalOpen) return;
@@ -122,7 +164,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         context: context,
         builder: (_) => ServiceItemQrDialog(
           serviceTitle: widget.service.title,
-          categoryTitle: _activeCategory.title,
+          categoryTitle: _activeCategory?.title ?? widget.service.title,
           item: item,
           accentColor: widget.service.accentColor,
           leapEvents: widget.leapEvents,
@@ -136,7 +178,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   @override
   Widget build(BuildContext context) {
     final activeCat = _activeCategory;
-    final items = activeCat.items;
+    final items = activeCat?.items ?? const <ServiceSectionItem>[];
 
     return ComedorBackground(
       glowColor: widget.service.accentColor,
@@ -175,44 +217,109 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                   SizedBox(height: compact ? 1 : 4),
                   Header(
                     title: widget.service.title,
-                    subtitle: activeCat.description,
+                    subtitle: activeCat?.description ?? widget.service.description,
                     titleFontSize: compact ? 23 : 29,
                     subtitleFontSize: compact ? 12 : 13.5,
                   ),
                   SizedBox(height: compact ? 4 : 8),
-                  CafeteriaCategorySelector(
-                    categories: _categories
-                        .map((category) => category.title)
-                        .toList(growable: false),
-                    selectedCategory: activeCat.title,
-                    highlightedCategory: _highlightedCategoryIndex == null
-                        ? null
-                        : _categories[_highlightedCategoryIndex!].title,
-                    accentColor: widget.service.accentColor,
-                    onCategorySelected: _selectCategory,
-                  ),
+                  if (activeCat != null)
+                    CafeteriaCategorySelector(
+                      categories: _categories
+                          .map((category) => category.title)
+                          .toList(growable: false),
+                      selectedCategory: activeCat.title,
+                      highlightedCategory: _highlightedCategoryIndex == null
+                          ? null
+                          : _categories[_highlightedCategoryIndex!].title,
+                      accentColor: widget.service.accentColor,
+                      onCategorySelected: _selectCategory,
+                    ),
                   SizedBox(height: compact ? 6 : 10),
                   Expanded(
-                    child: items.isEmpty
+                    child: _isLoadingCategories
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                              color: Color(0xFFFFC45C),
+                            ),
+                          )
+                        : activeCat == null
+                        ? Center(
+                            child: Text(
+                              _categoryLoadError ??
+                                  'No hay información disponible para este servicio.',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          )
+                        : items.isEmpty
                         ? CafeteriaCategoryView(
                             category: activeCat,
                             accentColor: widget.service.accentColor,
                             compact: compact,
                           )
-                        : ListView.separated(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            itemCount: items.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
-                              final item = items[index];
-                              return _HoverableSectionItemCard(
-                                item: item,
-                                accentColor: widget.service.accentColor,
-                                isHighlighted: _highlightedItemIndex == index,
-                                onTap: () => _openItemModal(item),
-                              );
-                            },
+                        : GlassCard(
+                            borderRadius: 30,
+                            blurSigma: 16,
+                            tintColor: const Color(0xFF08101E),
+                            tintAlpha: 0.82,
+                            padding: EdgeInsets.all(compact ? 12 : 18),
+                            child: Column(
+                              children: [
+                                Text(
+                                  activeCat.title,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: compact ? 19 : 23,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                SizedBox(height: compact ? 8 : 12),
+                                Expanded(
+                                  child: Column(
+                                    children: [
+                                      for (
+                                        var index = _itemPageStart;
+                                        index < _itemPageEnd;
+                                        index++
+                                      ) ...[
+                                        Expanded(
+                                          child: _HoverableSectionItemCard(
+                                            item: items[index],
+                                            accentColor:
+                                                widget.service.accentColor,
+                                            isHighlighted:
+                                                _highlightedItemIndex == index,
+                                            onTap: () =>
+                                                _openItemModal(items[index]),
+                                          ),
+                                        ),
+                                        if (index + 1 < _itemPageEnd)
+                                          SizedBox(
+                                            height: compact ? 8 : 12,
+                                          ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                                if (_itemPageCount > 1) ...[
+                                  SizedBox(height: compact ? 8 : 12),
+                                  Text(
+                                    '${_itemPageIndex + 1} / $_itemPageCount',
+                                    style: TextStyle(
+                                      color: Colors.white.withValues(
+                                        alpha: 0.9,
+                                      ),
+                                      fontSize: compact ? 13 : 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                   ),
                   SizedBox(height: compact ? 4 : 8),
@@ -240,6 +347,16 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
     setState(() {
       _selectedCategoryIndex = selectedIndex;
+      _itemPageIndex = 0;
+      _highlightedItemIndex = null;
+    });
+  }
+
+  void _changeItemPage(int delta) {
+    if (_itemPageCount <= 1) return;
+    setState(() {
+      _itemPageIndex =
+          (_itemPageIndex + delta + _itemPageCount) % _itemPageCount;
       _highlightedItemIndex = null;
     });
   }
@@ -252,7 +369,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       return;
     }
 
-    final items = _activeCategory.items;
+    final items = _activeCategory?.items ?? const <ServiceSectionItem>[];
 
     if (event is LeapHandTracking) {
       if (!event.isHandDetected) {
@@ -269,11 +386,13 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       final nextCat = (event.normalizedX * _categories.length)
           .floor()
           .clamp(0, _categories.length - 1);
-      final nextItem = items.isEmpty
+      final visibleItemCount = _itemPageEnd - _itemPageStart;
+      final nextItem = visibleItemCount == 0
           ? null
-          : (event.normalizedY * items.length)
-              .floor()
-              .clamp(0, items.length - 1);
+          : _itemPageStart +
+              (event.normalizedY * visibleItemCount)
+                  .floor()
+                  .clamp(0, visibleItemCount - 1);
 
       if (_highlightedCategoryIndex != nextCat ||
           _highlightedItemIndex != nextItem) {
@@ -289,7 +408,6 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
-      case LeapGestureType.closedFist:
         final hoveredCat = _highlightedCategoryIndex;
         if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
           _selectCategory(_categories[hoveredCat].title);
@@ -302,26 +420,23 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       case LeapGestureType.swipeLeft:
         _cycleCategory(1);
         break;
+      case LeapGestureType.swipeRight:
+        _cycleCategory(-1);
+        break;
       case LeapGestureType.swipeUp:
-        if (items.isNotEmpty) {
-          setState(() {
-            final current = _highlightedItemIndex ?? -1;
-            _highlightedItemIndex = (current + 1) % items.length;
-          });
-        }
+        widget.onPrevious?.call();
         break;
       case LeapGestureType.swipeDown:
-        if (items.isNotEmpty) {
-          setState(() {
-            final current = _highlightedItemIndex ?? 0;
-            _highlightedItemIndex =
-                (current - 1 + items.length) % items.length;
-          });
-        }
+        widget.onNext?.call();
         break;
-      case LeapGestureType.swipeRight:
+      case LeapGestureType.tiltUp:
+        _changeItemPage(1);
+        break;
+      case LeapGestureType.tiltDown:
+        _changeItemPage(-1);
+        break;
       case LeapGestureType.openHand:
-        widget.onMockReturnGesture();
+      case LeapGestureType.closedFist:
         break;
     }
   }
@@ -375,15 +490,9 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
             width: isSelected ? 1.8 : 1.1,
           ),
         ),
-        child: GlassCard(
-          borderRadius: 23,
-          blurSigma: 14,
-          tintColor: const Color(0xFF08101E),
-          tintAlpha: isSelected ? 0.86 : 0.78,
-          padding: EdgeInsets.zero,
-          child: Material(
-            color: Colors.transparent,
-            borderRadius: radius,
+        child: Material(
+          color: const Color(0xB308101E),
+          borderRadius: radius,
             child: InkWell(
               borderRadius: radius,
               splashColor: widget.accentColor.withValues(alpha: 0.20),
@@ -486,7 +595,6 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                     ),
                   ],
                 ),
-              ),
             ),
           ),
         ),

@@ -66,11 +66,11 @@ class _CategoryPillButtonState extends State<_CategoryPillButton> {
     final bgColor = widget.selected
         ? widget.selectedColor
         : isHighlighted
-            ? Color.alphaBlend(
-                widget.selectedColor.withValues(alpha: 0.22),
-                const Color(0xFFF8FAFC),
-              )
-            : const Color(0xFFF8FAFC);
+        ? Color.alphaBlend(
+            widget.selectedColor.withValues(alpha: 0.22),
+            const Color(0xFFF8FAFC),
+          )
+        : const Color(0xFFF8FAFC);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -84,7 +84,7 @@ class _CategoryPillButtonState extends State<_CategoryPillButton> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
+            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(24),
@@ -92,8 +92,8 @@ class _CategoryPillButtonState extends State<_CategoryPillButton> {
                 color: widget.selected
                     ? const Color(0xFF0F172A)
                     : isHighlighted
-                        ? widget.selectedColor
-                        : const Color(0xFFCBD5E1),
+                    ? widget.selectedColor
+                    : const Color(0xFFCBD5E1),
                 width: (widget.selected || isHighlighted) ? 1.8 : 1.2,
               ),
             ),
@@ -112,7 +112,7 @@ class _CategoryPillButtonState extends State<_CategoryPillButton> {
                   widget.label,
                   style: const TextStyle(
                     color: Color(0xFF0F172A),
-                    fontSize: 15.5,
+                    fontSize: 16.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

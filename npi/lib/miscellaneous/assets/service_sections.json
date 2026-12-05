@@ -1,5 +1,37 @@
-﻿{
+{
   "assistance": [
+    {
+      "title": "Secretaría",
+      "description": "Trámites académicos, certificados y atención administrativa en la ETSIIT.",
+      "icon": "support_agent",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es/la-escuela/secretaria",
+      "actionLabel": "Secretaría ETSIIT",
+      "items": [
+        {
+          "title": "Secretaría Administrativa ETSIIT",
+          "subtitle": "Matrícula, certificados académicos, convalidaciones y traslado de expediente.",
+          "schedule": "Lunes a viernes · 09:00 – 14:00",
+          "location": "Planta Baja · Edificio Principal ETSIIT",
+          "contact": "secretariaetsiit@ugr.es · 958 24 28 02",
+          "tip": "Acude con tu TUI o DNI en vigor para agilizar cualquier gestión presencial.",
+          "icon": "badge",
+          "url": "https://etsiit.ugr.es/la-escuela/secretaria",
+          "actionLabel": "Web Secretaría ETSIIT"
+        },
+        {
+          "title": "Sede Electrónica UGR",
+          "subtitle": "Solicitudes generales, certificados digitales y consulta de expediente sin colas.",
+          "schedule": "Disponible 24/7 online",
+          "location": "Acceso web institucional UGR",
+          "contact": "sede.ugr.es",
+          "tip": "Escanea el QR para continuar el trámite directamente desde tu móvil.",
+          "icon": "language",
+          "url": "https://sede.ugr.es",
+          "actionLabel": "Abrir Sede Electrónica"
+        }
+      ]
+    },
     {
       "title": "Sala de Estudio",
       "description": "Validación instantánea de tu TUI para desbloquear el acceso a la Sala de Estudiantes ETSIIT.",
@@ -30,38 +62,6 @@
           "icon": "meeting_room",
           "url": "https://etsiit.ugr.es/la-escuela/instalaciones",
           "actionLabel": "Consultar instalaciones"
-        }
-      ]
-    },
-    {
-      "title": "Secretaría",
-      "description": "Trámites académicos, certificados y atención administrativa en la ETSIIT.",
-      "icon": "support_agent",
-      "isQrResource": true,
-      "url": "https://etsiit.ugr.es/la-escuela/secretaria",
-      "actionLabel": "Secretaría ETSIIT",
-      "items": [
-        {
-          "title": "Secretaría Administrativa ETSIIT",
-          "subtitle": "Matrícula, certificados académicos, convalidaciones y traslado de expediente.",
-          "schedule": "Lunes a viernes · 09:00 – 14:00",
-          "location": "Planta Baja · Edificio Principal ETSIIT",
-          "contact": "secretariaetsiit@ugr.es · 958 24 28 02",
-          "tip": "Acude con tu TUI o DNI en vigor para agilizar cualquier gestión presencial.",
-          "icon": "badge",
-          "url": "https://etsiit.ugr.es/la-escuela/secretaria",
-          "actionLabel": "Web Secretaría ETSIIT"
-        },
-        {
-          "title": "Sede Electrónica UGR",
-          "subtitle": "Solicitudes generales, certificados digitales y consulta de expediente sin colas.",
-          "schedule": "Disponible 24/7 online",
-          "location": "Acceso web institucional UGR",
-          "contact": "sede.ugr.es",
-          "tip": "Escanea el QR para continuar el trámite directamente desde tu móvil.",
-          "icon": "language",
-          "url": "https://sede.ugr.es",
-          "actionLabel": "Abrir Sede Electrónica"
         }
       ]
     },
@@ -128,11 +128,47 @@
           "actionLabel": "Info académica ETSIIT"
         }
       ]
+    },
+    {
+      "title": "Primeros Pasos",
+      "description": "Guía rápida para orientarte al llegar al campus y conectarte a los servicios digitales de la UGR.",
+      "icon": "school",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es/",
+      "actionLabel": "Guía ETSIIT",
+      "items": []
+    },
+    {
+      "title": "Becas y SAE",
+      "description": "Consulta convocatorias de becas, ayudas económicas y orientación del Servicio de Asistencia Estudiantil.",
+      "icon": "verified_user",
+      "isQrResource": true,
+      "url": "https://www.ugr.es/universidad/servicios/sae",
+      "actionLabel": "Becas y SAE UGR",
+      "items": []
+    },
+    {
+      "title": "Emergencias",
+      "description": "Ante una emergencia inmediata en España, llama al 112. Para incidencias del campus, contacta con el personal de la Escuela.",
+      "icon": "support_agent",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es/",
+      "actionLabel": "Información ETSIIT",
+      "items": []
+    },
+    {
+      "title": "QR Guía",
+      "description": "Escanea el código para abrir la guía pública de la Escuela en tu móvil, sin iniciar sesión.",
+      "icon": "language",
+      "isQrResource": true,
+      "url": "https://etsiit.ugr.es/",
+      "actionLabel": "Abrir guía ETSIIT",
+      "items": []
     }
   ],
   "transport": [
     {
-      "title": "Autobús Urbano",
+      "title": "Bus Urbano",
       "description": "Líneas urbanas que conectan la ETSIIT y el Campus Aynadamar con Granada.",
       "icon": "directions_bus",
       "isQrResource": true,
@@ -164,7 +200,7 @@
       ]
     },
     {
-      "title": "Metro Granada",
+      "title": "Metro",
       "description": "Paradas del Metropolitano de Granada cercanas al Campus Aynadamar.",
       "icon": "tram",
       "isQrResource": true,
@@ -194,9 +230,45 @@
           "actionLabel": "Plano de línea Metro"
         }
       ]
+    },
+    {
+      "title": "Paradas",
+      "description": "Consulta las paradas y conexiones de autobús y metro más cercanas al Campus Aynadamar.",
+      "icon": "departure_board",
+      "isQrResource": true,
+      "url": "https://www.transportesrober.com",
+      "actionLabel": "Consultar paradas",
+      "items": []
+    },
+    {
+      "title": "Bono Estudiante",
+      "description": "Revisa las tarifas y condiciones vigentes para estudiantes antes de realizar tu desplazamiento.",
+      "icon": "credit_card",
+      "isQrResource": true,
+      "url": "https://www.transportesrober.com",
+      "actionLabel": "Tarifas de transporte",
+      "items": []
+    },
+    {
+      "title": "QR Mapa",
+      "description": "Escanea para consultar el mapa público de transporte de la Universidad de Granada desde tu móvil.",
+      "icon": "language",
+      "isQrResource": true,
+      "url": "https://internacional.ugr.es/estudiantes/servicios-recursos/mapa-transporte",
+      "actionLabel": "Abrir mapa UGR",
+      "items": []
     }
   ],
   "sport": [
+    {
+      "title": "Instalaciones",
+      "description": "Consulta las instalaciones deportivas universitarias, su ubicación y las condiciones de acceso.",
+      "icon": "sports_basketball",
+      "isQrResource": true,
+      "url": "https://deportes.ugr.es/instalaciones",
+      "actionLabel": "Instalaciones UGR",
+      "items": []
+    },
     {
       "title": "Competiciones ETSIIT",
       "description": "Torneos del Día de la Escuela y participación deportiva de los estudiantes ETSIIT.",
@@ -260,6 +332,42 @@
           "actionLabel": "Abrir portal CAD"
         }
       ]
+    },
+    {
+      "title": "Pistas Libres",
+      "description": "Comprueba la disponibilidad y las condiciones de uso de las pistas deportivas antes de acudir.",
+      "icon": "sports_soccer",
+      "isQrResource": true,
+      "url": "https://deportes.ugr.es/instalaciones",
+      "actionLabel": "Consultar instalaciones",
+      "items": []
+    },
+    {
+      "title": "Gym UGR",
+      "description": "Encuentra la oferta de actividad física y los servicios de gimnasio disponibles para estudiantes.",
+      "icon": "fitness_center",
+      "isQrResource": true,
+      "url": "https://deportes.ugr.es",
+      "actionLabel": "Deporte UGR",
+      "items": []
+    },
+    {
+      "title": "Horarios",
+      "description": "Consulta los horarios actualizados de instalaciones, actividades y atención del Centro de Actividades Deportivas.",
+      "icon": "departure_board",
+      "isQrResource": true,
+      "url": "https://deportes.ugr.es",
+      "actionLabel": "Horarios CAD UGR",
+      "items": []
+    },
+    {
+      "title": "QR Deporte",
+      "description": "Escanea para abrir la información deportiva oficial de la UGR desde tu móvil, sin iniciar sesión.",
+      "icon": "language",
+      "isQrResource": true,
+      "url": "https://deportes.ugr.es",
+      "actionLabel": "Abrir portal deportivo",
+      "items": []
     }
   ]
 }

@@ -3,6 +3,8 @@
   swipeRight,
   swipeUp,
   swipeDown,
+  tiltUp,
+  tiltDown,
   openHand,
   closedFist,
   pinch,

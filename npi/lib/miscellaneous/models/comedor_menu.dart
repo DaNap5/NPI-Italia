@@ -23,7 +23,8 @@ class ComedorProduct {
     required this.imageAsset,
   });
 
-  String get formattedPrice => '${price.toStringAsFixed(2).replaceAll('.', ',')} €';
+  String get formattedPrice =>
+      '${price.toStringAsFixed(2).replaceAll('.', ',')} €';
 
   factory ComedorProduct.fromJson(Map<String, dynamic> json) {
     return ComedorProduct(
@@ -35,7 +36,9 @@ class ComedorProduct {
       allergens: (json['allergens'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(growable: false),
-      imageAsset: json['imageAsset'] as String? ?? 'lib/miscellaneous/assets/service_cafeteria.png',
+      imageAsset:
+          json['imageAsset'] as String? ??
+          'lib/miscellaneous/assets/service_cafeteria.png',
     );
   }
 }
@@ -67,9 +70,26 @@ class ComedorMenuCategory {
 }
 
 class ComedorMenuRepository {
+  static const _defaultAssetPath = 'lib/miscellaneous/assets/comedor_menu.json';
+  static Future<List<ComedorMenuCategory>>? _cachedMenu;
+
   static Future<List<ComedorMenuCategory>> loadFromAsset([
-    String assetPath = 'lib/miscellaneous/assets/comedor_menu.json',
+    String assetPath = _defaultAssetPath,
   ]) async {
+    if (assetPath != _defaultAssetPath) {
+      return _readAsset(assetPath);
+    }
+
+    final pendingLoad = _cachedMenu ??= _readAsset(assetPath);
+    try {
+      return await pendingLoad;
+    } catch (_) {
+      if (identical(_cachedMenu, pendingLoad)) _cachedMenu = null;
+      rethrow;
+    }
+  }
+
+  static Future<List<ComedorMenuCategory>> _readAsset(String assetPath) async {
     final raw = await rootBundle.loadString(assetPath);
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
     final list = decoded['categories'] as List<dynamic>? ?? const [];
