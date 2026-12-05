@@ -42,7 +42,7 @@ class ComedorView extends StatefulWidget {
 }
 
 class _ComedorViewState extends State<ComedorView> {
-  static const _productsPerPage = 1;
+  static const _productsPerPage = 4;
 
   final KioskQrServer _qrServer = KioskQrServer();
   List<ComedorMenuCategory> _categories = const [];
@@ -934,7 +934,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                         Text(
                           widget.product.name,
                           maxLines: 1,
@@ -1310,6 +1311,7 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
     );
   }
 }
+
 
 
 
