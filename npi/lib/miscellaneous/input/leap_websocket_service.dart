@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
 
+import 'package:web_socket_channel/web_socket_channel.dart';
 import 'leap_event.dart';
 
 class LeapWebSocketService {
@@ -44,6 +45,12 @@ class LeapWebSocketService {
           gestureProgress: (map['progress'] as num?)?.toDouble() ?? 0.0,
         ),
       );
+      _controller.add(LeapHandTracking(
+        isHandDetected: map['handDetected'] as bool? ?? false,
+        normalizedX: (map['x'] as num?)?.toDouble() ?? 0.5,
+        normalizedY: (map['y'] as num?)?.toDouble() ?? 0.5,
+        gestureProgress: (map['progress'] as num?)?.toDouble() ?? 0.0,
+      ));
     } else if (type == 'gesture') {
       final name = map['gesture'] as String?;
       final parsed = LeapGestureType.values

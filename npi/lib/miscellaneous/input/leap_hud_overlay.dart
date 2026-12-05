@@ -5,12 +5,20 @@ import 'package:flutter/material.dart';
 import 'leap_event.dart';
 import 'leap_websocket_service.dart';
 import '../utils/leap_gesture_label.dart';
+import 'package:flutter/material.dart';
+import 'leap_event.dart';
+import 'leap_websocket_service.dart';
 
 class LeapHudOverlay extends StatefulWidget {
   final Widget child;
   final LeapWebSocketService service;
 
   const LeapHudOverlay({super.key, required this.child, required this.service});
+  const LeapHudOverlay({
+    super.key,
+    required this.child,
+    required this.service,
+  });
 
   static LeapWebSocketService? serviceOf(BuildContext context) {
     return context.findAncestorWidgetOfExactType<LeapHudOverlay>()?.service;
@@ -45,6 +53,7 @@ class _LeapHudOverlayState extends State<LeapHudOverlay> {
         _badgeTimer?.cancel();
         setState(() {
           _lastGestureLabel = spanishLeapGestureLabel(event.gesture);
+          _lastGestureLabel = event.gesture.name;
         });
         _badgeTimer = Timer(const Duration(milliseconds: 1200), () {
           if (mounted) setState(() => _lastGestureLabel = null);
@@ -116,6 +125,13 @@ class _LeapHudOverlayState extends State<LeapHudOverlay> {
                         color: Colors.tealAccent,
                         size: 18,
                       ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.pan_tool_alt,
+                          color: Colors.tealAccent, size: 18),
                       const SizedBox(width: 8),
                       Text(
                         _lastGestureLabel!,

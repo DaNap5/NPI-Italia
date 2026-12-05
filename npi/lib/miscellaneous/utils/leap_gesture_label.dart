@@ -1,6 +1,6 @@
 // Miscellanea collega gli eventi Leap Motion alle interazioni dell'interfaccia.
 // Questo helper traduce i gesti riconosciuti in etichette leggibili in spagnolo.
-import '../input/leap_event.dart';
+import 'package:npi/miscellaneous/input/leap_event.dart';
 
 String spanishLeapGestureLabel(LeapGestureType gesture) => switch (gesture) {
   LeapGestureType.swipeLeft => 'Categoría anterior',
