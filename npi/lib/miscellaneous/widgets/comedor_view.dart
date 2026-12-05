@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 
 import 'package:npi/miscellaneous/input/leap_event.dart';
 import '../data/service_catalog.dart';
+import '../models/comedor_cart_item.dart';
 import '../models/comedor_menu.dart';
 import '../models/gesture_snapshot.dart';
+import '../services/kiosk_qr_server.dart';
 import 'cafeteria_category_selector.dart';
 import 'comedor_background.dart';
+import 'comedor_order_qr_dialog.dart';
 import 'gesture_status_panel.dart';
 import 'glass_card.dart';
 import 'header.dart';
@@ -38,17 +41,20 @@ class ComedorView extends StatefulWidget {
 }
 
 class _ComedorViewState extends State<ComedorView> {
+  final KioskQrServer _qrServer = KioskQrServer();
   List<ComedorMenuCategory> _categories = const [];
+  final List<ComedorCartItem> _cartItems = [];
   bool _isLoading = true;
   int _selectedCategoryIndex = 0;
   int? _highlightedCategoryIndex;
   int? _highlightedProductIndex;
-  bool _isProductModalOpen = false;
+  bool _isModalOpen = false;
   StreamSubscription<LeapEvent>? _leapSubscription;
 
   @override
   void initState() {
     super.initState();
+    unawaited(_qrServer.start());
     _loadMenu();
     _leapSubscription = widget.leapEvents.listen(_handleLeapEvent);
   }
@@ -79,11 +85,41 @@ class _ComedorViewState extends State<ComedorView> {
   @override
   void dispose() {
     _leapSubscription?.cancel();
+    unawaited(_qrServer.dispose());
     super.dispose();
   }
 
   ComedorMenuCategory? get _activeCategory =>
       _categories.isEmpty ? null : _categories[_selectedCategoryIndex];
+
+  int get _cartTotalCount =>
+      _cartItems.fold<int>(0, (sum, item) => sum + item.quantity);
+
+  double get _cartTotalPrice =>
+      _cartItems.fold<double>(0, (sum, item) => sum + item.subtotal);
+
+  String get _formattedCartTotal =>
+      '${_cartTotalPrice.toStringAsFixed(2).replaceAll('.', ',')} €';
+
+  int _quantityInCart(ComedorProduct product) {
+    final idx = _cartItems.indexWhere((i) => i.product.name == product.name);
+    return idx < 0 ? 0 : _cartItems[idx].quantity;
+  }
+
+  void _addProductToCart(ComedorProduct product, int quantityToAdd) {
+    if (quantityToAdd <= 0) return;
+    setState(() {
+      final idx = _cartItems.indexWhere((i) => i.product.name == product.name);
+      if (idx < 0) {
+        _cartItems.add(
+          ComedorCartItem(product: product, quantity: quantityToAdd),
+        );
+      } else {
+        final nextQty = (_cartItems[idx].quantity + quantityToAdd).clamp(1, 9);
+        _cartItems[idx] = _cartItems[idx].copyWith(quantity: nextQty);
+      }
+    });
+  }
 
   void _selectCategoryByTitle(String title) {
     final idx = _categories.indexWhere((c) => c.title == title);
@@ -94,115 +130,64 @@ class _ComedorViewState extends State<ComedorView> {
     });
   }
 
-  Future<void> _openProductModal(
+  Future<void> _openAddProductDialog(
     ComedorProduct product,
     Color accentColor,
   ) async {
-    if (_isProductModalOpen) return;
-    _isProductModalOpen = true;
+    if (_isModalOpen) return;
+    _isModalOpen = true;
+    try {
+      final addedQuantity = await showDialog<int>(
+        context: context,
+        builder: (_) => _AddProductToOrderDialog(
+          product: product,
+          existingQuantity: _quantityInCart(product),
+          accentColor: accentColor,
+          leapEvents: widget.leapEvents,
+        ),
+      );
+      if (addedQuantity != null && addedQuantity > 0) {
+        _addProductToCart(product, addedQuantity);
+      }
+    } finally {
+      _isModalOpen = false;
+    }
+  }
+
+  Future<void> _openFinalOrderQrDialog(Color accentColor) async {
+    if (_isModalOpen || _cartItems.isEmpty) return;
+    _isModalOpen = true;
     try {
       await showDialog<void>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: const Color(0xFF0B1426),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: accentColor, width: 1.6),
-          ),
-          title: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  product.imageAsset,
-                  width: 52,
-                  height: 52,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      product.name,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 17.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      '${product.formattedPrice} · ${product.calories}',
-                      style: const TextStyle(
-                        color: Color(0xFFFFD54F),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                product.description,
-                style: const TextStyle(
-                  color: Color(0xFFF1F5F9),
-                  fontSize: 14.5,
-                  height: 1.45,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: product.allergens.isEmpty
-                    ? const [
-                        _HighContrastBadge(
-                          icon: Icons.check_circle_outline_rounded,
-                          label: 'Sin alérgenos declarados',
-                          backgroundColor: Color(0xFF06291A),
-                          borderColor: Color(0xFF00E676),
-                          foregroundColor: Color(0xFFB9F6CA),
-                        ),
-                      ]
-                    : product.allergens
-                        .map(
-                          (a) => _HighContrastBadge(
-                            icon: Icons.warning_amber_rounded,
-                            label: 'Alérgeno: $a',
-                            backgroundColor: const Color(0xFF2B1D04),
-                            borderColor: const Color(0xFFFFCA28),
-                            foregroundColor: const Color(0xFFFFECB3),
-                          ),
-                        )
-                        .toList(growable: false),
-              ),
-            ],
-          ),
-          actions: [
-            _SubtleDialogButton(
-              label: 'Cerrar',
-              accentColor: accentColor,
-              onPressed: () => Navigator.of(dialogContext).pop(),
-            ),
-          ],
+        builder: (_) => ComedorOrderQrDialog(
+          items: _cartItems,
+          accentColor: accentColor,
+          qrServer: _qrServer,
+          leapEvents: widget.leapEvents,
+          onCartUpdated: (updated) {
+            if (!mounted) return;
+            setState(() {
+              _cartItems
+                ..clear()
+                ..addAll(updated);
+            });
+          },
+          onOrderCompleted: () {
+            if (!mounted) return;
+            setState(() => _cartItems.clear());
+          },
         ),
       );
     } finally {
-      _isProductModalOpen = false;
+      _isModalOpen = false;
     }
   }
 
   void _handleLeapEvent(LeapEvent event) {
-    if (!mounted || !widget.isActive || _categories.isEmpty) return;
+    if (!mounted || !widget.isActive || _categories.isEmpty || _isModalOpen) {
+      return;
+    }
 
     final products = _activeCategory?.products ?? const [];
 
@@ -239,16 +224,6 @@ class _ComedorViewState extends State<ComedorView> {
 
     if (event is! LeapGestureDetected) return;
 
-    if (_isProductModalOpen) {
-      if (event.gesture == LeapGestureType.openHand ||
-          event.gesture == LeapGestureType.closedFist ||
-          event.gesture == LeapGestureType.swipeRight ||
-          event.gesture == LeapGestureType.pinch) {
-        Navigator.of(context).maybePop();
-      }
-      return;
-    }
-
     final service = serviceCatalog.firstWhere((o) => o.id == 'cafeteria');
 
     switch (event.gesture) {
@@ -258,10 +233,12 @@ class _ComedorViewState extends State<ComedorView> {
         if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
           _selectCategoryByTitle(_categories[hoveredCat].title);
         } else if (_highlightedProductIndex != null && products.isNotEmpty) {
-          _openProductModal(
+          _openAddProductDialog(
             products[_highlightedProductIndex!.clamp(0, products.length - 1)],
             service.accentColor,
           );
+        } else if (_cartItems.isNotEmpty) {
+          _openFinalOrderQrDialog(service.accentColor);
         }
         break;
       case LeapGestureType.swipeLeft:
@@ -308,14 +285,14 @@ class _ComedorViewState extends State<ComedorView> {
             final horizontalPadding = (constraints.maxWidth * 0.055)
                 .clamp(16.0, 24.0)
                 .toDouble();
-            final iconSize = compact ? 42.0 : 56.0;
+            final iconSize = compact ? 40.0 : 54.0;
 
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
-                compact ? 4 : 12,
+                compact ? 4 : 10,
                 horizontalPadding,
-                compact ? 6 : 12,
+                compact ? 6 : 10,
               ),
               child: Column(
                 children: [
@@ -337,7 +314,7 @@ class _ComedorViewState extends State<ComedorView> {
                   Header(
                     title: 'Comedor Universitario',
                     subtitle: activeCat?.description ?? service.description,
-                    titleFontSize: compact ? 23 : 28,
+                    titleFontSize: compact ? 22 : 27,
                     subtitleFontSize: compact ? 12 : 13.5,
                   ),
                   SizedBox(height: compact ? 4 : 8),
@@ -382,9 +359,10 @@ class _ComedorViewState extends State<ComedorView> {
                                   return _HoverableProductCard(
                                     product: product,
                                     accentColor: service.accentColor,
+                                    quantityInCart: _quantityInCart(product),
                                     isHighlighted:
                                         _highlightedProductIndex == index,
-                                    onTap: () => _openProductModal(
+                                    onTap: () => _openAddProductDialog(
                                       product,
                                       service.accentColor,
                                     ),
@@ -392,7 +370,17 @@ class _ComedorViewState extends State<ComedorView> {
                                 },
                               ),
                   ),
-                  SizedBox(height: compact ? 4 : 8),
+                  if (_cartItems.isNotEmpty) ...[
+                    SizedBox(height: compact ? 6 : 8),
+                    _BottomOrderCheckoutBar(
+                      itemCount: _cartTotalCount,
+                      formattedTotal: _formattedCartTotal,
+                      accentColor: service.accentColor,
+                      onCheckoutPressed: () =>
+                          _openFinalOrderQrDialog(service.accentColor),
+                    ),
+                  ],
+                  SizedBox(height: compact ? 4 : 6),
                   GestureStatusPanel(
                     snapshot: widget.gestureSnapshot,
                     showPreview: false,
@@ -411,15 +399,400 @@ class _ComedorViewState extends State<ComedorView> {
   }
 }
 
+class _AddProductToOrderDialog extends StatefulWidget {
+  final ComedorProduct product;
+  final int existingQuantity;
+  final Color accentColor;
+  final Stream<LeapEvent> leapEvents;
+
+  const _AddProductToOrderDialog({
+    required this.product,
+    required this.existingQuantity,
+    required this.accentColor,
+    required this.leapEvents,
+  });
+
+  @override
+  State<_AddProductToOrderDialog> createState() =>
+      _AddProductToOrderDialogState();
+}
+
+class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
+  int _quantity = 1;
+  StreamSubscription<LeapEvent>? _leapSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _leapSub = widget.leapEvents.listen(_handleLeapEvent);
+  }
+
+  @override
+  void dispose() {
+    _leapSub?.cancel();
+    super.dispose();
+  }
+
+  void _handleLeapEvent(LeapEvent event) {
+    if (!mounted || event is! LeapGestureDetected) return;
+
+    switch (event.gesture) {
+      case LeapGestureType.swipeUp:
+        setState(() {
+          if (_quantity < 9) _quantity++;
+        });
+        break;
+      case LeapGestureType.swipeDown:
+        setState(() {
+          if (_quantity > 1) _quantity--;
+        });
+        break;
+      case LeapGestureType.pinch:
+      case LeapGestureType.closedFist:
+        Navigator.of(context).pop(_quantity);
+        break;
+      case LeapGestureType.openHand:
+      case LeapGestureType.swipeRight:
+        Navigator.of(context).pop();
+        break;
+      case LeapGestureType.swipeLeft:
+        break;
+    }
+  }
+
+  String get _formattedLineTotal {
+    final total = widget.product.price * _quantity;
+    return '${total.toStringAsFixed(2).replaceAll('.', ',')} €';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF0A1222),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: widget.accentColor, width: 1.6),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 460),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: Image.asset(
+                      widget.product.imageAsset,
+                      width: 68,
+                      height: 68,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.product.name,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          '${widget.product.formattedPrice} · ${widget.product.calories}',
+                          style: const TextStyle(
+                            color: Color(0xFFFFE082),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        if (widget.existingQuantity > 0) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            'Ya tienes ${widget.existingQuantity} en tu pedido',
+                            style: const TextStyle(
+                              color: Color(0xFF86EFAC),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                widget.product.description,
+                style: const TextStyle(
+                  color: Color(0xFFF1F5F9),
+                  fontSize: 14,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: widget.product.allergens.isEmpty
+                    ? const [
+                        _AllergenBadge(
+                          icon: Icons.check_circle_outline_rounded,
+                          label: 'Sin alérgenos declarados',
+                          bg: Color(0xFF06291A),
+                          border: Color(0xFF00E676),
+                          fg: Color(0xFFB9F6CA),
+                        ),
+                      ]
+                    : widget.product.allergens
+                        .map(
+                          (a) => _AllergenBadge(
+                            icon: Icons.warning_amber_rounded,
+                            label: 'Alérgeno: $a',
+                            bg: const Color(0xFF2B1D04),
+                            border: const Color(0xFFFFCA28),
+                            fg: const Color(0xFFFFECB3),
+                          ),
+                        )
+                        .toList(growable: false),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF111C33),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.16),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Cantidad',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        _DialogStepButton(
+                          icon: Icons.remove_rounded,
+                          enabled: _quantity > 1,
+                          onPressed: () => setState(() {
+                            if (_quantity > 1) _quantity--;
+                          }),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Text(
+                            '$_quantity',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        _DialogStepButton(
+                          icon: Icons.add_rounded,
+                          enabled: _quantity < 9,
+                          onPressed: () => setState(() {
+                            if (_quantity < 9) _quantity++;
+                          }),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _SubtleCancelButton(
+                      label: 'Cancelar',
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: _SubtleConfirmButton(
+                      label: 'Añadir al pedido · $_formattedLineTotal',
+                      accentColor: widget.accentColor,
+                      onPressed: () => Navigator.of(context).pop(_quantity),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomOrderCheckoutBar extends StatefulWidget {
+  final int itemCount;
+  final String formattedTotal;
+  final Color accentColor;
+  final VoidCallback onCheckoutPressed;
+
+  const _BottomOrderCheckoutBar({
+    required this.itemCount,
+    required this.formattedTotal,
+    required this.accentColor,
+    required this.onCheckoutPressed,
+  });
+
+  @override
+  State<_BottomOrderCheckoutBar> createState() =>
+      _BottomOrderCheckoutBarState();
+}
+
+class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xEC0A1222),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: widget.accentColor.withValues(alpha: 0.80),
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFF16233B),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.shopping_bag_rounded,
+                  size: 18,
+                  color: widget.accentColor,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${widget.itemCount}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Tu pedido',
+                  style: TextStyle(
+                    color: Color(0xFFCBD5E1),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  widget.formattedTotal,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (_) => setState(() => _isHovered = true),
+            onExit: (_) => setState(() => _isHovered = false),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 140),
+              decoration: BoxDecoration(
+                color: _isHovered
+                    ? Color.alphaBlend(
+                        Colors.black.withValues(alpha: 0.14),
+                        widget.accentColor,
+                      )
+                    : widget.accentColor,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: TextButton.icon(
+                onPressed: widget.onCheckoutPressed,
+                icon: const Icon(
+                  Icons.qr_code_2_rounded,
+                  size: 20,
+                  color: Color(0xFF08101E),
+                ),
+                label: const Text(
+                  'Finalizar pedido',
+                  style: TextStyle(
+                    color: Color(0xFF08101E),
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _HoverableProductCard extends StatefulWidget {
   final ComedorProduct product;
   final Color accentColor;
+  final int quantityInCart;
   final bool isHighlighted;
   final VoidCallback onTap;
 
   const _HoverableProductCard({
     required this.product,
     required this.accentColor,
+    required this.quantityInCart,
     required this.isHighlighted,
     required this.onTap,
   });
@@ -447,8 +820,10 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
           border: Border.all(
             color: isSelected
                 ? widget.accentColor
-                : Colors.white.withValues(alpha: 0.20),
-            width: isSelected ? 1.8 : 1.1,
+                : widget.quantityInCart > 0
+                    ? const Color(0xFF00E676).withValues(alpha: 0.70)
+                    : Colors.white.withValues(alpha: 0.20),
+            width: isSelected ? 1.8 : 1.2,
           ),
         ),
         child: GlassCard(
@@ -521,27 +896,75 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2B1D04),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: const Color(0xFFFFCA28),
-                          width: 1.4,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2B1D04),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFFFCA28),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Text(
+                            widget.product.formattedPrice,
+                            style: const TextStyle(
+                              color: Color(0xFFFFECB3),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
-                      ),
-                      child: Text(
-                        widget.product.formattedPrice,
-                        style: const TextStyle(
-                          color: Color(0xFFFFECB3),
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                        const SizedBox(height: 6),
+                        if (widget.quantityInCart > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF06291A),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: const Color(0xFF00E676),
+                              ),
+                            ),
+                            child: Text(
+                              '${widget.quantityInCart} en pedido',
+                              style: const TextStyle(
+                                color: Color(0xFFB9F6CA),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          )
+                        else
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.add_circle_outline_rounded,
+                                size: 14,
+                                color: Color(0xFFCBD5E1),
+                              ),
+                              SizedBox(width: 3),
+                              Text(
+                                'Añadir',
+                                style: TextStyle(
+                                  color: Color(0xFFCBD5E1),
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
                   ],
                 ),
@@ -554,44 +977,210 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
   }
 }
 
-class _HighContrastBadge extends StatelessWidget {
+class _AllergenBadge extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color backgroundColor;
-  final Color borderColor;
-  final Color foregroundColor;
+  final Color bg;
+  final Color border;
+  final Color fg;
 
-  const _HighContrastBadge({
+  const _AllergenBadge({
     required this.icon,
     required this.label,
-    required this.backgroundColor,
-    required this.borderColor,
-    required this.foregroundColor,
+    required this.bg,
+    required this.border,
+    required this.fg,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 1.6),
+        color: bg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: border, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: borderColor),
+          Icon(icon, size: 15, color: border),
           const SizedBox(width: 6),
           Text(
             label,
             style: TextStyle(
-              color: foregroundColor,
-              fontSize: 12.5,
+              color: fg,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _DialogStepButton extends StatefulWidget {
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  const _DialogStepButton({
+    required this.icon,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  @override
+  State<_DialogStepButton> createState() => _DialogStepButtonState();
+}
+
+class _DialogStepButtonState extends State<_DialogStepButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: widget.enabled
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: widget.enabled ? widget.onPressed : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: !widget.enabled
+                ? const Color(0xFF0B1426).withValues(alpha: 0.5)
+                : _isHovered
+                    ? const Color(0xFF1F3154)
+                    : const Color(0xFF0B1426),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: !widget.enabled
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : _isHovered
+                      ? Colors.white.withValues(alpha: 0.65)
+                      : Colors.white.withValues(alpha: 0.28),
+              width: 1.4,
+            ),
+          ),
+          child: Icon(
+            widget.icon,
+            color: widget.enabled
+                ? Colors.white
+                : Colors.white.withValues(alpha: 0.35),
+            size: 20,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubtleCancelButton extends StatefulWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const _SubtleCancelButton({required this.label, required this.onPressed});
+
+  @override
+  State<_SubtleCancelButton> createState() => _SubtleCancelButtonState();
+}
+
+class _SubtleCancelButtonState extends State<_SubtleCancelButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? const Color(0xFF1A2947)
+              : const Color(0xFF111C33),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _isHovered
+                ? Colors.white.withValues(alpha: 0.65)
+                : Colors.white.withValues(alpha: 0.28),
+            width: 1.3,
+          ),
+        ),
+        child: TextButton(
+          onPressed: widget.onPressed,
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 12),
+          ),
+          child: Text(
+            widget.label,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubtleConfirmButton extends StatefulWidget {
+  final String label;
+  final Color accentColor;
+  final VoidCallback onPressed;
+
+  const _SubtleConfirmButton({
+    required this.label,
+    required this.accentColor,
+    required this.onPressed,
+  });
+
+  @override
+  State<_SubtleConfirmButton> createState() => _SubtleConfirmButtonState();
+}
+
+class _SubtleConfirmButtonState extends State<_SubtleConfirmButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? Color.alphaBlend(
+                  Colors.black.withValues(alpha: 0.14),
+                  widget.accentColor,
+                )
+              : widget.accentColor,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: TextButton(
+          onPressed: widget.onPressed,
+          style: TextButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+          ),
+          child: Text(
+            widget.label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF08101E),
+              fontWeight: FontWeight.w900,
+              fontSize: 14,
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -639,57 +1228,6 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
             visualDensity: VisualDensity.compact,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SubtleDialogButton extends StatefulWidget {
-  final String label;
-  final Color accentColor;
-  final VoidCallback onPressed;
-
-  const _SubtleDialogButton({
-    required this.label,
-    required this.accentColor,
-    required this.onPressed,
-  });
-
-  @override
-  State<_SubtleDialogButton> createState() => _SubtleDialogButtonState();
-}
-
-class _SubtleDialogButtonState extends State<_SubtleDialogButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        decoration: BoxDecoration(
-          color: _isHovered
-              ? Color.alphaBlend(
-                  Colors.black.withValues(alpha: 0.14),
-                  widget.accentColor,
-                )
-              : widget.accentColor,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: TextButton(
-          onPressed: widget.onPressed,
-          child: Text(
-            widget.label,
-            style: const TextStyle(
-              color: Color(0xFF08101E),
-              fontWeight: FontWeight.w800,
-              fontSize: 14.5,
-            ),
           ),
         ),
       ),
