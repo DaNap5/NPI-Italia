@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -12,7 +12,6 @@ import 'comedor_background.dart';
 import 'gesture_status_panel.dart';
 import 'header.dart';
 import 'live_clock_badge.dart';
-import 'swipe_navigation_hint.dart';
 
 class ServiceSectionView extends StatefulWidget {
   final ServiceOption service;
@@ -34,8 +33,8 @@ class ServiceSectionView extends StatefulWidget {
     required this.gestureSnapshot,
     this.leapEvents,
     this.isActive = true,
-    required this.onPrevious,
-    required this.onNext,
+    this.onPrevious,
+    this.onNext,
     required this.onReturnToHome,
     required this.onMockReturnGesture,
     this.returnGestureLabel = 'Simular regreso al inicio',
@@ -49,14 +48,14 @@ class ServiceSectionView extends StatefulWidget {
 
 class _ServiceSectionViewState extends State<ServiceSectionView> {
   late ServiceSectionCategory _selectedCategory;
-  late int _highlightedCategoryIndex;
+  int? _highlightedCategoryIndex;
   StreamSubscription<LeapEvent>? _leapSubscription;
 
   @override
   void initState() {
     super.initState();
     _selectedCategory = widget.categories.first;
-    _highlightedCategoryIndex = 0;
+    _highlightedCategoryIndex = null;
     _subscribeToLeapEvents();
   }
 
@@ -65,7 +64,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service.id != widget.service.id) {
       _selectedCategory = widget.categories.first;
-      _highlightedCategoryIndex = 0;
+      _highlightedCategoryIndex = null;
     }
     if (oldWidget.leapEvents != widget.leapEvents) {
       _leapSubscription?.cancel();
@@ -108,15 +107,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      TextButton.icon(
-                        onPressed: widget.onReturnToHome,
-                        icon: const Icon(Icons.arrow_back, size: 18),
-                        label: const Text('Volver a servicios'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ),
+                      _SectionBackButton(onPressed: widget.onReturnToHome),
                       const LiveClockBadge(),
                     ],
                   ),
@@ -134,23 +125,19 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                     titleFontSize: compact ? 25 : 31,
                     subtitleFontSize: compact ? 12 : 14,
                   ),
-                  SizedBox(height: compact ? 1 : 5),
-                  SwipeNavigationHint(
-                    onPrevious: widget.onPrevious,
-                    onNext: widget.onNext,
-                  ),
-                  SizedBox(height: compact ? 2 : 6),
+                  SizedBox(height: compact ? 4 : 8),
                   CafeteriaCategorySelector(
                     categories: widget.categories
                         .map((category) => category.title)
                         .toList(growable: false),
                     selectedCategory: _selectedCategory.title,
-                    highlightedCategory:
-                        widget.categories[_highlightedCategoryIndex].title,
+                    highlightedCategory: _highlightedCategoryIndex == null
+                        ? null
+                        : widget.categories[_highlightedCategoryIndex!].title,
                     accentColor: widget.service.accentColor,
                     onCategorySelected: _selectCategory,
                   ),
-                  SizedBox(height: compact ? 4 : 8),
+                  SizedBox(height: compact ? 6 : 10),
                   Expanded(
                     child: CafeteriaCategoryView(
                       category: _selectedCategory,
@@ -183,7 +170,6 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
     setState(() {
       _selectedCategory = widget.categories[selectedIndex];
-      _highlightedCategoryIndex = selectedIndex;
     });
   }
 
@@ -193,9 +179,9 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     if (event is LeapHandTracking) {
       final nextIndex = event.isHandDetected
           ? (event.normalizedX * widget.categories.length)
-                .floor()
-                .clamp(0, widget.categories.length - 1)
-          : widget.categories.indexOf(_selectedCategory);
+              .floor()
+              .clamp(0, widget.categories.length - 1)
+          : null;
       if (_highlightedCategoryIndex != nextIndex) {
         setState(() => _highlightedCategoryIndex = nextIndex);
       }
@@ -207,7 +193,10 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     switch (event.gesture) {
       case LeapGestureType.pinch:
       case LeapGestureType.closedFist:
-        _selectCategory(widget.categories[_highlightedCategoryIndex].title);
+        final hoveredIndex = _highlightedCategoryIndex;
+        if (hoveredIndex != null) {
+          _selectCategory(widget.categories[hoveredIndex].title);
+        }
         break;
       case LeapGestureType.swipeLeft:
       case LeapGestureType.swipeUp:
@@ -224,9 +213,60 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   }
 
   void _cycleCategory(int delta) {
+    final baseIndex = _highlightedCategoryIndex ??
+        widget.categories.indexOf(_selectedCategory);
     final nextIndex =
-        (_highlightedCategoryIndex + delta + widget.categories.length) %
-        widget.categories.length;
+        (baseIndex + delta + widget.categories.length) %
+            widget.categories.length;
     _selectCategory(widget.categories[nextIndex].title);
+  }
+}
+
+class _SectionBackButton extends StatefulWidget {
+  final VoidCallback onPressed;
+
+  const _SectionBackButton({required this.onPressed});
+
+  @override
+  State<_SectionBackButton> createState() => _SectionBackButtonState();
+}
+
+class _SectionBackButtonState extends State<_SectionBackButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? const Color(0xCC16233B)
+              : const Color(0x9908101E),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _isHovered
+                ? Colors.white.withValues(alpha: 0.65)
+                : Colors.white.withValues(alpha: 0.30),
+            width: 1.3,
+          ),
+        ),
+        child: TextButton.icon(
+          onPressed: widget.onPressed,
+          icon: const Icon(Icons.arrow_back, size: 18),
+          label: const Text(
+            'Volver a servicios',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.white,
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -1,6 +1,4 @@
-// Miscellanea mostra i servizi universitari e integra gli input Leap Motion.
-// Questa pagina coordina navigazione, eventi reali del sensore e viste mockup.
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -160,8 +158,8 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
         break;
       case LeapGestureType.pinch:
       case LeapGestureType.closedFist:
-        final serviceIndex = _highlightedServiceIndex ?? 0;
-        if (serviceIndex < serviceCatalog.length) {
+        final serviceIndex = _highlightedServiceIndex;
+        if (serviceIndex != null && serviceIndex < serviceCatalog.length) {
           _onServiceSelected(serviceCatalog[serviceIndex]);
         }
         break;
@@ -180,8 +178,8 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     final targetPage = service.id == 'cafeteria'
         ? 1
         : sectionIndex < 0
-        ? null
-        : sectionIndex + 2;
+            ? null
+            : sectionIndex + 2;
 
     if (targetPage != null) {
       setState(() => _gestureSnapshot = GestureSnapshot.mock);

@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -12,7 +12,6 @@ import 'gesture_status_panel.dart';
 import 'glass_card.dart';
 import 'header.dart';
 import 'live_clock_badge.dart';
-import 'swipe_navigation_hint.dart';
 
 class ComedorView extends StatefulWidget {
   final GestureSnapshot gestureSnapshot;
@@ -28,8 +27,8 @@ class ComedorView extends StatefulWidget {
     required this.gestureSnapshot,
     required this.leapEvents,
     required this.isActive,
-    required this.onPrevious,
-    required this.onNext,
+    this.onPrevious,
+    this.onNext,
     required this.onReturnToHome,
     required this.onMockReturnGesture,
   });
@@ -42,8 +41,8 @@ class _ComedorViewState extends State<ComedorView> {
   List<ComedorMenuCategory> _categories = const [];
   bool _isLoading = true;
   int _selectedCategoryIndex = 0;
-  int _highlightedCategoryIndex = 0;
-  int _highlightedProductIndex = 0;
+  int? _highlightedCategoryIndex;
+  int? _highlightedProductIndex;
   bool _isProductModalOpen = false;
   StreamSubscription<LeapEvent>? _leapSubscription;
 
@@ -91,22 +90,24 @@ class _ComedorViewState extends State<ComedorView> {
     if (idx < 0) return;
     setState(() {
       _selectedCategoryIndex = idx;
-      _highlightedCategoryIndex = idx;
-      _highlightedProductIndex = 0;
+      _highlightedProductIndex = null;
     });
   }
 
-  Future<void> _openProductModal(ComedorProduct product, Color accentColor) async {
+  Future<void> _openProductModal(
+    ComedorProduct product,
+    Color accentColor,
+  ) async {
     if (_isProductModalOpen) return;
     _isProductModalOpen = true;
     try {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          backgroundColor: const Color(0xFF0E182B),
+          backgroundColor: const Color(0xFF0B1426),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: accentColor.withValues(alpha: 0.45)),
+            side: BorderSide(color: accentColor, width: 1.6),
           ),
           title: Row(
             children: [
@@ -114,8 +115,8 @@ class _ComedorViewState extends State<ComedorView> {
                 borderRadius: BorderRadius.circular(12),
                 child: Image.asset(
                   product.imageAsset,
-                  width: 48,
-                  height: 48,
+                  width: 52,
+                  height: 52,
                   fit: BoxFit.cover,
                 ),
               ),
@@ -128,17 +129,17 @@ class _ComedorViewState extends State<ComedorView> {
                       product.name,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 17,
+                        fontSize: 17.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 3),
                     Text(
                       '${product.formattedPrice} · ${product.calories}',
-                      style: TextStyle(
-                        color: accentColor,
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                      style: const TextStyle(
+                        color: Color(0xFFFFD54F),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
@@ -152,49 +153,45 @@ class _ComedorViewState extends State<ComedorView> {
             children: [
               Text(
                 product.description,
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.9),
+                style: const TextStyle(
+                  color: Color(0xFFF1F5F9),
                   fontSize: 14.5,
                   height: 1.45,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: 8,
+                runSpacing: 8,
                 children: product.allergens.isEmpty
-                    ? [
-                        Chip(
-                          label: const Text('Sin alérgenos declarados'),
-                          backgroundColor: Colors.green.withValues(alpha: 0.2),
-                          labelStyle: const TextStyle(
-                            color: Colors.greenAccent,
-                            fontSize: 12,
-                          ),
+                    ? const [
+                        _HighContrastBadge(
+                          icon: Icons.check_circle_outline_rounded,
+                          label: 'Sin alérgenos declarados',
+                          backgroundColor: Color(0xFF06291A),
+                          borderColor: Color(0xFF00E676),
+                          foregroundColor: Color(0xFFB9F6CA),
                         ),
                       ]
                     : product.allergens
-                          .map(
-                            (a) => Chip(
-                              label: Text('Alérgeno: $a'),
-                              backgroundColor: Colors.amber.withValues(alpha: 0.18),
-                              labelStyle: const TextStyle(
-                                color: Color(0xFFFFD54F),
-                                fontSize: 12,
-                              ),
-                            ),
-                          )
-                          .toList(growable: false),
+                        .map(
+                          (a) => _HighContrastBadge(
+                            icon: Icons.warning_amber_rounded,
+                            label: 'Alérgeno: $a',
+                            backgroundColor: const Color(0xFF2B1D04),
+                            borderColor: const Color(0xFFFFCA28),
+                            foregroundColor: const Color(0xFFFFECB3),
+                          ),
+                        )
+                        .toList(growable: false),
               ),
             ],
           ),
           actions: [
-            TextButton(
+            _SubtleDialogButton(
+              label: 'Cerrar',
+              accentColor: accentColor,
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                'Cerrar',
-                style: TextStyle(color: accentColor, fontWeight: FontWeight.bold),
-              ),
             ),
           ],
         ),
@@ -210,16 +207,25 @@ class _ComedorViewState extends State<ComedorView> {
     final products = _activeCategory?.products ?? const [];
 
     if (event is LeapHandTracking) {
-      if (!event.isHandDetected) return;
+      if (!event.isHandDetected) {
+        if (_highlightedCategoryIndex != null ||
+            _highlightedProductIndex != null) {
+          setState(() {
+            _highlightedCategoryIndex = null;
+            _highlightedProductIndex = null;
+          });
+        }
+        return;
+      }
 
       final nextCat = (event.normalizedX * _categories.length)
           .floor()
           .clamp(0, _categories.length - 1);
       final nextProd = products.isEmpty
-          ? 0
+          ? null
           : (event.normalizedY * products.length)
-                .floor()
-                .clamp(0, products.length - 1);
+              .floor()
+              .clamp(0, products.length - 1);
 
       if (_highlightedCategoryIndex != nextCat ||
           _highlightedProductIndex != nextProd) {
@@ -248,11 +254,12 @@ class _ComedorViewState extends State<ComedorView> {
     switch (event.gesture) {
       case LeapGestureType.pinch:
       case LeapGestureType.closedFist:
-        if (_highlightedCategoryIndex != _selectedCategoryIndex) {
-          _selectCategoryByTitle(_categories[_highlightedCategoryIndex].title);
-        } else if (products.isNotEmpty) {
+        final hoveredCat = _highlightedCategoryIndex;
+        if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
+          _selectCategoryByTitle(_categories[hoveredCat].title);
+        } else if (_highlightedProductIndex != null && products.isNotEmpty) {
           _openProductModal(
-            products[_highlightedProductIndex.clamp(0, products.length - 1)],
+            products[_highlightedProductIndex!.clamp(0, products.length - 1)],
             service.accentColor,
           );
         }
@@ -264,16 +271,17 @@ class _ComedorViewState extends State<ComedorView> {
       case LeapGestureType.swipeUp:
         if (products.isNotEmpty) {
           setState(() {
-            _highlightedProductIndex =
-                (_highlightedProductIndex + 1) % products.length;
+            final current = _highlightedProductIndex ?? -1;
+            _highlightedProductIndex = (current + 1) % products.length;
           });
         }
         break;
       case LeapGestureType.swipeDown:
         if (products.isNotEmpty) {
           setState(() {
+            final current = _highlightedProductIndex ?? 0;
             _highlightedProductIndex =
-                (_highlightedProductIndex - 1 + products.length) % products.length;
+                (current - 1 + products.length) % products.length;
           });
         }
         break;
@@ -314,15 +322,7 @@ class _ComedorViewState extends State<ComedorView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      TextButton.icon(
-                        onPressed: widget.onReturnToHome,
-                        icon: const Icon(Icons.arrow_back, size: 18),
-                        label: const Text('Volver a servicios'),
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          visualDensity: VisualDensity.compact,
-                        ),
-                      ),
+                      _BackToServicesButton(onPressed: widget.onReturnToHome),
                       const LiveClockBadge(),
                     ],
                   ),
@@ -340,24 +340,20 @@ class _ComedorViewState extends State<ComedorView> {
                     titleFontSize: compact ? 23 : 28,
                     subtitleFontSize: compact ? 12 : 13.5,
                   ),
-                  SizedBox(height: compact ? 2 : 5),
-                  SwipeNavigationHint(
-                    onPrevious: widget.onPrevious,
-                    onNext: widget.onNext,
-                  ),
-                  SizedBox(height: compact ? 2 : 6),
+                  SizedBox(height: compact ? 4 : 8),
                   if (_categories.isNotEmpty)
                     CafeteriaCategorySelector(
                       categories: _categories
                           .map((c) => c.title)
                           .toList(growable: false),
                       selectedCategory: activeCat?.title,
-                      highlightedCategory:
-                          _categories[_highlightedCategoryIndex].title,
+                      highlightedCategory: _highlightedCategoryIndex == null
+                          ? null
+                          : _categories[_highlightedCategoryIndex!].title,
                       accentColor: service.accentColor,
                       onCategorySelected: _selectCategoryByTitle,
                     ),
-                  SizedBox(height: compact ? 4 : 8),
+                  SizedBox(height: compact ? 6 : 10),
                   Expanded(
                     child: _isLoading
                         ? const Center(
@@ -366,132 +362,35 @@ class _ComedorViewState extends State<ComedorView> {
                             ),
                           )
                         : activeCat == null || activeCat.products.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'No hay productos disponibles en esta categoría.',
-                              style: TextStyle(color: Colors.white70),
-                            ),
-                          )
-                        : ListView.separated(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            itemCount: activeCat.products.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 10),
-                            itemBuilder: (context, index) {
-                              final product = activeCat.products[index];
-                              final isHighlighted =
-                                  _highlightedProductIndex == index;
-                              return GestureDetector(
-                                onTap: () => _openProductModal(
-                                  product,
-                                  service.accentColor,
-                                ),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 160),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(24),
-                                    border: Border.all(
-                                      color: isHighlighted
-                                          ? service.accentColor
-                                          : Colors.white.withValues(alpha: 0.14),
-                                      width: isHighlighted ? 2.2 : 1,
-                                    ),
-                                  ),
-                                  child: GlassCard(
-                                    borderRadius: 23,
-                                    blurSigma: 14,
-                                    tintColor: const Color(0xFF0D1526),
-                                    tintAlpha: 0.64,
-                                    padding: const EdgeInsets.all(12),
-                                    child: Row(
-                                      children: [
-                                        ClipRRect(
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          child: Image.asset(
-                                            product.imageAsset,
-                                            width: 60,
-                                            height: 60,
-                                            fit: BoxFit.cover,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                product.name,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 15.5,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 3),
-                                              Text(
-                                                product.description,
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  color: Colors.white
-                                                      .withValues(alpha: 0.8),
-                                                  fontSize: 12.5,
-                                                  height: 1.3,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                product.allergens.isEmpty
-                                                    ? '${product.calories} · Sin alérgenos'
-                                                    : '${product.calories} · Alérgenos: ${product.allergens.join(', ')}',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  color: service.accentColor
-                                                      .withValues(alpha: 0.9),
-                                                  fontSize: 11.5,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: service.accentColor
-                                                .withValues(alpha: 0.2),
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                            border: Border.all(
-                                              color: service.accentColor
-                                                  .withValues(alpha: 0.5),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            product.formattedPrice,
-                                            style: TextStyle(
-                                              color: service.accentColor,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                            ? const Center(
+                                child: Text(
+                                  'No hay productos disponibles en esta categoría.',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                              );
-                            },
-                          ),
+                              )
+                            : ListView.separated(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 4),
+                                itemCount: activeCat.products.length,
+                                separatorBuilder: (_, _) =>
+                                    const SizedBox(height: 10),
+                                itemBuilder: (context, index) {
+                                  final product = activeCat.products[index];
+                                  return _HoverableProductCard(
+                                    product: product,
+                                    accentColor: service.accentColor,
+                                    isHighlighted:
+                                        _highlightedProductIndex == index,
+                                    onTap: () => _openProductModal(
+                                      product,
+                                      service.accentColor,
+                                    ),
+                                  );
+                                },
+                              ),
                   ),
                   SizedBox(height: compact ? 4 : 8),
                   GestureStatusPanel(
@@ -506,6 +405,292 @@ class _ComedorViewState extends State<ComedorView> {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _HoverableProductCard extends StatefulWidget {
+  final ComedorProduct product;
+  final Color accentColor;
+  final bool isHighlighted;
+  final VoidCallback onTap;
+
+  const _HoverableProductCard({
+    required this.product,
+    required this.accentColor,
+    required this.isHighlighted,
+    required this.onTap,
+  });
+
+  @override
+  State<_HoverableProductCard> createState() => _HoverableProductCardState();
+}
+
+class _HoverableProductCardState extends State<_HoverableProductCard> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isSelected = _isHovered || widget.isHighlighted;
+    final radius = BorderRadius.circular(24);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: isSelected
+                ? widget.accentColor
+                : Colors.white.withValues(alpha: 0.20),
+            width: isSelected ? 1.8 : 1.1,
+          ),
+        ),
+        child: GlassCard(
+          borderRadius: 23,
+          blurSigma: 14,
+          tintColor: const Color(0xFF08101E),
+          tintAlpha: isSelected ? 0.86 : 0.78,
+          padding: EdgeInsets.zero,
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: radius,
+            child: InkWell(
+              borderRadius: radius,
+              splashColor: widget.accentColor.withValues(alpha: 0.20),
+              highlightColor: widget.accentColor.withValues(alpha: 0.12),
+              onTap: widget.onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        widget.product.imageAsset,
+                        width: 60,
+                        height: 60,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.product.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            widget.product.description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFE2E8F0),
+                              fontSize: 12.5,
+                              height: 1.3,
+                            ),
+                          ),
+                          const SizedBox(height: 5),
+                          Text(
+                            widget.product.allergens.isEmpty
+                                ? '${widget.product.calories} · Sin alérgenos'
+                                : '${widget.product.calories} · Alérgenos: ${widget.product.allergens.join(', ')}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFFFE082),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2B1D04),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFFFFCA28),
+                          width: 1.4,
+                        ),
+                      ),
+                      child: Text(
+                        widget.product.formattedPrice,
+                        style: const TextStyle(
+                          color: Color(0xFFFFECB3),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HighContrastBadge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color foregroundColor;
+
+  const _HighContrastBadge({
+    required this.icon,
+    required this.label,
+    required this.backgroundColor,
+    required this.borderColor,
+    required this.foregroundColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderColor, width: 1.6),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 16, color: borderColor),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(
+              color: foregroundColor,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BackToServicesButton extends StatefulWidget {
+  final VoidCallback onPressed;
+
+  const _BackToServicesButton({required this.onPressed});
+
+  @override
+  State<_BackToServicesButton> createState() => _BackToServicesButtonState();
+}
+
+class _BackToServicesButtonState extends State<_BackToServicesButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? const Color(0xCC16233B)
+              : const Color(0x9908101E),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _isHovered
+                ? Colors.white.withValues(alpha: 0.65)
+                : Colors.white.withValues(alpha: 0.30),
+            width: 1.3,
+          ),
+        ),
+        child: TextButton.icon(
+          onPressed: widget.onPressed,
+          icon: const Icon(Icons.arrow_back, size: 18),
+          label: const Text(
+            'Volver a servicios',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          style: TextButton.styleFrom(
+            foregroundColor: Colors.white,
+            visualDensity: VisualDensity.compact,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubtleDialogButton extends StatefulWidget {
+  final String label;
+  final Color accentColor;
+  final VoidCallback onPressed;
+
+  const _SubtleDialogButton({
+    required this.label,
+    required this.accentColor,
+    required this.onPressed,
+  });
+
+  @override
+  State<_SubtleDialogButton> createState() => _SubtleDialogButtonState();
+}
+
+class _SubtleDialogButtonState extends State<_SubtleDialogButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? Color.alphaBlend(
+                  Colors.black.withValues(alpha: 0.14),
+                  widget.accentColor,
+                )
+              : widget.accentColor,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: TextButton(
+          onPressed: widget.onPressed,
+          child: Text(
+            widget.label,
+            style: const TextStyle(
+              color: Color(0xFF08101E),
+              fontWeight: FontWeight.w800,
+              fontSize: 14.5,
+            ),
+          ),
         ),
       ),
     );
