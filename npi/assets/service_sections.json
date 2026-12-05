@@ -1,0 +1,197 @@
+﻿{
+  "asistencia": [
+    {
+      "title": "Secretaría",
+      "description": "Trámites administrativos, certificados académicos, matrículas y atención presencial en la ETSIIT.",
+      "icon": "support_agent",
+      "items": [
+        {
+          "title": "Atención Presencial y Cita Previa",
+          "subtitle": "Gestión de expedientes, traslados, títulos y compulsa de documentos en ventanilla.",
+          "schedule": "Lunes a viernes · 09:00–14:00",
+          "location": "Planta Baja · Edificio Principal ETSIIT",
+          "contact": "secretaria.etsiit@ugr.es",
+          "tip": "Solicita cita previa o lleva tu DNI/NIE y resguardo de matrícula.",
+          "icon": "support_agent",
+          "url": "https://etsiit.ugr.es/la-escuela/secretaria",
+          "actionLabel": "Ver QR Secretaría"
+        },
+        {
+          "title": "Sede Electrónica UGR",
+          "subtitle": "Solicitud telemática de certificados académicos, becas y reconocimiento de créditos.",
+          "schedule": "Disponible 24/7 online",
+          "location": "sede.ugr.es",
+          "contact": "Acceso Identificado UGR",
+          "tip": "Ideal para trámites rápidos sin desplazarte a ventanilla.",
+          "icon": "description",
+          "url": "https://sede.ugr.es",
+          "actionLabel": "Ver QR Sede UGR"
+        }
+      ]
+    },
+    {
+      "title": "Wi-Fi y TIC",
+      "description": "Conexión a eduroam, correo institucional y soporte técnico de aulas y laboratorios.",
+      "icon": "wifi",
+      "items": [
+        {
+          "title": "Configuración Red Wi-Fi eduroam",
+          "subtitle": "Conéctate usando tu usuario @correo.ugr.es y tu contraseña de Acceso Identificado.",
+          "schedule": "Cobertura en todo el campus",
+          "location": "ETSIIT · Aulas, Biblioteca y Zonas Comunes",
+          "contact": "CSIRC / Soporte TIC UGR",
+          "tip": "En Android/Windows selecciona validación CA o perfil oficial eduroam.",
+          "icon": "wifi",
+          "url": "https://csirc.ugr.es/informacion/servicios/red-inalambrica",
+          "actionLabel": "Ver QR eduroam"
+        },
+        {
+          "title": "Soporte Técnico y Préstamo de Equipos",
+          "subtitle": "Incidencias en puestos de laboratorio, cuentas de prácticas y software docente.",
+          "schedule": "Lunes a viernes · 08:30–20:30",
+          "location": "Despacho Soporte TIC · Planta Baja",
+          "contact": "tic.etsiit@ugr.es",
+          "tip": "Indica el aula o laboratorio y el número de puesto si hay incidencia.",
+          "icon": "laptop_mac",
+          "url": "https://etsiit.ugr.es/la-escuela/servicios",
+          "actionLabel": "Ver QR Soporte"
+        }
+      ]
+    },
+    {
+      "title": "Estudiantes",
+      "description": "Delegación de Estudiantes (DEIIT), representación estudiantil y asociaciones técnicas.",
+      "icon": "groups",
+      "items": [
+        {
+          "title": "Delegación de Estudiantes (DEIIT)",
+          "subtitle": "Asesoramiento académico, representación en Junta de Centro y actividades culturales.",
+          "schedule": "Lunes a viernes · 10:00–14:00 y 16:00–19:00",
+          "location": "Local DEIIT · Planta Baja ETSIIT",
+          "contact": "deiit@ugr.es",
+          "tip": "Consulta aquí guías de asignaturas, mentorías y actividades de la escuela.",
+          "icon": "groups",
+          "url": "https://deiit.ugr.es",
+          "actionLabel": "Ver QR DEIIT"
+        }
+      ]
+    },
+    {
+      "title": "Sala de Estudio",
+      "description": "Acceso controlado con Tarjeta Universitaria Inteligente (TUI) y consulta de disponibilidad.",
+      "icon": "menu_book",
+      "items": [
+        {
+          "title": "Activación y Validación TUI",
+          "subtitle": "Valida tu Tarjeta Universitaria Inteligente para acceder a la Sala de Estudio de la ETSIIT.",
+          "schedule": "Lunes a domingo · 08:00–22:00",
+          "location": "Control de Acceso · Sala de Estudio ETSIIT",
+          "contact": "TUI Universitaria UGR",
+          "tip": "Ten a mano tu TUI física o credencial universitaria para validarla.",
+          "icon": "badge",
+          "url": "https://etsiit.ugr.es",
+          "actionLabel": "Validar TUI",
+          "isTuiActivation": true
+        },
+        {
+          "title": "Biblioteca y Puestos de Trabajo",
+          "subtitle": "Consulta de horarios extraordinarios en época de exámenes y reserva de salas grupales.",
+          "schedule": "Lunes a viernes · 08:30–20:30",
+          "location": "Biblioteca ETSIIT · Planta Primera",
+          "contact": "biblioteca.ugr.es",
+          "tip": "Respeta el silencio en zonas de lectura individual.",
+          "icon": "menu_book",
+          "url": "https://biblioteca.ugr.es",
+          "actionLabel": "Ver QR Biblioteca"
+        }
+      ]
+    }
+  ],
+  "transporte": [
+    {
+      "title": "Bus Urbano",
+      "description": "Líneas urbanas con parada directa junto a la entrada principal de la ETSIIT.",
+      "icon": "directions_bus",
+      "items": [
+        {
+          "title": "Líneas Universitarias U1 y U2",
+          "subtitle": "Conexión directa del Campus Aynadamar (ETSIIT) con Cartuja, Fuentenueva y Centro.",
+          "schedule": "Lunes a viernes lectivos · Cada 10–15 min",
+          "location": "C/ Periodista Daniel Saucedo Aranda (junto a ETSIIT)",
+          "contact": "Transportes Rober / Consorcio Granada",
+          "tip": "Comprueba si el bus va hacia Cartuja o Fuentenueva/Centro antes de subir.",
+          "icon": "directions_bus",
+          "url": "https://www.transportesrober.com",
+          "actionLabel": "Ver QR Líneas U1/U2"
+        },
+        {
+          "title": "Línea 33 y Búho Nocturno N5",
+          "subtitle": "Enlace directo con Gran Vía, Estación de Autobuses y servicio nocturno de fin de semana.",
+          "schedule": "Diario 07:00–23:00 · N5 viernes y sábados",
+          "location": "Avda. Andalucía / Parada Periodista Saucedo",
+          "contact": "Transportes Rober / Consorcio Granada",
+          "tip": "Útil para enlazar con el centro histórico y zonas residenciales.",
+          "icon": "directions_bus",
+          "url": "https://www.transportesrober.com",
+          "actionLabel": "Ver QR Bus"
+        }
+      ]
+    },
+    {
+      "title": "Metro de Granada",
+      "description": "Conexión rápida con Albolote, Maracena, Estación FFCC, Centro y Armilla.",
+      "icon": "train",
+      "items": [
+        {
+          "title": "Línea 1 · Paradas Villarejo y Universidad",
+          "subtitle": "Acceso a pie en 8–10 minutos desde la ETSIIT con frecuencia de paso de 7–9 minutos.",
+          "schedule": "Lunes a jueves 06:30–23:00 · Vie/Sáb hasta 02:00",
+          "location": "Estación Villarejo / Campus Fuentenueva",
+          "contact": "Metro de Granada",
+          "tip": "Recuerda validar tu tarjeta o título antes de subir al andén.",
+          "icon": "train",
+          "url": "https://metropolitanogranada.es",
+          "actionLabel": "Ver QR Metro"
+        }
+      ]
+    }
+  ],
+  "deporte": [
+    {
+      "title": "Competiciones ETSIIT",
+      "description": "Trofeo Rector, ligas internas de la escuela y torneos deportivos universitarios.",
+      "icon": "emoji_events",
+      "items": [
+        {
+          "title": "Trofeo Rector y Ligas Internas",
+          "subtitle": "Inscripción de equipos de fútbol sala, baloncesto, voleibol y pádel de la ETSIIT.",
+          "schedule": "Temporada académica · Plazos por convocatoria",
+          "location": "Coordinación Deportiva ETSIIT / CAD UGR",
+          "contact": "cad.ugr.es",
+          "tip": "Consulta las fechas de inscripción al inicio de cada cuatrimestre.",
+          "icon": "emoji_events",
+          "url": "https://cad.ugr.es",
+          "actionLabel": "Ver QR Competiciones"
+        }
+      ]
+    },
+    {
+      "title": "Pabellón y CAD UGR",
+      "description": "Reserva de pistas polideportivas, gimnasio y actividades dirigidas del Campus.",
+      "icon": "fitness_center",
+      "items": [
+        {
+          "title": "Reserva de Pistas e Instalaciones CAD",
+          "subtitle": "Alquiler online de pistas de tenis, pádel, fútbol y acceso al gimnasio universitario.",
+          "schedule": "Lunes a viernes 09:00–22:00 · Sábados 09:00–14:00",
+          "location": "Campus Fuentenueva / Cartuja · CAD UGR",
+          "contact": "cad.ugr.es/instalaciones",
+          "tip": "Reserva con antelación en horas punta de tarde con tu cuenta UGR.",
+          "icon": "fitness_center",
+          "url": "https://cad.ugr.es/instalaciones",
+          "actionLabel": "Ver QR CAD UGR"
+        }
+      ]
+    }
+  ]
+}

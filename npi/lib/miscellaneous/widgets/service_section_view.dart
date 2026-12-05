@@ -50,7 +50,7 @@ class ServiceSectionView extends StatefulWidget {
 }
 
 class _ServiceSectionViewState extends State<ServiceSectionView> {
-  static const _itemsPerPage = 1;
+  static const _itemsPerPage = 2;
 
   late List<ServiceSectionCategory> _categories;
   int _selectedCategoryIndex = 0;
@@ -524,6 +524,7 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             widget.item.title,
@@ -583,8 +584,8 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                             color: widget.accentColor,
                           ),
                           const SizedBox(width: 5),
-                          const Text(
-                            'Ver / QR',
+                          Text(
+                            widget.item.isTuiActivation ? 'Validar TUI' : 'Ver / QR',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 12.5,
@@ -652,6 +653,8 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
     );
   }
 }
+
+
 
 
 
