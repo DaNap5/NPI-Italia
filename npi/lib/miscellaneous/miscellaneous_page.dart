@@ -45,7 +45,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
       .where(
         (service) =>
             service.id != 'cafeteria' &&
-            serviceSectionCatalog.containsKey(service.id),
+            findCategoriesForService(serviceSectionCatalog, service.id) != null,
       )
       .toList(growable: false);
 
@@ -269,7 +269,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
                 ),
                 service: _sectionServices[index],
                 categories:
-                    serviceSectionCatalog[_sectionServices[index].id]!,
+                    findCategoriesForService(serviceSectionCatalog, _sectionServices[index].id)!,
                 gestureSnapshot: _gestureSnapshot,
                 leapEvents: _leapService.events,
                 isActive: _currentPage == index + 2,
@@ -288,3 +288,4 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     );
   }
 }
+
