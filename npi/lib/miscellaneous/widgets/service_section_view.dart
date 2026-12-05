@@ -181,6 +181,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     final items = activeCat?.items ?? const <ServiceSectionItem>[];
 
     return ComedorBackground(
+      theme: sectionThemeFromServiceId(widget.service.id),
       glowColor: widget.service.accentColor,
       child: SafeArea(
         child: LayoutBuilder(
@@ -651,5 +652,13 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
     );
   }
 }
+
+
+
+
+
+
+
+
 
 
