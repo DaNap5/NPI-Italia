@@ -210,11 +210,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     if (page > 0) {
       setState(() => _sectionVisitVersion++);
     }
-    _pageController.animateToPage(
-      page,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
-    );
+    _pageController.jumpToPage(page);
   }
 
   void _returnToHome() {
@@ -288,4 +284,5 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     );
   }
 }
+
 
