@@ -155,10 +155,10 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                                   Flexible(
                                     child: Text(
                                       isTuiMode
-                                          ? (_tuiValidated
-                                              ? 'TUI ACTIVADA · ACCESO LISTO'
-                                              : 'LECTOR TUI INTEGRADO EN TÓTEM')
-                                          : 'CONSULTA SIN REGISTRO',
+                                        ? (_tuiValidated
+                                            ? 'TUI ACTIVADA · ACCESO LISTO'
+                                            : 'VALIDACIÓN TUI VÍA QR (CON SESIÓN)')
+                                        : 'CONSULTA SIN REGISTRO',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -256,17 +256,6 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                       ),
                       const SizedBox(height: 14),
 
-                      // Módulo interactivo de lectura/validación TUI (solo en Sala de Estudio)
-                      if (isTuiMode) ...[
-                        _TuiScannerCard(
-                          validated: _tuiValidated,
-                          validationRef: _tuiValidationRef,
-                          accentColor: widget.accentColor,
-                          onSimulateScan: _triggerTuiValidation,
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-
                       // Datos prácticos (Horario, Ubicación, Contacto)
                       Container(
                         padding: const EdgeInsets.all(14),
@@ -355,8 +344,9 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                             color: const Color(0xFF111C33),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color:
-                                  widget.accentColor.withValues(alpha: 0.65),
+                              color: _tuiValidated
+                                  ? const Color(0xFF00E676)
+                                  : widget.accentColor.withValues(alpha: 0.65),
                               width: 1.4,
                             ),
                           ),
@@ -365,8 +355,8 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                               Text(
                                 isTuiMode
                                     ? (_tuiValidated
-                                        ? 'Escanea el QR para guardar tu pase TUI activado en el móvil'
-                                        : 'También puedes escanear el QR para gestionar la TUI Virtual en tu móvil')
+                                        ? 'TUI validada · Escanea el QR para abrir tu pase activo en el móvil'
+                                        : 'Escanea el QR con tu móvil (con sesión UGR iniciada) para validar tu TUI')
                                     : 'Escanea el QR para llevar esta información en tu móvil',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
@@ -385,7 +375,7 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                                 child: QrImageView(
                                   data: _qrPayload,
                                   version: QrVersions.auto,
-                                  size: isTuiMode ? 132 : 168,
+                                  size: 168,
                                   backgroundColor: Colors.white,
                                   eyeStyle: const QrEyeStyle(
                                     eyeShape: QrEyeShape.square,
@@ -395,8 +385,7 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                                     dataModuleShape: QrDataModuleShape.square,
                                     color: Color(0xFF08101E),
                                   ),
-                                  semanticsLabel:
-                                      'Código QR oficial para ${widget.item.title}',
+                                  semanticsLabel: 'Código QR oficial para ${widget.item.title}',
                                 ),
                               ),
                               const SizedBox(height: 10),
@@ -417,7 +406,9 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                         Container(
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F1B33),
+                            color: _tuiValidated
+                                ? const Color(0xFF06291A)
+                                : const Color(0xFF0F1B33),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: _tuiValidated
@@ -430,20 +421,24 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               Text(
-                                isTuiMode && _tuiValidated
-                                    ? 'Pase Digital Sala de Estudiantes ($_tuiValidationRef)'
+                                isTuiMode
+                                    ? (_tuiValidated
+                                        ? 'TUI validada · Ref. $_tuiValidationRef'
+                                        : 'Móvil del estudiante (sesión UGR iniciada)')
                                     : 'Vista rápida en el móvil del estudiante',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 14,
+                                  fontSize: 14.5,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                isTuiMode && _tuiValidated
-                                    ? 'Estado: TUI Validada · Acceso habilitado en torno Sala de Estudiantes ETSIIT sin pasar por el punto físico.'
+                                isTuiMode
+                                    ? (_tuiValidated
+                                        ? 'Acceso habilitado en la Sala de Estudiantes ETSIIT. Tu TUI ya está validada desde tu móvil.'
+                                        : 'Al escanear el QR con tu cuenta UGR iniciada, puedes validar tu TUI directamente desde el móvil sin acercarla al tótem.')
                                     : '${widget.item.title}\n${widget.item.schedule}\n${widget.item.location}',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
@@ -452,7 +447,14 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                                   height: 1.4,
                                 ),
                               ),
-                              if (widget.item.url != null) ...[
+                              if (isTuiMode && !_tuiValidated) ...[
+                                const SizedBox(height: 12),
+                                _DialogSolidButton(
+                                  label: 'Validar TUI desde el móvil',
+                                  accentColor: widget.accentColor,
+                                  onPressed: _triggerTuiValidation,
+                                ),
+                              ] else if (widget.item.url != null) ...[
                                 const SizedBox(height: 12),
                                 _DialogSolidButton(
                                   label: widget.item.actionLabel,
@@ -502,129 +504,6 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _TuiScannerCard extends StatelessWidget {
-  final bool validated;
-  final String validationRef;
-  final Color accentColor;
-  final VoidCallback onSimulateScan;
-
-  const _TuiScannerCard({
-    required this.validated,
-    required this.validationRef,
-    required this.accentColor,
-    required this.onSimulateScan,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: validated ? const Color(0xFF06291A) : const Color(0xFF111C33),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: validated
-              ? const Color(0xFF00E676)
-              : accentColor.withValues(alpha: 0.75),
-          width: 1.5,
-        ),
-      ),
-      child: validated
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.verified_user_rounded,
-                      color: Color(0xFF00E676),
-                      size: 24,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'TUI validada correctamente',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Text(
-                            'Ref. $validationRef · Sala de Estudiantes ETSIIT desbloqueada',
-                            style: const TextStyle(
-                              color: Color(0xFFB9F6CA),
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Ya no necesitas acudir al punto físico de validación: puedes acercar tu TUI directamente al lector de la puerta de la Sala de Estudio.',
-                  style: TextStyle(
-                    color: Color(0xFFE2E8F0),
-                    fontSize: 12.5,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.contactless_rounded,
-                      color: accentColor,
-                      size: 26,
-                    ),
-                    const SizedBox(width: 10),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Acerca tu TUI al lector contactless del tótem',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Desbloquea el acceso a la Sala de Estudio sin desplazarte por la escuela',
-                            style: TextStyle(
-                              color: Color(0xFFCBD5E1),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _DialogSolidButton(
-                  label: 'Simular lectura de TUI (Validar ahora)',
-                  accentColor: accentColor,
-                  onPressed: onSimulateScan,
-                ),
-              ],
-            ),
     );
   }
 }
