@@ -157,10 +157,10 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
         }
         break;
       case LeapGestureType.swipeUp:
-        _navigateToPage(_currentPage - 1);
+        _navigateToPage(_currentPage + 1);
         break;
       case LeapGestureType.swipeDown:
-        _navigateToPage(_currentPage + 1);
+        _navigateToPage(_currentPage - 1);
         break;
       case LeapGestureType.swipeLeft:
       case LeapGestureType.swipeRight:
@@ -201,18 +201,22 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
   }
 
   void _navigateToPage(int page) {
-    if (!_pageController.hasClients ||
-        page < 0 ||
-        page > _lastPageIndex ||
-        page == _currentPage) {
-      return;
-    }
-
-    if (page > 0) {
-      setState(() => _sectionVisitVersion++);
-    }
-    _pageController.jumpToPage(page);
+  if (!_pageController.hasClients ||
+      page < 0 ||
+      page > _lastPageIndex ||
+      page == _currentPage) {
+    return;
   }
+
+  if (page > 0) {
+    setState(() => _sectionVisitVersion++);
+  }
+  _pageController.animateToPage(
+    page,
+    duration: const Duration(milliseconds: 280),
+    curve: Curves.easeOutCubic,
+  );
+}
 
   void _returnToHome() {
     setState(() => _gestureSnapshot = GestureSnapshot.mock);

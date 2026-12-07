@@ -50,6 +50,8 @@ class _ComedorViewState extends State<ComedorView> {
   bool _isLoading = true;
   int _selectedCategoryIndex = 0;
   int _productPageIndex = 0;
+  final GlobalKey _pillsKey = GlobalKey();
+  final GlobalKey _listKey = GlobalKey();
   int? _highlightedCategoryIndex;
   int? _highlightedProductIndex;
   bool _isModalOpen = false;
@@ -214,6 +216,13 @@ class _ComedorViewState extends State<ComedorView> {
     }
   }
 
+  Rect? _globalRectOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) return null;
+    final topLeft = box.localToGlobal(Offset.zero);
+    return topLeft & box.size;
+  }
+
   void _handleLeapEvent(LeapEvent event) {
     if (!mounted || !widget.isActive || _categories.isEmpty || _isModalOpen) {
       return;
@@ -233,18 +242,32 @@ class _ComedorViewState extends State<ComedorView> {
         return;
       }
 
-      final nextCat = (event.normalizedX * _categories.length).floor().clamp(
-        0,
-        _categories.length - 1,
+      final screenSize = MediaQuery.of(context).size;
+      final pointer = Offset(
+        event.normalizedX.clamp(0.0, 1.0) * screenSize.width,
+        event.normalizedY.clamp(0.0, 1.0) * screenSize.height,
       );
-      final visibleProductCount = _productPageEnd - _productPageStart;
-      final nextProd = visibleProductCount == 0
-          ? null
-          : _productPageStart +
-                (event.normalizedY * visibleProductCount).floor().clamp(
-                  0,
-                  visibleProductCount - 1,
-                );
+
+      final pillsRect = _globalRectOf(_pillsKey);
+      final listRect = _globalRectOf(_listKey);
+
+      int? nextCat;
+      int? nextProd;
+
+      if (pillsRect != null &&
+          pillsRect.inflate(8).contains(pointer) &&
+          _categories.isNotEmpty) {
+        final relX = ((pointer.dx - pillsRect.left) / pillsRect.width)
+            .clamp(0.0, 0.9999);
+        nextCat = (relX * _categories.length).floor();
+      } else if (listRect != null &&
+          listRect.contains(pointer) &&
+          _productPageEnd > _productPageStart) {
+        final visibleCount = _productPageEnd - _productPageStart;
+        final relY = ((pointer.dy - listRect.top) / listRect.height)
+            .clamp(0.0, 0.9999);
+        nextProd = _productPageStart + (relY * visibleCount).floor();
+      }
 
       if (_highlightedCategoryIndex != nextCat ||
           _highlightedProductIndex != nextProd) {
@@ -281,10 +304,10 @@ class _ComedorViewState extends State<ComedorView> {
         _cycleCategory(-1);
         break;
       case LeapGestureType.swipeUp:
-        widget.onPrevious?.call();
+        widget.onNext?.call();
         break;
       case LeapGestureType.swipeDown:
-        widget.onNext?.call();
+        widget.onPrevious?.call();
         break;
       case LeapGestureType.tiltUp:
         _changeProductPage(1);
@@ -356,6 +379,7 @@ class _ComedorViewState extends State<ComedorView> {
                   SizedBox(height: compact ? 4 : 8),
                   if (_categories.isNotEmpty)
                     CafeteriaCategorySelector(
+                      key: _pillsKey,
                       categories: _categories
                           .map((c) => c.title)
                           .toList(growable: false),
@@ -375,79 +399,97 @@ class _ComedorViewState extends State<ComedorView> {
                             ),
                           )
                         : activeCat == null || activeCat.products.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'No hay productos disponibles en esta categoría.',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          )
-                        : GlassCard(
-                            borderRadius: 30,
-                            blurSigma: 16,
-                            tintColor: const Color(0xFF08101E),
-                            tintAlpha: 0.82,
-                            padding: EdgeInsets.all(compact ? 12 : 18),
-                            child: Column(
-                              children: [
-                                Text(
-                                  activeCat.title,
-                                  textAlign: TextAlign.center,
+                            ? const Center(
+                                child: Text(
+                                  'No hay productos disponibles en esta categoría.',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: compact ? 19 : 23,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                SizedBox(height: compact ? 8 : 12),
-                                Expanded(
+                              )
+                            : GlassCard(
+                                key: _listKey,
+                                borderRadius: 30,
+                                blurSigma: 16,
+                                tintColor: const Color(0xFF08101E),
+                                tintAlpha: 0.82,
+                                padding: EdgeInsets.all(compact ? 12 : 18),
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  transitionBuilder: (child, animation) =>
+                                      FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
                                   child: Column(
+                                    key: ValueKey(
+                                      'comedor-$_selectedCategoryIndex-$_productPageIndex',
+                                    ),
                                     children: [
-                                      for (
-                                        var index = _productPageStart;
-                                        index < _productPageEnd;
-                                        index++
-                                      ) ...[
-                                        Expanded(
-                                          child: _HoverableProductCard(
-                                            product: activeCat.products[index],
-                                            accentColor: service.accentColor,
-                                            quantityInCart: _quantityInCart(
-                                              activeCat.products[index],
+                                      Text(
+                                        activeCat.title,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: compact ? 19 : 23,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                      SizedBox(height: compact ? 8 : 12),
+                                      Expanded(
+                                        child: Column(
+                                          children: [
+                                            for (
+                                              var index = _productPageStart;
+                                              index < _productPageEnd;
+                                              index++
+                                            ) ...[
+                                              Expanded(
+                                                child: _HoverableProductCard(
+                                                  product:
+                                                      activeCat.products[index],
+                                                  accentColor:
+                                                      service.accentColor,
+                                                  quantityInCart:
+                                                      _quantityInCart(
+                                                    activeCat.products[index],
+                                                  ),
+                                                  isHighlighted:
+                                                      _highlightedProductIndex ==
+                                                          index,
+                                                  onTap: () =>
+                                                      _openAddProductDialog(
+                                                    activeCat.products[index],
+                                                    service.accentColor,
+                                                  ),
+                                                ),
+                                              ),
+                                              if (index + 1 < _productPageEnd)
+                                                SizedBox(
+                                                  height: compact ? 8 : 12,
+                                                ),
+                                            ],
+                                          ],
+                                        ),
+                                      ),
+                                      if (_productPageCount > 1) ...[
+                                        SizedBox(height: compact ? 8 : 12),
+                                        Text(
+                                          '${_productPageIndex + 1} / $_productPageCount',
+                                          style: TextStyle(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.9,
                                             ),
-                                            isHighlighted:
-                                                _highlightedProductIndex ==
-                                                index,
-                                            onTap: () => _openAddProductDialog(
-                                              activeCat.products[index],
-                                              service.accentColor,
-                                            ),
+                                            fontSize: compact ? 13 : 15,
+                                            fontWeight: FontWeight.w800,
                                           ),
                                         ),
-                                        if (index + 1 < _productPageEnd)
-                                          SizedBox(height: compact ? 8 : 12),
                                       ],
                                     ],
                                   ),
                                 ),
-                                if (_productPageCount > 1) ...[
-                                  SizedBox(height: compact ? 8 : 12),
-                                  Text(
-                                    '${_productPageIndex + 1} / $_productPageCount',
-                                    style: TextStyle(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.9,
-                                      ),
-                                      fontSize: compact ? 13 : 15,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
+                              ),
                   ),
                   if (_cartItems.isNotEmpty) ...[
                     SizedBox(height: compact ? 6 : 8),
@@ -561,172 +603,174 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
         constraints: const BoxConstraints(maxWidth: 460),
         child: Padding(
           padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: Image.asset(
-                      widget.product.imageAsset,
-                      width: 68,
-                      height: 68,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.product.name,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          '${widget.product.formattedPrice} · ${widget.product.calories}',
-                          style: const TextStyle(
-                            color: Color(0xFFFFE082),
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        if (widget.existingQuantity > 0) ...[
-                          const SizedBox(height: 4),
-                          Text(
-                            'Ya tienes ${widget.existingQuantity} en tu pedido',
-                            style: const TextStyle(
-                              color: Color(0xFF86EFAC),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                widget.product.description,
-                style: const TextStyle(
-                  color: Color(0xFFF1F5F9),
-                  fontSize: 14,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
-                children: widget.product.allergens.isEmpty
-                    ? const [
-                        _AllergenBadge(
-                          icon: Icons.check_circle_outline_rounded,
-                          label: 'Sin alérgenos declarados',
-                          bg: Color(0xFF06291A),
-                          border: Color(0xFF00E676),
-                          fg: Color(0xFFB9F6CA),
-                        ),
-                      ]
-                    : widget.product.allergens
-                          .map(
-                            (a) => _AllergenBadge(
-                              icon: Icons.warning_amber_rounded,
-                              label: 'Alérgeno: $a',
-                              bg: const Color(0xFF2B1D04),
-                              border: const Color(0xFFFFCA28),
-                              fg: const Color(0xFFFFECB3),
-                            ),
-                          )
-                          .toList(growable: false),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF111C33),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Cantidad',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        widget.product.imageAsset,
+                        width: 68,
+                        height: 68,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                    Row(
-                      children: [
-                        _DialogStepButton(
-                          icon: Icons.remove_rounded,
-                          enabled: _quantity > 1,
-                          onPressed: () => setState(() {
-                            if (_quantity > 1) _quantity--;
-                          }),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          child: Text(
-                            '$_quantity',
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            widget.product.name,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
+                              fontSize: 18.5,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
-                        ),
-                        _DialogStepButton(
-                          icon: Icons.add_rounded,
-                          enabled: _quantity < 9,
-                          onPressed: () => setState(() {
-                            if (_quantity < 9) _quantity++;
-                          }),
-                        ),
-                      ],
+                          const SizedBox(height: 4),
+                          Text(
+                            '${widget.product.formattedPrice} · ${widget.product.calories}',
+                            style: const TextStyle(
+                              color: Color(0xFFFFE082),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (widget.existingQuantity > 0) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              'Ya tienes ${widget.existingQuantity} en tu pedido',
+                              style: const TextStyle(
+                                color: Color(0xFF86EFAC),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _SubtleCancelButton(
-                      label: 'Cancelar',
-                      onPressed: () => Navigator.of(context).pop(),
+                const SizedBox(height: 12),
+                Text(
+                  widget.product.description,
+                  style: const TextStyle(
+                    color: Color(0xFFF1F5F9),
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: widget.product.allergens.isEmpty
+                      ? const [
+                          _AllergenBadge(
+                            icon: Icons.check_circle_outline_rounded,
+                            label: 'Sin alérgenos declarados',
+                            bg: Color(0xFF06291A),
+                            border: Color(0xFF00E676),
+                            fg: Color(0xFFB9F6CA),
+                          ),
+                        ]
+                      : widget.product.allergens
+                            .map(
+                              (a) => _AllergenBadge(
+                                icon: Icons.warning_amber_rounded,
+                                label: 'Alérgeno: $a',
+                                bg: const Color(0xFF2B1D04),
+                                border: const Color(0xFFFFCA28),
+                                fg: const Color(0xFFFFECB3),
+                              ),
+                            )
+                            .toList(growable: false),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF111C33),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.16),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: _SubtleConfirmButton(
-                      label: 'Añadir al pedido · $_formattedLineTotal',
-                      accentColor: widget.accentColor,
-                      onPressed: () => Navigator.of(context).pop(_quantity),
-                    ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Cantidad',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          _DialogStepButton(
+                            icon: Icons.remove_rounded,
+                            enabled: _quantity > 1,
+                            onPressed: () => setState(() {
+                              if (_quantity > 1) _quantity--;
+                            }),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            child: Text(
+                              '$_quantity',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          _DialogStepButton(
+                            icon: Icons.add_rounded,
+                            enabled: _quantity < 9,
+                            onPressed: () => setState(() {
+                              if (_quantity < 9) _quantity++;
+                            }),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SubtleCancelButton(
+                        label: 'Cancelar',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      flex: 2,
+                      child: _SubtleConfirmButton(
+                        label: 'Añadir · $_formattedLineTotal',
+                        accentColor: widget.accentColor,
+                        onPressed: () => Navigator.of(context).pop(_quantity),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -934,8 +978,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                         Text(
                           widget.product.name,
                           maxLines: 1,
@@ -994,6 +1038,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                           ),
                           child: Text(
                             '${widget.quantityInCart} en pedido',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Color(0xFFB9F6CA),
                               fontSize: 12,
@@ -1014,6 +1060,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                             SizedBox(width: 4),
                             Text(
                               'Añadir',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: Color(0xFFCBD5E1),
                                 fontSize: 12,
@@ -1039,6 +1087,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                         ),
                         child: Text(
                           widget.product.formattedPrice,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Color(0xFFFFECB3),
                             fontSize: 14,
@@ -1311,11 +1361,3 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
     );
   }
 }
-
-
-
-
-
-
-
-

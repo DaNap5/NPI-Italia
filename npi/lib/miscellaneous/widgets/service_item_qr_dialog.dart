@@ -124,65 +124,75 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
               // Cabecera: Estado de registro/TUI + Sección
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF06291A),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: const Color(0xFF00E676),
-                        width: 1.4,
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          isTuiMode
-                              ? Icons.credit_card_rounded
-                              : Icons.no_accounts_rounded,
-                          size: 15,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF06291A),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
                           color: const Color(0xFF00E676),
+                          width: 1.4,
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          isTuiMode
-                              ? (_tuiValidated
-                                  ? 'TUI ACTIVADA · ACCESO LISTO'
-                                  : 'LECTOR TUI INTEGRADO EN TÓTEM')
-                              : 'CONSULTA SIN REGISTRO',
-                          style: const TextStyle(
-                            color: Color(0xFFB9F6CA),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.4,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            isTuiMode
+                                ? Icons.credit_card_rounded
+                                : Icons.no_accounts_rounded,
+                            size: 15,
+                            color: const Color(0xFF00E676),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              isTuiMode
+                                  ? (_tuiValidated
+                                      ? 'TUI ACTIVADA · ACCESO LISTO'
+                                      : 'LECTOR TUI INTEGRADO EN TÓTEM')
+                                  : 'CONSULTA SIN REGISTRO',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFFB9F6CA),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF16233B),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ),
-                    child: Text(
-                      '${widget.serviceTitle} · ${widget.categoryTitle}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16233B),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Text(
+                        '${widget.serviceTitle} · ${widget.categoryTitle}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
@@ -218,6 +228,8 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                       children: [
                         Text(
                           widget.item.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 19,
@@ -701,6 +713,8 @@ class _DialogOutlineButtonState extends State<_DialogOutlineButton> {
           icon: Icon(widget.icon, size: 18),
           label: Text(
             widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 13.5,
@@ -758,6 +772,8 @@ class _DialogSolidButtonState extends State<_DialogSolidButton> {
           ),
           child: Text(
             widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Color(0xFF08101E),

@@ -1,7 +1,8 @@
 ﻿import os
 import sys
 
-os.add_dll_directory(r"C:\Program Files\Ultraleap\LeapSDK\leapc_cffi")
+if sys.platform == "win32":
+    os.add_dll_directory(r"C:\Program Files\Ultraleap\LeapSDK\leapc_cffi")
 sys.path.insert(0, r"C:\Program Files\Ultraleap\LeapSDK")
 import asyncio
 import json

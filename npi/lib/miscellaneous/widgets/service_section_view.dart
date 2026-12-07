@@ -57,6 +57,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   int _itemPageIndex = 0;
   int? _highlightedCategoryIndex;
   int? _highlightedItemIndex;
+  final GlobalKey _pillsKey = GlobalKey();
+  final GlobalKey _listKey = GlobalKey();
   bool _isLoadingCategories = true;
   String? _categoryLoadError;
   bool _isModalOpen = false;
@@ -74,7 +76,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   Future<void> _loadCategoriesFromJson() async {
     try {
       final loaded = await ServiceSectionRepository.loadFromAsset();
-      final sectionCategories = findCategoriesForService(loaded, widget.service.id);
+      final sectionCategories =
+          findCategoriesForService(loaded, widget.service.id);
       if (!mounted) return;
       if (sectionCategories == null || sectionCategories.isEmpty) {
         setState(() {
@@ -119,8 +122,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       _loadCategoriesFromJson();
     } else if (oldWidget.categories != widget.categories) {
       _categories = widget.categories;
-      _selectedCategoryIndex = _selectedCategoryIndex
-          .clamp(0, _categories.length - 1);
+      _selectedCategoryIndex =
+          _selectedCategoryIndex.clamp(0, _categories.length - 1);
       _itemPageIndex = 0;
       _highlightedCategoryIndex = null;
       _highlightedItemIndex = null;
@@ -152,9 +155,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
   int get _itemPageStart => _itemPageIndex * _itemsPerPage;
 
-  int get _itemPageEnd =>
-      (_itemPageStart + _itemsPerPage)
-          .clamp(0, _activeCategory?.items.length ?? 0);
+  int get _itemPageEnd => (_itemPageStart + _itemsPerPage)
+      .clamp(0, _activeCategory?.items.length ?? 0);
 
   Future<void> _openItemModal(ServiceSectionItem item) async {
     if (_isModalOpen) return;
@@ -225,6 +227,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                   SizedBox(height: compact ? 4 : 8),
                   if (activeCat != null)
                     CafeteriaCategorySelector(
+                      key: _pillsKey,
                       categories: _categories
                           .map((category) => category.title)
                           .toList(growable: false),
@@ -244,84 +247,99 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                             ),
                           )
                         : activeCat == null
-                        ? Center(
-                            child: Text(
-                              _categoryLoadError ??
-                                  'No hay información disponible para este servicio.',
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          )
-                        : items.isEmpty
-                        ? CafeteriaCategoryView(
-                            category: activeCat,
-                            accentColor: widget.service.accentColor,
-                            compact: compact,
-                          )
-                        : GlassCard(
-                            borderRadius: 30,
-                            blurSigma: 16,
-                            tintColor: const Color(0xFF08101E),
-                            tintAlpha: 0.82,
-                            padding: EdgeInsets.all(compact ? 12 : 18),
-                            child: Column(
-                              children: [
-                                Text(
-                                  activeCat.title,
+                            ? Center(
+                                child: Text(
+                                  _categoryLoadError ??
+                                      'No hay información disponible para este servicio.',
                                   textAlign: TextAlign.center,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: compact ? 19 : 23,
-                                    fontWeight: FontWeight.w800,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                SizedBox(height: compact ? 8 : 12),
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      for (
-                                        var index = _itemPageStart;
-                                        index < _itemPageEnd;
-                                        index++
-                                      ) ...[
-                                        Expanded(
-                                          child: _HoverableSectionItemCard(
-                                            item: items[index],
-                                            accentColor:
-                                                widget.service.accentColor,
-                                            isHighlighted:
-                                                _highlightedItemIndex == index,
-                                            onTap: () =>
-                                                _openItemModal(items[index]),
-                                          ),
-                                        ),
-                                        if (index + 1 < _itemPageEnd)
-                                          SizedBox(
-                                            height: compact ? 8 : 12,
-                                          ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                if (_itemPageCount > 1) ...[
-                                  SizedBox(height: compact ? 8 : 12),
-                                  Text(
-                                    '${_itemPageIndex + 1} / $_itemPageCount',
-                                    style: TextStyle(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.9,
+                              )
+                            : items.isEmpty
+                                ? CafeteriaCategoryView(
+                                    category: activeCat,
+                                    accentColor: widget.service.accentColor,
+                                    compact: compact,
+                                  )
+                                : GlassCard(
+                                    key: _listKey,
+                                    borderRadius: 30,
+                                    blurSigma: 16,
+                                    tintColor: const Color(0xFF08101E),
+                                    tintAlpha: 0.82,
+                                    padding: EdgeInsets.all(compact ? 12 : 18),
+                                    child: AnimatedSwitcher(
+                                      duration:
+                                          const Duration(milliseconds: 220),
+                                      transitionBuilder: (child, animation) =>
+                                          FadeTransition(
+                                        opacity: animation,
+                                        child: child,
                                       ),
-                                      fontSize: compact ? 13 : 15,
-                                      fontWeight: FontWeight.w800,
+                                      child: Column(
+                                        key: ValueKey(
+                                          'section-$_selectedCategoryIndex-$_itemPageIndex',
+                                        ),
+                                        children: [
+                                          Text(
+                                            activeCat.title,
+                                            textAlign: TextAlign.center,
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: compact ? 19 : 23,
+                                              fontWeight: FontWeight.w800,
+                                            ),
+                                          ),
+                                          SizedBox(height: compact ? 8 : 12),
+                                          Expanded(
+                                            child: Column(
+                                              children: [
+                                                for (
+                                                  var index = _itemPageStart;
+                                                  index < _itemPageEnd;
+                                                  index++
+                                                ) ...[
+                                                  Expanded(
+                                                    child:
+                                                        _HoverableSectionItemCard(
+                                                      item: items[index],
+                                                      accentColor: widget
+                                                          .service.accentColor,
+                                                      isHighlighted:
+                                                          _highlightedItemIndex ==
+                                                              index,
+                                                      onTap: () => _openItemModal(
+                                                        items[index],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  if (index + 1 < _itemPageEnd)
+                                                    SizedBox(
+                                                      height: compact ? 8 : 12,
+                                                    ),
+                                                ],
+                                              ],
+                                            ),
+                                          ),
+                                          if (_itemPageCount > 1) ...[
+                                            SizedBox(height: compact ? 8 : 12),
+                                            Text(
+                                              '${_itemPageIndex + 1} / $_itemPageCount',
+                                              style: TextStyle(
+                                                color: Colors.white
+                                                    .withValues(alpha: 0.9),
+                                                fontSize: compact ? 13 : 15,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ],
-                              ],
-                            ),
-                          ),
                   ),
                   SizedBox(height: compact ? 4 : 8),
                   GestureStatusPanel(
@@ -362,11 +380,15 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     });
   }
 
+  Rect? _globalRectOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) return null;
+    final topLeft = box.localToGlobal(Offset.zero);
+    return topLeft & box.size;
+  }
+
   void _handleLeapEvent(LeapEvent event) {
-    if (!mounted ||
-        !widget.isActive ||
-        _categories.isEmpty ||
-        _isModalOpen) {
+    if (!mounted || !widget.isActive || _categories.isEmpty || _isModalOpen) {
       return;
     }
 
@@ -384,16 +406,32 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         return;
       }
 
-      final nextCat = (event.normalizedX * _categories.length)
-          .floor()
-          .clamp(0, _categories.length - 1);
-      final visibleItemCount = _itemPageEnd - _itemPageStart;
-      final nextItem = visibleItemCount == 0
-          ? null
-          : _itemPageStart +
-              (event.normalizedY * visibleItemCount)
-                  .floor()
-                  .clamp(0, visibleItemCount - 1);
+      final screenSize = MediaQuery.of(context).size;
+      final pointer = Offset(
+        event.normalizedX.clamp(0.0, 1.0) * screenSize.width,
+        event.normalizedY.clamp(0.0, 1.0) * screenSize.height,
+      );
+
+      final pillsRect = _globalRectOf(_pillsKey);
+      final listRect = _globalRectOf(_listKey);
+
+      int? nextCat;
+      int? nextItem;
+
+      if (pillsRect != null &&
+          pillsRect.inflate(8).contains(pointer) &&
+          _categories.isNotEmpty) {
+        final relX = ((pointer.dx - pillsRect.left) / pillsRect.width)
+            .clamp(0.0, 0.9999);
+        nextCat = (relX * _categories.length).floor();
+      } else if (listRect != null &&
+          listRect.contains(pointer) &&
+          _itemPageEnd > _itemPageStart) {
+        final visibleCount = _itemPageEnd - _itemPageStart;
+        final relY = ((pointer.dy - listRect.top) / listRect.height)
+            .clamp(0.0, 0.9999);
+        nextItem = _itemPageStart + (relY * visibleCount).floor();
+      }
 
       if (_highlightedCategoryIndex != nextCat ||
           _highlightedItemIndex != nextItem) {
@@ -425,10 +463,10 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         _cycleCategory(-1);
         break;
       case LeapGestureType.swipeUp:
-        widget.onPrevious?.call();
+        widget.onNext?.call();
         break;
       case LeapGestureType.swipeDown:
-        widget.onNext?.call();
+        widget.onPrevious?.call();
         break;
       case LeapGestureType.tiltUp:
         _changeItemPage(1);
@@ -436,8 +474,10 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       case LeapGestureType.tiltDown:
         _changeItemPage(-1);
         break;
-      case LeapGestureType.openHand:
       case LeapGestureType.closedFist:
+        widget.onReturnToHome();
+        break;
+      case LeapGestureType.openHand:
         break;
     }
   }
@@ -494,109 +534,115 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
         child: Material(
           color: const Color(0xB308101E),
           borderRadius: radius,
-            child: InkWell(
-              borderRadius: radius,
-              splashColor: widget.accentColor.withValues(alpha: 0.20),
-              highlightColor: widget.accentColor.withValues(alpha: 0.12),
-              onTap: widget.onTap,
-              child: Padding(
-                padding: const EdgeInsets.all(13),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 54,
-                      height: 54,
-                      decoration: BoxDecoration(
-                        color: widget.accentColor.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(15),
-                        border: Border.all(
-                          color: widget.accentColor.withValues(alpha: 0.65),
-                          width: 1.3,
-                        ),
-                      ),
-                      child: Icon(
-                        widget.item.icon,
-                        color: widget.accentColor,
-                        size: 28,
+          child: InkWell(
+            borderRadius: radius,
+            splashColor: widget.accentColor.withValues(alpha: 0.20),
+            highlightColor: widget.accentColor.withValues(alpha: 0.12),
+            onTap: widget.onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(13),
+              child: Row(
+                children: [
+                  Container(
+                    width: 54,
+                    height: 54,
+                    decoration: BoxDecoration(
+                      color: widget.accentColor.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(15),
+                      border: Border.all(
+                        color: widget.accentColor.withValues(alpha: 0.65),
+                        width: 1.3,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            widget.item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            widget.item.subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFFE2E8F0),
-                              fontSize: 12.5,
-                              height: 1.3,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            '${widget.item.schedule} · ${widget.item.location}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: widget.accentColor,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: Icon(
+                      widget.item.icon,
+                      color: widget.accentColor,
+                      size: 28,
                     ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 11,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF111C33),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: widget.accentColor.withValues(alpha: 0.75),
-                          width: 1.3,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          widget.item.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            widget.item.isTuiActivation ? Icons.credit_card_rounded : Icons.qr_code_2_rounded,
-                            size: 16,
+                        const SizedBox(height: 3),
+                        Text(
+                          widget.item.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFFE2E8F0),
+                            fontSize: 12.5,
+                            height: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          '${widget.item.schedule} · ${widget.item.location}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
                             color: widget.accentColor,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(width: 5),
-                          Text(
-                            widget.item.isTuiActivation ? 'Validar TUI' : 'Ver / QR',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF111C33),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: widget.accentColor.withValues(alpha: 0.75),
+                        width: 1.3,
                       ),
                     ),
-                  ],
-                ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          widget.item.isTuiActivation
+                              ? Icons.credit_card_rounded
+                              : Icons.qr_code_2_rounded,
+                          size: 16,
+                          color: widget.accentColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          widget.item.isTuiActivation
+                              ? 'Validar TUI'
+                              : 'Ver / QR',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -653,15 +699,3 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-

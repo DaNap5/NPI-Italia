@@ -14,6 +14,12 @@ void main() {
     await tester.pump();
   }
 
+  Future<void> pumpContent(WidgetTester tester) async {
+    for (var index = 0; index < 10; index++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
   Future<FakeLeapWebSocketService> pumpMiscellaneousPage(
     WidgetTester tester,
   ) async {
@@ -25,10 +31,7 @@ void main() {
     final leapService = FakeLeapWebSocketService();
     await tester.pumpWidget(
       MaterialApp(
-        home: MiscellaneousPage(
-          key: UniqueKey(),
-          leapService: leapService,
-        ),
+        home: MiscellaneousPage(key: UniqueKey(), leapService: leapService),
       ),
     );
     await tester.pumpAndSettle();
@@ -92,10 +95,7 @@ void main() {
     expect(find.text('Instalaciones'), findsNWidgets(2));
 
     leapService.emit(
-      const LeapHandTracking(
-        isHandDetected: true,
-        normalizedX: 0.99,
-      ),
+      const LeapHandTracking(isHandDetected: true, normalizedX: 0.99),
     );
     await tester.pump();
     leapService.emit(const LeapGestureDetected(LeapGestureType.pinch));
@@ -144,7 +144,7 @@ void main() {
     },
   );
 
-  testWidgets('Vertical navigation opens Comedor and closed fist returns home', (
+  testWidgets('Comedor keeps open-hand neutral and tilts through fixed pages', (
     tester,
   ) async {
     final leapService = await pumpMiscellaneousPage(tester);
