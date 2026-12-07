@@ -42,7 +42,8 @@ class ComedorView extends StatefulWidget {
 }
 
 class _ComedorViewState extends State<ComedorView> {
-  static const _productsPerPage = 4;
+  static const double _minCardHeight = 96.0;
+  int _productsPerPage = 3;
 
   final KioskQrServer _qrServer = KioskQrServer();
   List<ComedorMenuCategory> _categories = const [];
@@ -328,6 +329,18 @@ class _ComedorViewState extends State<ComedorView> {
     _selectCategoryByTitle(_categories[nextCategory].title);
   }
 
+  void _syncProductsPerPage(int nextPerPage) {
+    if (_productsPerPage == nextPerPage) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _productsPerPage == nextPerPage) return;
+      setState(() {
+        _productsPerPage = nextPerPage;
+        _productPageIndex = _productPageIndex.clamp(0, _productPageCount - 1);
+        _highlightedProductIndex = null;
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = serviceCatalog.firstWhere(
@@ -424,7 +437,7 @@ class _ComedorViewState extends State<ComedorView> {
                                   ),
                                   child: Column(
                                     key: ValueKey(
-                                      'comedor-$_selectedCategoryIndex-$_productPageIndex',
+                                      'comedor-$_selectedCategoryIndex-$_productPageIndex-$_productsPerPage',
                                     ),
                                     children: [
                                       Text(
@@ -438,52 +451,107 @@ class _ComedorViewState extends State<ComedorView> {
                                       ),
                                       SizedBox(height: compact ? 8 : 12),
                                       Expanded(
-                                        child: Column(
-                                          children: [
-                                            for (
-                                              var index = _productPageStart;
-                                              index < _productPageEnd;
-                                              index++
-                                            ) ...[
-                                              Expanded(
-                                                child: _HoverableProductCard(
-                                                  product:
-                                                      activeCat.products[index],
-                                                  accentColor:
-                                                      service.accentColor,
-                                                  quantityInCart:
-                                                      _quantityInCart(
-                                                    activeCat.products[index],
+                                        child: LayoutBuilder(
+                                          builder: (context, listConstraints) {
+                                            final spacing =
+                                                compact ? 8.0 : 12.0;
+                                            final adaptivePerPage =
+                                                ((listConstraints.maxHeight +
+                                                            spacing) /
+                                                        (_minCardHeight +
+                                                            spacing))
+                                                    .floor()
+                                                    .clamp(1, 6);
+
+                                            _syncProductsPerPage(
+                                              adaptivePerPage,
+                                            );
+
+                                            final pageCount =
+                                                activeCat.products.isEmpty
+                                                    ? 1
+                                                    : (activeCat.products.length /
+                                                            adaptivePerPage)
+                                                        .ceil();
+                                            final safePageIndex =
+                                                _productPageIndex.clamp(
+                                              0,
+                                              pageCount - 1,
+                                            );
+                                            final pageStart =
+                                                safePageIndex * adaptivePerPage;
+                                            final pageEnd =
+                                                (pageStart + adaptivePerPage)
+                                                    .clamp(
+                                              0,
+                                              activeCat.products.length,
+                                            );
+
+                                            return Column(
+                                              children: [
+                                                for (
+                                                  var index = pageStart;
+                                                  index < pageEnd;
+                                                  index++
+                                                ) ...[
+                                                  Expanded(
+                                                    child:
+                                                        _HoverableProductCard(
+                                                      product: activeCat
+                                                          .products[index],
+                                                      accentColor:
+                                                          service.accentColor,
+                                                      quantityInCart:
+                                                          _quantityInCart(
+                                                        activeCat
+                                                            .products[index],
+                                                      ),
+                                                      isHighlighted:
+                                                          _highlightedProductIndex ==
+                                                              index,
+                                                      onTap: () =>
+                                                          _openAddProductDialog(
+                                                        activeCat
+                                                            .products[index],
+                                                        service.accentColor,
+                                                      ),
+                                                    ),
                                                   ),
-                                                  isHighlighted:
-                                                      _highlightedProductIndex ==
-                                                          index,
-                                                  onTap: () =>
-                                                      _openAddProductDialog(
-                                                    activeCat.products[index],
-                                                    service.accentColor,
-                                                  ),
-                                                ),
-                                              ),
-                                              if (index + 1 < _productPageEnd)
-                                                SizedBox(
-                                                  height: compact ? 8 : 12,
-                                                ),
-                                            ],
-                                          ],
+                                                  if (index + 1 < pageEnd)
+                                                    SizedBox(height: spacing),
+                                                ],
+                                              ],
+                                            );
+                                          },
                                         ),
                                       ),
                                       if (_productPageCount > 1) ...[
                                         SizedBox(height: compact ? 8 : 12),
-                                        Text(
-                                          '${_productPageIndex + 1} / $_productPageCount',
-                                          style: TextStyle(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.9,
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            IconButton(
+                                              onPressed: () => _changeProductPage(-1),
+                                              icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                                              tooltip: 'Página anterior',
                                             ),
-                                            fontSize: compact ? 13 : 15,
-                                            fontWeight: FontWeight.w800,
-                                          ),
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                                              child: Text(
+                                                '${_productPageIndex + 1} / $_productPageCount',
+                                                style: TextStyle(
+                                                  color: Colors.white.withValues(alpha: 0.9),
+                                                  fontSize: compact ? 13 : 15,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                            ),
+                                            IconButton(
+                                              onPressed: () => _changeProductPage(1),
+                                              icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                                              tooltip: 'Página siguiente',
+                                            ),
+                                          ],
                                         ),
                                       ],
                                     ],
@@ -568,19 +636,15 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
           if (_quantity > 1) _quantity--;
         });
         break;
-      case LeapGestureType.pinch:
-        Navigator.of(context).pop(_quantity);
-        break;
+      case LeapGestureType.closedFist:
       case LeapGestureType.swipeRight:
         Navigator.of(context).pop();
         break;
+      case LeapGestureType.pinch:
       case LeapGestureType.swipeLeft:
       case LeapGestureType.tiltUp:
       case LeapGestureType.tiltDown:
       case LeapGestureType.openHand:
-        break;
-      case LeapGestureType.closedFist:
-        Navigator.of(context).pop();
         break;
     }
   }

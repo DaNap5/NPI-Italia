@@ -326,14 +326,31 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                           ),
                                           if (_itemPageCount > 1) ...[
                                             SizedBox(height: compact ? 8 : 12),
-                                            Text(
-                                              '${_itemPageIndex + 1} / $_itemPageCount',
-                                              style: TextStyle(
-                                                color: Colors.white
-                                                    .withValues(alpha: 0.9),
-                                                fontSize: compact ? 13 : 15,
-                                                fontWeight: FontWeight.w800,
-                                              ),
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                IconButton(
+                                                  onPressed: () => _changeItemPage(-1),
+                                                  icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                                                  tooltip: 'Página anterior',
+                                                ),
+                                                Padding(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                                  child: Text(
+                                                    '${_itemPageIndex + 1} / $_itemPageCount',
+                                                    style: TextStyle(
+                                                      color: Colors.white.withValues(alpha: 0.9),
+                                                      fontSize: compact ? 13 : 15,
+                                                      fontWeight: FontWeight.w800,
+                                                    ),
+                                                  ),
+                                                ),
+                                                IconButton(
+                                                  onPressed: () => _changeItemPage(1),
+                                                  icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                                                  tooltip: 'Página siguiente',
+                                                ),
+                                              ],
                                             ),
                                           ],
                                         ],

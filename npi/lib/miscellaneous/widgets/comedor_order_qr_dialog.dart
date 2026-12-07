@@ -79,18 +79,6 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
           _mobileConfirmed = false;
         });
         break;
-      case LeapGestureType.pinch:
-        setState(() {
-          if (!_showMobilePreview) {
-            _showMobilePreview = true;
-          } else if (!_mobileConfirmed) {
-            _mobileConfirmed = true;
-          } else {
-            widget.onOrderCompleted();
-            Navigator.of(context).maybePop();
-          }
-        });
-        break;
       case LeapGestureType.closedFist:
         Navigator.of(context).maybePop();
         break;
@@ -101,6 +89,7 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
           Navigator.of(context).maybePop();
         }
         break;
+      case LeapGestureType.pinch:
       case LeapGestureType.swipeUp:
       case LeapGestureType.swipeDown:
       case LeapGestureType.tiltUp:

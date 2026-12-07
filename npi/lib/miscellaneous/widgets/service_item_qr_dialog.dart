@@ -58,13 +58,6 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
     if (!mounted || event is! LeapGestureDetected) return;
 
     switch (event.gesture) {
-      case LeapGestureType.pinch:
-        if (widget.item.isTuiActivation && !_tuiValidated) {
-          _triggerTuiValidation();
-        } else {
-          setState(() => _showMobilePreview = !_showMobilePreview);
-        }
-        break;
       case LeapGestureType.closedFist:
         Navigator.of(context).maybePop();
         break;
@@ -75,6 +68,7 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
           Navigator.of(context).maybePop();
         }
         break;
+      case LeapGestureType.pinch:
       case LeapGestureType.swipeLeft:
       case LeapGestureType.swipeUp:
       case LeapGestureType.swipeDown:
@@ -114,357 +108,371 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
         ),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 530),
-        child: SingleChildScrollView(
+        constraints: BoxConstraints(
+          maxWidth: 530,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+        ),
+        child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Cabecera: Estado de registro/TUI + Sección
-              Row(
-                children: [
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF06291A),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: const Color(0xFF00E676),
-                          width: 1.4,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Cabecera: Estado de registro/TUI + Sección
+                      Row(
                         children: [
-                          Icon(
-                            isTuiMode
-                                ? Icons.credit_card_rounded
-                                : Icons.no_accounts_rounded,
-                            size: 15,
-                            color: const Color(0xFF00E676),
-                          ),
-                          const SizedBox(width: 5),
                           Flexible(
-                            child: Text(
-                              isTuiMode
-                                  ? (_tuiValidated
-                                      ? 'TUI ACTIVADA · ACCESO LISTO'
-                                      : 'LECTOR TUI INTEGRADO EN TÓTEM')
-                                  : 'CONSULTA SIN REGISTRO',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Color(0xFFB9F6CA),
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.4,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF06291A),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: const Color(0xFF00E676),
+                                  width: 1.4,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isTuiMode
+                                        ? Icons.credit_card_rounded
+                                        : Icons.no_accounts_rounded,
+                                    size: 15,
+                                    color: const Color(0xFF00E676),
+                                  ),
+                                  const SizedBox(width: 5),
+                                  Flexible(
+                                    child: Text(
+                                      isTuiMode
+                                          ? (_tuiValidated
+                                              ? 'TUI ACTIVADA · ACCESO LISTO'
+                                              : 'LECTOR TUI INTEGRADO EN TÓTEM')
+                                          : 'CONSULTA SIN REGISTRO',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Color(0xFFB9F6CA),
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.4,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF16233B),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.25),
+                                ),
+                              ),
+                              child: Text(
+                                '${widget.serviceTitle} · ${widget.categoryTitle}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF16233B),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.25),
-                        ),
-                      ),
-                      child: Text(
-                        '${widget.serviceTitle} · ${widget.categoryTitle}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-              // Título e icono del recurso
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      color: widget.accentColor.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: widget.accentColor.withValues(alpha: 0.70),
-                        width: 1.4,
+                      // Título e icono del recurso
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: widget.accentColor.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color:
+                                    widget.accentColor.withValues(alpha: 0.70),
+                                width: 1.4,
+                              ),
+                            ),
+                            child: Icon(
+                              widget.item.icon,
+                              color: widget.accentColor,
+                              size: 30,
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.item.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  widget.item.subtitle,
+                                  style: const TextStyle(
+                                    color: Color(0xFFE2E8F0),
+                                    fontSize: 13.5,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    child: Icon(
-                      widget.item.icon,
-                      color: widget.accentColor,
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.item.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.w800,
-                          ),
+                      const SizedBox(height: 14),
+
+                      // Módulo interactivo de lectura/validación TUI (solo en Sala de Estudio)
+                      if (isTuiMode) ...[
+                        _TuiScannerCard(
+                          validated: _tuiValidated,
+                          validationRef: _tuiValidationRef,
+                          accentColor: widget.accentColor,
+                          onSimulateScan: _triggerTuiValidation,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.item.subtitle,
-                          style: const TextStyle(
-                            color: Color(0xFFE2E8F0),
-                            fontSize: 13.5,
-                            height: 1.35,
-                          ),
-                        ),
+                        const SizedBox(height: 12),
                       ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
 
-              // Módulo interactivo de lectura/validación TUI (solo en Sala de Estudio)
-              if (isTuiMode) ...[
-                _TuiScannerCard(
-                  validated: _tuiValidated,
-                  validationRef: _tuiValidationRef,
-                  accentColor: widget.accentColor,
-                  onSimulateScan: _triggerTuiValidation,
-                ),
-                const SizedBox(height: 12),
-              ],
-
-              // Datos prácticos (Horario, Ubicación, Contacto)
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF111C33),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.16),
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    if (widget.item.schedule.isNotEmpty)
-                      _InfoDetailRow(
-                        icon: Icons.schedule_rounded,
-                        label: 'Horario',
-                        value: widget.item.schedule,
-                        accentColor: widget.accentColor,
-                      ),
-                    if (widget.item.location.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      _InfoDetailRow(
-                        icon: Icons.location_on_outlined,
-                        label: 'Ubicación',
-                        value: widget.item.location,
-                        accentColor: widget.accentColor,
-                      ),
-                    ],
-                    if (widget.item.contact.isNotEmpty) ...[
-                      const SizedBox(height: 10),
-                      _InfoDetailRow(
-                        icon: Icons.info_outline_rounded,
-                        label: 'Referencia',
-                        value: widget.item.contact,
-                        accentColor: widget.accentColor,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-
-              if (widget.item.tip.isNotEmpty) ...[
-                const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2B1D04),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: const Color(0xFFFFCA28),
-                      width: 1.4,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.lightbulb_outline_rounded,
-                        size: 17,
-                        color: Color(0xFFFFCA28),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          widget.item.tip,
-                          style: const TextStyle(
-                            color: Color(0xFFFFECB3),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-              const SizedBox(height: 14),
-
-              // QR escaneable o vista previa móvil
-              if (!_showMobilePreview)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF111C33),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: widget.accentColor.withValues(alpha: 0.65),
-                      width: 1.4,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        isTuiMode
-                            ? (_tuiValidated
-                                ? 'Escanea el QR para guardar tu pase TUI activado en el móvil'
-                                : 'También puedes escanear el QR para gestionar la TUI Virtual en tu móvil')
-                            : 'Escanea el QR para llevar esta información en tu móvil',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
+                      // Datos prácticos (Horario, Ubicación, Contacto)
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: QrImageView(
-                          data: _qrPayload,
-                          version: QrVersions.auto,
-                          size: 168,
-                          backgroundColor: Colors.white,
-                          eyeStyle: const QrEyeStyle(
-                            eyeShape: QrEyeShape.square,
-                            color: Color(0xFF08101E),
+                          color: const Color(0xFF111C33),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.16),
                           ),
-                          dataModuleStyle: const QrDataModuleStyle(
-                            dataModuleShape: QrDataModuleShape.square,
-                            color: Color(0xFF08101E),
+                        ),
+                        child: Column(
+                          children: [
+                            if (widget.item.schedule.isNotEmpty)
+                              _InfoDetailRow(
+                                icon: Icons.schedule_rounded,
+                                label: 'Horario',
+                                value: widget.item.schedule,
+                                accentColor: widget.accentColor,
+                              ),
+                            if (widget.item.location.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              _InfoDetailRow(
+                                icon: Icons.location_on_outlined,
+                                label: 'Ubicación',
+                                value: widget.item.location,
+                                accentColor: widget.accentColor,
+                              ),
+                            ],
+                            if (widget.item.contact.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              _InfoDetailRow(
+                                icon: Icons.info_outline_rounded,
+                                label: 'Referencia',
+                                value: widget.item.contact,
+                                accentColor: widget.accentColor,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+
+                      if (widget.item.tip.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 9,
                           ),
-                          semanticsLabel:
-                              'Código QR oficial para ${widget.item.title}',
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        _qrPayload,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF93C5FD),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0F1B33),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: _tuiValidated
-                          ? const Color(0xFF00E676)
-                          : widget.accentColor,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        isTuiMode && _tuiValidated
-                            ? 'Pase Digital Sala de Estudiantes ($_tuiValidationRef)'
-                            : 'Vista rápida en el móvil del estudiante',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        isTuiMode && _tuiValidated
-                            ? 'Estado: TUI Validada · Acceso habilitado en torno Sala de Estudiantes ETSIIT sin pasar por el punto físico.'
-                            : '${widget.item.title}\n${widget.item.schedule}\n${widget.item.location}',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: Color(0xFFE2E8F0),
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
-                      ),
-                      if (widget.item.url != null) ...[
-                        const SizedBox(height: 12),
-                        _DialogSolidButton(
-                          label: widget.item.actionLabel,
-                          accentColor: widget.accentColor,
-                          onPressed: () => openExternalUrl(
-                            context,
-                            Uri.parse(_qrPayload),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2B1D04),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFFFCA28),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.lightbulb_outline_rounded,
+                                size: 17,
+                                color: Color(0xFFFFCA28),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  widget.item.tip,
+                                  style: const TextStyle(
+                                    color: Color(0xFFFFECB3),
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
+                      const SizedBox(height: 14),
+
+                      // QR escaneable o vista previa móvil
+                      if (!_showMobilePreview)
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF111C33),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color:
+                                  widget.accentColor.withValues(alpha: 0.65),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                isTuiMode
+                                    ? (_tuiValidated
+                                        ? 'Escanea el QR para guardar tu pase TUI activado en el móvil'
+                                        : 'También puedes escanear el QR para gestionar la TUI Virtual en tu móvil')
+                                    : 'Escanea el QR para llevar esta información en tu móvil',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: QrImageView(
+                                  data: _qrPayload,
+                                  version: QrVersions.auto,
+                                  size: isTuiMode ? 132 : 168,
+                                  backgroundColor: Colors.white,
+                                  eyeStyle: const QrEyeStyle(
+                                    eyeShape: QrEyeShape.square,
+                                    color: Color(0xFF08101E),
+                                  ),
+                                  dataModuleStyle: const QrDataModuleStyle(
+                                    dataModuleShape: QrDataModuleShape.square,
+                                    color: Color(0xFF08101E),
+                                  ),
+                                  semanticsLabel:
+                                      'Código QR oficial para ${widget.item.title}',
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                _qrPayload,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Color(0xFF93C5FD),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0F1B33),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: _tuiValidated
+                                  ? const Color(0xFF00E676)
+                                  : widget.accentColor,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                isTuiMode && _tuiValidated
+                                    ? 'Pase Digital Sala de Estudiantes ($_tuiValidationRef)'
+                                    : 'Vista rápida en el móvil del estudiante',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                isTuiMode && _tuiValidated
+                                    ? 'Estado: TUI Validada · Acceso habilitado en torno Sala de Estudiantes ETSIIT sin pasar por el punto físico.'
+                                    : '${widget.item.title}\n${widget.item.schedule}\n${widget.item.location}',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: Color(0xFFE2E8F0),
+                                  fontSize: 13,
+                                  height: 1.4,
+                                ),
+                              ),
+                              if (widget.item.url != null) ...[
+                                const SizedBox(height: 12),
+                                _DialogSolidButton(
+                                  label: widget.item.actionLabel,
+                                  accentColor: widget.accentColor,
+                                  onPressed: () => openExternalUrl(
+                                    context,
+                                    Uri.parse(_qrPayload),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                 ),
-
+              ),
               const SizedBox(height: 14),
 
-              // Botones inferiores con resaltado discreto
+              // Botones inferiores siempre visibles
               Row(
                 children: [
                   Expanded(

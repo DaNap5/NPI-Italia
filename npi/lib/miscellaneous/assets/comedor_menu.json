@@ -40,6 +40,18 @@
             "Sésamo"
           ],
           "imageAsset": "lib/miscellaneous/assets/prod_tostada_aguacate.png"
+        },
+        {
+          "id": "tostada_vegetal",
+          "name": "Tostada Vegetal con Hummus",
+          "description": "Pan integral tostado con hummus casero, tomate cherry y brotes frescos.",
+          "price": 2.4,
+          "calories": "280 kcal",
+          "allergens": [
+            "Gluten",
+            "Sésamo"
+          ],
+          "imageAsset": "lib/miscellaneous/assets/prod_tostada_aguacate.png"
         }
       ]
     },
