@@ -122,7 +122,36 @@
           "tip": "Comprueba si el bus va hacia Cartuja o Fuentenueva/Centro antes de subir.",
           "icon": "directions_bus",
           "url": "https://www.transportesrober.com",
-          "actionLabel": "Ver QR Líneas U1/U2"
+          "actionLabel": "Ver QR Líneas U1/U2",
+          "busStops": [
+            { "line": "U1/U2", "stopName": "ETSIIT · Periodista Daniel Saucedo", "relX": 0.48, "relY": 0.60 },
+            { "line": "U1", "stopName": "Pl. de Europa", "relX": 0.67, "relY": 0.50 }
+          ],
+          "busSchedules": [
+            { "line": "U1", "destination": "Campus Cartuja", "frequency": "Cada 12 min" },
+            { "line": "U2", "destination": "Campus Fuentenueva / Centro", "frequency": "Cada 10 min" },
+            { "line": "U1/U2", "destination": "Último servicio lectivos", "frequency": "21:30" }
+          ]
+        },
+        {
+          "title": "Línea U3 (Campus Fuentenueva - PTS)",
+          "subtitle": "Conexión directa con el centro, Fuentenueva y Campus PTS.",
+          "schedule": "Lunes a viernes lectivos · Cada 10 min",
+          "location": "C/ Periodista Daniel Saucedo / Av. de Andalucía",
+          "contact": "Transportes Rober / Consorcio Granada",
+          "tip": "Ideal para desplazarte hacia Ciencias de la Salud y el PTS.",
+          "icon": "directions_bus",
+          "url": "https://www.transportesrober.com",
+          "actionLabel": "Ver QR Línea U3",
+          "busStops": [
+            { "line": "U3", "stopName": "ETSIIT · Periodista Daniel Saucedo", "relX": 0.48, "relY": 0.60 },
+            { "line": "U3", "stopName": "Av. de Andalucía · Parque Almunia", "relX": 0.56, "relY": 0.94 }
+          ],
+          "busSchedules": [
+            { "line": "U3", "destination": "Hacia Campus PTS", "frequency": "Cada 10 min" },
+            { "line": "U3", "destination": "Hacia Fuentenueva / Cartuja", "frequency": "Cada 10 min" },
+            { "line": "U3", "destination": "Último servicio lectivos", "frequency": "22:30" }
+          ]
         },
         {
           "title": "Línea 33 y Búho Nocturno N5",
@@ -133,7 +162,16 @@
           "tip": "Útil para enlazar con el centro histórico y zonas residenciales.",
           "icon": "directions_bus",
           "url": "https://www.transportesrober.com",
-          "actionLabel": "Ver QR Bus"
+          "actionLabel": "Ver QR Bus",
+          "busStops": [
+            { "line": "33", "stopName": "Av. de Andalucía · Parque Almunia", "relX": 0.56, "relY": 0.94 },
+            { "line": "N5", "stopName": "Av. de Andalucía · Bellas Artes", "relX": 0.36, "relY": 0.94 }
+          ],
+          "busSchedules": [
+            { "line": "33", "destination": "Centro / Gran Vía", "frequency": "Cada 8–10 min" },
+            { "line": "33", "destination": "Estación de Autobuses", "frequency": "Cada 8–10 min" },
+            { "line": "N5", "destination": "Nocturno (Vie/Sáb)", "frequency": "Cada 30 min" }
+          ]
         }
       ]
     },
@@ -151,7 +189,15 @@
           "tip": "Recuerda validar tu tarjeta o título antes de subir al andén.",
           "icon": "train",
           "url": "https://metropolitanogranada.es",
-          "actionLabel": "Ver QR Metro"
+          "actionLabel": "Ver QR Metro",
+          "busStops": [
+            { "line": "M1", "stopName": "Dirección Estación Villarejo (8 min a pie)", "relX": 0.85, "relY": 0.92 }
+          ],
+          "busSchedules": [
+            { "line": "M1", "destination": "Albolote / Maracena", "frequency": "Cada 7–9 min" },
+            { "line": "M1", "destination": "Centro / Armilla", "frequency": "Cada 7–9 min" },
+            { "line": "M1", "destination": "Vie/Sáb servicio nocturno", "frequency": "Hasta 02:00" }
+          ]
         }
       ]
     }

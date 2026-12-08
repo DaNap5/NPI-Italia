@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:npi/miscellaneous/widgets/transport_map_flip_card.dart';
 
 class ServiceSectionItem {
   final String title;
@@ -11,6 +12,8 @@ class ServiceSectionItem {
   final String? url;
   final String actionLabel;
   final bool isTuiActivation;
+  final List<BusStopPin> busStops;
+  final List<BusScheduleRow> busSchedules;
 
   const ServiceSectionItem({
     required this.title,
@@ -23,9 +26,35 @@ class ServiceSectionItem {
     this.url,
     this.actionLabel = 'Más información',
     this.isTuiActivation = false,
+    this.busStops = const [],
+    this.busSchedules = const [],
   });
 
   factory ServiceSectionItem.fromJson(Map<String, Object?> json) {
+    final rawStops = json['busStops'];
+    final parsedStops = <BusStopPin>[];
+    if (rawStops is List) {
+      for (final entry in rawStops) {
+        if (entry is Map) {
+          parsedStops.add(
+            BusStopPin.fromJson(Map<String, dynamic>.from(entry)),
+          );
+        }
+      }
+    }
+
+    final rawSchedules = json['busSchedules'];
+    final parsedSchedules = <BusScheduleRow>[];
+    if (rawSchedules is List) {
+      for (final entry in rawSchedules) {
+        if (entry is Map) {
+          parsedSchedules.add(
+            BusScheduleRow.fromJson(Map<String, dynamic>.from(entry)),
+          );
+        }
+      }
+    }
+
     return ServiceSectionItem(
       title: json['title'] as String? ?? '',
       subtitle: json['subtitle'] as String? ?? '',
@@ -37,6 +66,8 @@ class ServiceSectionItem {
       url: json['url'] as String?,
       actionLabel: json['actionLabel'] as String? ?? 'Más información',
       isTuiActivation: json['isTuiActivation'] as bool? ?? false,
+      busStops: List<BusStopPin>.unmodifiable(parsedStops),
+      busSchedules: List<BusScheduleRow>.unmodifiable(parsedSchedules),
     );
   }
 }

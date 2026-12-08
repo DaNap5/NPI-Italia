@@ -6,6 +6,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:npi/miscellaneous/input/leap_event.dart';
 import '../models/service_section_category.dart';
 import '../utils/open_external_url.dart';
+import 'transport_map_flip_card.dart';
 
 class ServiceItemQrDialog extends StatefulWidget {
   final String serviceTitle;
@@ -96,6 +97,8 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
   @override
   Widget build(BuildContext context) {
     final isTuiMode = widget.item.isTuiActivation;
+    final hasTransportMap = widget.item.busStops.isNotEmpty;
+    final isTransportMap = hasTransportMap && !_showMobilePreview;
 
     return Dialog(
       backgroundColor: const Color(0xFF0A1222),
@@ -109,8 +112,8 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxWidth: 530,
-          maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+          maxWidth: isTransportMap ? 920 : 530,
+          maxHeight: MediaQuery.sizeOf(context).height * 0.90,
         ),
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -155,10 +158,10 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                                   Flexible(
                                     child: Text(
                                       isTuiMode
-                                        ? (_tuiValidated
-                                            ? 'TUI ACTIVADA · ACCESO LISTO'
-                                            : 'VALIDACIÓN TUI VÍA QR (CON SESIÓN)')
-                                        : 'CONSULTA SIN REGISTRO',
+                                          ? (_tuiValidated
+                                              ? 'TUI ACTIVADA · ACCESO LISTO'
+                                              : 'VALIDACIÓN TUI VÍA QR (CON SESIÓN)')
+                                          : 'CONSULTA SIN REGISTRO',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
@@ -203,271 +206,437 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Título e icono del recurso
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: BoxDecoration(
-                              color: widget.accentColor.withValues(alpha: 0.16),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
+                      // Layout 2 colonne per Trasporti (senza scroll)
+                      if (isTransportMap)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              flex: 4,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 48,
+                                        height: 48,
+                                        decoration: BoxDecoration(
+                                          color: widget.accentColor
+                                              .withValues(alpha: 0.16),
+                                          borderRadius:
+                                              BorderRadius.circular(14),
+                                          border: Border.all(
+                                            color: widget.accentColor
+                                                .withValues(alpha: 0.70),
+                                            width: 1.4,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          widget.item.icon,
+                                          color: widget.accentColor,
+                                          size: 26,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              widget.item.title,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 17.5,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              widget.item.subtitle,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                color: Color(0xFFE2E8F0),
+                                                fontSize: 12.5,
+                                                height: 1.3,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Container(
+                                    padding: const EdgeInsets.all(12),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF111C33),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.16),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      children: [
+                                        if (widget.item.schedule.isNotEmpty)
+                                          _InfoDetailRow(
+                                            icon: Icons.schedule_rounded,
+                                            label: 'Horario',
+                                            value: widget.item.schedule,
+                                            accentColor: widget.accentColor,
+                                          ),
+                                        if (widget
+                                            .item.location.isNotEmpty) ...[
+                                          const SizedBox(height: 8),
+                                          _InfoDetailRow(
+                                            icon: Icons.location_on_outlined,
+                                            label: 'Ubicación',
+                                            value: widget.item.location,
+                                            accentColor: widget.accentColor,
+                                          ),
+                                        ],
+                                        if (widget
+                                            .item.contact.isNotEmpty) ...[
+                                          const SizedBox(height: 8),
+                                          _InfoDetailRow(
+                                            icon: Icons.info_outline_rounded,
+                                            label: 'Referencia',
+                                            value: widget.item.contact,
+                                            accentColor: widget.accentColor,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 9,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2B1D04),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: const Color(0xFFFFCA28),
+                                        width: 1.4,
+                                      ),
+                                    ),
+                                    child: const Row(
+                                      children: [
+                                        Icon(
+                                          Icons.flip_rounded,
+                                          size: 17,
+                                          color: Color(0xFFFFCA28),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'Toca el mapa para girar la tarjeta y ver los horarios',
+                                            style: TextStyle(
+                                              color: Color(0xFFFFECB3),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              flex: 6,
+                              child: TransportMapFlipCard(
+                                mapImageAsset:
+                                    'lib/miscellaneous/assets/etsiit_map.jpeg',
+                                accentColor: widget.accentColor,
+                                stops: widget.item.busStops,
+                                schedules: widget.item.busSchedules,
+                              ),
+                            ),
+                          ],
+                        )
+                      // Layout verticale per QR / TUI / Vista móvil
+                      else ...[
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
                                 color:
-                                    widget.accentColor.withValues(alpha: 0.70),
+                                    widget.accentColor.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: widget.accentColor
+                                      .withValues(alpha: 0.70),
+                                  width: 1.4,
+                                ),
+                              ),
+                              child: Icon(
+                                widget.item.icon,
+                                color: widget.accentColor,
+                                size: 30,
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.item.title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    widget.item.subtitle,
+                                    style: const TextStyle(
+                                      color: Color(0xFFE2E8F0),
+                                      fontSize: 13.5,
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+
+                        // Datos prácticos (Horario, Ubicación, Contacto)
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF111C33),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              if (widget.item.schedule.isNotEmpty)
+                                _InfoDetailRow(
+                                  icon: Icons.schedule_rounded,
+                                  label: 'Horario',
+                                  value: widget.item.schedule,
+                                  accentColor: widget.accentColor,
+                                ),
+                              if (widget.item.location.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                _InfoDetailRow(
+                                  icon: Icons.location_on_outlined,
+                                  label: 'Ubicación',
+                                  value: widget.item.location,
+                                  accentColor: widget.accentColor,
+                                ),
+                              ],
+                              if (widget.item.contact.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                _InfoDetailRow(
+                                  icon: Icons.info_outline_rounded,
+                                  label: 'Referencia',
+                                  value: widget.item.contact,
+                                  accentColor: widget.accentColor,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+
+                        if (widget.item.tip.isNotEmpty) ...[
+                          const SizedBox(height: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 9,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2B1D04),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFFFFCA28),
                                 width: 1.4,
                               ),
                             ),
-                            child: Icon(
-                              widget.item.icon,
-                              color: widget.accentColor,
-                              size: 30,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
                               children: [
-                                Text(
-                                  widget.item.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 19,
-                                    fontWeight: FontWeight.w800,
-                                  ),
+                                const Icon(
+                                  Icons.lightbulb_outline_rounded,
+                                  size: 17,
+                                  color: Color(0xFFFFCA28),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  widget.item.subtitle,
-                                  style: const TextStyle(
-                                    color: Color(0xFFE2E8F0),
-                                    fontSize: 13.5,
-                                    height: 1.35,
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    widget.item.tip,
+                                    style: const TextStyle(
+                                      color: Color(0xFFFFECB3),
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 14),
+                        const SizedBox(height: 14),
 
-                      // Datos prácticos (Horario, Ubicación, Contacto)
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF111C33),
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.16),
-                          ),
-                        ),
-                        child: Column(
-                          children: [
-                            if (widget.item.schedule.isNotEmpty)
-                              _InfoDetailRow(
-                                icon: Icons.schedule_rounded,
-                                label: 'Horario',
-                                value: widget.item.schedule,
-                                accentColor: widget.accentColor,
+                        // QR escaneable o vista previa móvil
+                        if (!_showMobilePreview)
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF111C33),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: _tuiValidated
+                                    ? const Color(0xFF00E676)
+                                    : widget.accentColor
+                                        .withValues(alpha: 0.65),
+                                width: 1.4,
                               ),
-                            if (widget.item.location.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              _InfoDetailRow(
-                                icon: Icons.location_on_outlined,
-                                label: 'Ubicación',
-                                value: widget.item.location,
-                                accentColor: widget.accentColor,
-                              ),
-                            ],
-                            if (widget.item.contact.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              _InfoDetailRow(
-                                icon: Icons.info_outline_rounded,
-                                label: 'Referencia',
-                                value: widget.item.contact,
-                                accentColor: widget.accentColor,
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-
-                      if (widget.item.tip.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 9,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2B1D04),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFFFCA28),
-                              width: 1.4,
                             ),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.lightbulb_outline_rounded,
-                                size: 17,
-                                color: Color(0xFFFFCA28),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  widget.item.tip,
+                            child: Column(
+                              children: [
+                                Text(
+                                  isTuiMode
+                                      ? (_tuiValidated
+                                          ? 'TUI validada · Escanea el QR para abrir tu pase activo en el móvil'
+                                          : 'Escanea el QR con tu móvil (con sesión UGR iniciada) para validar tu TUI')
+                                      : 'Escanea el QR para llevar esta información en tu móvil',
+                                  textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    color: Color(0xFFFFECB3),
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 14),
-
-                      // QR escaneable o vista previa móvil
-                      if (!_showMobilePreview)
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF111C33),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: _tuiValidated
-                                  ? const Color(0xFF00E676)
-                                  : widget.accentColor.withValues(alpha: 0.65),
-                              width: 1.4,
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                isTuiMode
-                                    ? (_tuiValidated
-                                        ? 'TUI validada · Escanea el QR para abrir tu pase activo en el móvil'
-                                        : 'Escanea el QR con tu móvil (con sesión UGR iniciada) para validar tu TUI')
-                                    : 'Escanea el QR para llevar esta información en tu móvil',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
-                                child: QrImageView(
-                                  data: _qrPayload,
-                                  version: QrVersions.auto,
-                                  size: 168,
-                                  backgroundColor: Colors.white,
-                                  eyeStyle: const QrEyeStyle(
-                                    eyeShape: QrEyeShape.square,
-                                    color: Color(0xFF08101E),
-                                  ),
-                                  dataModuleStyle: const QrDataModuleStyle(
-                                    dataModuleShape: QrDataModuleShape.square,
-                                    color: Color(0xFF08101E),
-                                  ),
-                                  semanticsLabel: 'Código QR oficial para ${widget.item.title}',
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                _qrPayload,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF93C5FD),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: _tuiValidated
-                                ? const Color(0xFF06291A)
-                                : const Color(0xFF0F1B33),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: _tuiValidated
-                                  ? const Color(0xFF00E676)
-                                  : widget.accentColor,
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Text(
-                                isTuiMode
-                                    ? (_tuiValidated
-                                        ? 'TUI validada · Ref. $_tuiValidationRef'
-                                        : 'Móvil del estudiante (sesión UGR iniciada)')
-                                    : 'Vista rápida en el móvil del estudiante',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                isTuiMode
-                                    ? (_tuiValidated
-                                        ? 'Acceso habilitado en la Sala de Estudiantes ETSIIT. Tu TUI ya está validada desde tu móvil.'
-                                        : 'Al escanear el QR con tu cuenta UGR iniciada, puedes validar tu TUI directamente desde el móvil sin acercarla al tótem.')
-                                    : '${widget.item.title}\n${widget.item.schedule}\n${widget.item.location}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: Color(0xFFE2E8F0),
-                                  fontSize: 13,
-                                  height: 1.4,
-                                ),
-                              ),
-                              if (isTuiMode && !_tuiValidated) ...[
                                 const SizedBox(height: 12),
-                                _DialogSolidButton(
-                                  label: 'Validar TUI desde el móvil',
-                                  accentColor: widget.accentColor,
-                                  onPressed: _triggerTuiValidation,
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: QrImageView(
+                                    data: _qrPayload,
+                                    version: QrVersions.auto,
+                                    size: 168,
+                                    backgroundColor: Colors.white,
+                                    eyeStyle: const QrEyeStyle(
+                                      eyeShape: QrEyeShape.square,
+                                      color: Color(0xFF08101E),
+                                    ),
+                                    dataModuleStyle: const QrDataModuleStyle(
+                                      dataModuleShape: QrDataModuleShape.square,
+                                      color: Color(0xFF08101E),
+                                    ),
+                                    semanticsLabel:
+                                        'Código QR oficial para ${widget.item.title}',
+                                  ),
                                 ),
-                              ] else if (widget.item.url != null) ...[
-                                const SizedBox(height: 12),
-                                _DialogSolidButton(
-                                  label: widget.item.actionLabel,
-                                  accentColor: widget.accentColor,
-                                  onPressed: () => openExternalUrl(
-                                    context,
-                                    Uri.parse(_qrPayload),
+                                const SizedBox(height: 10),
+                                Text(
+                                  _qrPayload,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF93C5FD),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ],
-                            ],
+                            ),
+                          )
+                        else
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: _tuiValidated
+                                  ? const Color(0xFF06291A)
+                                  : const Color(0xFF0F1B33),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: _tuiValidated
+                                    ? const Color(0xFF00E676)
+                                    : widget.accentColor,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Text(
+                                  isTuiMode
+                                      ? (_tuiValidated
+                                          ? 'TUI validada · Ref. $_tuiValidationRef'
+                                          : 'Móvil del estudiante (sesión UGR iniciada)')
+                                      : 'Vista rápida en el móvil del estudiante',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  isTuiMode
+                                      ? (_tuiValidated
+                                          ? 'Acceso habilitado en la Sala de Estudiantes ETSIIT. Tu TUI ya está validada desde tu móvil.'
+                                          : 'Al escanear el QR con tu cuenta UGR iniciada, puedes validar tu TUI directamente desde el móvil sin acercarla al tótem.')
+                                      : '${widget.item.title}\n${widget.item.schedule}\n${widget.item.location}',
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(
+                                    color: Color(0xFFE2E8F0),
+                                    fontSize: 13,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                if (isTuiMode && !_tuiValidated) ...[
+                                  const SizedBox(height: 12),
+                                  _DialogSolidButton(
+                                    label: 'Validar TUI desde el móvil',
+                                    accentColor: widget.accentColor,
+                                    onPressed: _triggerTuiValidation,
+                                  ),
+                                ] else if (widget.item.url != null) ...[
+                                  const SizedBox(height: 12),
+                                  _DialogSolidButton(
+                                    label: widget.item.actionLabel,
+                                    accentColor: widget.accentColor,
+                                    onPressed: () => openExternalUrl(
+                                      context,
+                                      Uri.parse(_qrPayload),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
-                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -480,10 +649,12 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                   Expanded(
                     child: _DialogOutlineButton(
                       icon: _showMobilePreview
-                          ? Icons.qr_code_2_rounded
+                          ? (hasTransportMap
+                              ? Icons.map_rounded
+                              : Icons.qr_code_2_rounded)
                           : Icons.smartphone_rounded,
                       label: _showMobilePreview
-                          ? 'Ver código QR'
+                          ? (hasTransportMap ? 'Ver mapa' : 'Ver código QR')
                           : 'Simular móvil',
                       onPressed: () => setState(() {
                         _showMobilePreview = !_showMobilePreview;

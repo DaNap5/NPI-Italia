@@ -50,7 +50,20 @@ class ServiceSectionView extends StatefulWidget {
 }
 
 class _ServiceSectionViewState extends State<ServiceSectionView> {
-  static const _itemsPerPage = 2;
+  static const double _minItemHeight = 104.0;
+  int _itemsPerPage = 3;
+
+  void _syncItemsPerPage(int nextPerPage) {
+    if (_itemsPerPage == nextPerPage) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _itemsPerPage == nextPerPage) return;
+      setState(() {
+        _itemsPerPage = nextPerPage;
+        _itemPageIndex = _itemPageIndex.clamp(0, _itemPageCount - 1);
+        _highlightedItemIndex = null;
+      });
+    });
+  }
 
   late List<ServiceSectionCategory> _categories;
   int _selectedCategoryIndex = 0;
@@ -281,7 +294,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                       ),
                                       child: Column(
                                         key: ValueKey(
-                                          'section-$_selectedCategoryIndex-$_itemPageIndex',
+                                          'section-$_selectedCategoryIndex-$_itemPageIndex-$_itemsPerPage',
                                         ),
                                         children: [
                                           Text(
@@ -295,59 +308,115 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                           ),
                                           SizedBox(height: compact ? 8 : 12),
                                           Expanded(
-                                            child: Column(
-                                              children: [
-                                                for (
-                                                  var index = _itemPageStart;
-                                                  index < _itemPageEnd;
-                                                  index++
-                                                ) ...[
-                                                  Expanded(
-                                                    child:
-                                                        _HoverableSectionItemCard(
-                                                      item: items[index],
-                                                      accentColor: widget
-                                                          .service.accentColor,
-                                                      isHighlighted:
-                                                          _highlightedItemIndex ==
-                                                              index,
-                                                      onTap: () => _openItemModal(
-                                                        items[index],
+                                            child: LayoutBuilder(
+                                              builder:
+                                                  (context, listConstraints) {
+                                                final spacing =
+                                                    compact ? 8.0 : 12.0;
+                                                final adaptivePerPage =
+                                                    ((listConstraints.maxHeight +
+                                                                spacing) /
+                                                            (_minItemHeight +
+                                                                spacing))
+                                                        .floor()
+                                                        .clamp(1, 6);
+
+                                                _syncItemsPerPage(
+                                                  adaptivePerPage,
+                                                );
+
+                                                final pageCount = items.isEmpty
+                                                    ? 1
+                                                    : (items.length /
+                                                            adaptivePerPage)
+                                                        .ceil();
+                                                final safePageIndex =
+                                                    _itemPageIndex.clamp(
+                                                  0,
+                                                  pageCount - 1,
+                                                );
+                                                final pageStart =
+                                                    safePageIndex *
+                                                        adaptivePerPage;
+                                                final pageEnd =
+                                                    (pageStart +
+                                                            adaptivePerPage)
+                                                        .clamp(0, items.length);
+
+                                                return Column(
+                                                  children: [
+                                                    for (
+                                                      var index = pageStart;
+                                                      index < pageEnd;
+                                                      index++
+                                                    ) ...[
+                                                      Expanded(
+                                                        child:
+                                                            _HoverableSectionItemCard(
+                                                          item: items[index],
+                                                          accentColor: widget
+                                                              .service
+                                                              .accentColor,
+                                                          isHighlighted:
+                                                              _highlightedItemIndex ==
+                                                                  index,
+                                                          onTap: () =>
+                                                              _openItemModal(
+                                                            items[index],
+                                                          ),
+                                                        ),
                                                       ),
-                                                    ),
-                                                  ),
-                                                  if (index + 1 < _itemPageEnd)
-                                                    SizedBox(
-                                                      height: compact ? 8 : 12,
-                                                    ),
-                                                ],
-                                              ],
+                                                      if (index + 1 < pageEnd)
+                                                        SizedBox(
+                                                          height: spacing,
+                                                        ),
+                                                    ],
+                                                  ],
+                                                );
+                                              },
                                             ),
                                           ),
                                           if (_itemPageCount > 1) ...[
                                             SizedBox(height: compact ? 8 : 12),
                                             Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 IconButton(
-                                                  onPressed: () => _changeItemPage(-1),
-                                                  icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                                                  onPressed: () =>
+                                                      _changeItemPage(-1),
+                                                  icon: const Icon(
+                                                    Icons.chevron_left_rounded,
+                                                    color: Colors.white,
+                                                  ),
                                                   tooltip: 'Página anterior',
                                                 ),
                                                 Padding(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                  ),
                                                   child: Text(
                                                     '${_itemPageIndex + 1} / $_itemPageCount',
                                                     style: TextStyle(
-                                                      color: Colors.white.withValues(alpha: 0.9),
-                                                      fontSize: compact ? 13 : 15,
-                                                      fontWeight: FontWeight.w800,
+                                                      color: Colors.white
+                                                          .withValues(
+                                                        alpha: 0.9,
+                                                      ),
+                                                      fontSize:
+                                                          compact ? 13 : 15,
+                                                      fontWeight:
+                                                          FontWeight.w800,
                                                     ),
                                                   ),
                                                 ),
                                                 IconButton(
-                                                  onPressed: () => _changeItemPage(1),
-                                                  icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                                                  onPressed: () =>
+                                                      _changeItemPage(1),
+                                                  icon: const Icon(
+                                                    Icons.chevron_right_rounded,
+                                                    color: Colors.white,
+                                                  ),
                                                   tooltip: 'Página siguiente',
                                                 ),
                                               ],
@@ -638,7 +707,9 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                         Icon(
                           widget.item.isTuiActivation
                               ? Icons.credit_card_rounded
-                              : Icons.qr_code_2_rounded,
+                              : widget.item.busStops.isNotEmpty
+                                  ? Icons.map_rounded
+                                  : Icons.qr_code_2_rounded,
                           size: 16,
                           color: widget.accentColor,
                         ),
@@ -646,7 +717,9 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                         Text(
                           widget.item.isTuiActivation
                               ? 'Validar TUI'
-                              : 'Ver / QR',
+                              : widget.item.busStops.isNotEmpty
+                                  ? 'Ver mapa'
+                                  : 'Ver / QR',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
