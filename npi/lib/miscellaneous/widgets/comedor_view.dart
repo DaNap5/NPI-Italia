@@ -55,6 +55,8 @@ class _ComedorViewState extends State<ComedorView> {
   final GlobalKey _listKey = GlobalKey();
   int? _highlightedCategoryIndex;
   int? _highlightedProductIndex;
+  final GlobalKey _checkoutKey = GlobalKey();
+  bool _isCheckoutHighlighted = false;
   bool _isModalOpen = false;
   StreamSubscription<LeapEvent>? _leapSubscription;
 
@@ -234,10 +236,12 @@ class _ComedorViewState extends State<ComedorView> {
     if (event is LeapHandTracking) {
       if (!event.isHandDetected) {
         if (_highlightedCategoryIndex != null ||
-            _highlightedProductIndex != null) {
+            _highlightedProductIndex != null ||
+            _isCheckoutHighlighted) {
           setState(() {
             _highlightedCategoryIndex = null;
             _highlightedProductIndex = null;
+            _isCheckoutHighlighted = false;
           });
         }
         return;
@@ -251,9 +255,12 @@ class _ComedorViewState extends State<ComedorView> {
 
       final pillsRect = _globalRectOf(_pillsKey);
       final listRect = _globalRectOf(_listKey);
+      final checkoutRect =
+          _cartItems.isNotEmpty ? _globalRectOf(_checkoutKey) : null;
 
       int? nextCat;
       int? nextProd;
+      bool nextCheckout = false;
 
       if (pillsRect != null &&
           pillsRect.inflate(8).contains(pointer) &&
@@ -268,13 +275,17 @@ class _ComedorViewState extends State<ComedorView> {
         final relY = ((pointer.dy - listRect.top) / listRect.height)
             .clamp(0.0, 0.9999);
         nextProd = _productPageStart + (relY * visibleCount).floor();
+      } else if (checkoutRect != null && checkoutRect.contains(pointer)) {
+        nextCheckout = true;
       }
 
       if (_highlightedCategoryIndex != nextCat ||
-          _highlightedProductIndex != nextProd) {
+          _highlightedProductIndex != nextProd ||
+          _isCheckoutHighlighted != nextCheckout) {
         setState(() {
           _highlightedCategoryIndex = nextCat;
           _highlightedProductIndex = nextProd;
+          _isCheckoutHighlighted = nextCheckout;
         });
       }
       return;
@@ -287,14 +298,16 @@ class _ComedorViewState extends State<ComedorView> {
     switch (event.gesture) {
       case LeapGestureType.pinch:
         final hoveredCat = _highlightedCategoryIndex;
-        if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
-          _selectCategoryByTitle(_categories[hoveredCat].title);
+        if (hoveredCat != null) {
+          if (hoveredCat != _selectedCategoryIndex) {
+            _selectCategoryByTitle(_categories[hoveredCat].title);
+          }
         } else if (_highlightedProductIndex != null && products.isNotEmpty) {
           _openAddProductDialog(
             products[_highlightedProductIndex!.clamp(0, products.length - 1)],
             service.accentColor,
           );
-        } else if (_cartItems.isNotEmpty) {
+        } else if (_isCheckoutHighlighted && _cartItems.isNotEmpty) {
           _openFinalOrderQrDialog(service.accentColor);
         }
         break;
@@ -305,10 +318,14 @@ class _ComedorViewState extends State<ComedorView> {
         _cycleCategory(-1);
         break;
       case LeapGestureType.swipeUp:
-        widget.onNext?.call();
+        if (widget.onNext != null) {
+          _confirmExitIfCartNotEmpty(widget.onNext!);
+        }
         break;
       case LeapGestureType.swipeDown:
-        widget.onPrevious?.call();
+        if (widget.onPrevious != null) {
+          _confirmExitIfCartNotEmpty(widget.onPrevious!);
+        }
         break;
       case LeapGestureType.tiltUp:
         _changeProductPage(1);
@@ -341,6 +358,89 @@ class _ComedorViewState extends State<ComedorView> {
     });
   }
 
+  Future<void> _confirmExitIfCartNotEmpty(VoidCallback onConfirmExit) async {
+    if (_cartItems.isEmpty) {
+      onConfirmExit();
+      return;
+    }
+    if (_isModalOpen) return;
+    _isModalOpen = true;
+
+    try {
+      final shouldLeave = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: const Color(0xFF0A1222),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: Color(0xFFFFCA28), width: 1.6),
+          ),
+          title: const Row(
+            children: [
+              Icon(
+                Icons.warning_amber_rounded,
+                color: Color(0xFFFFCA28),
+                size: 26,
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '¿Salir del Comedor?',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: const Text(
+            'Tienes productos en tu pedido. Si cambias de sección ahora, se perderá todo el carrito.',
+            style: TextStyle(
+              color: Color(0xFFE2E8F0),
+              fontSize: 14,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text(
+                'Seguir pidiendo',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFFFCA28),
+                foregroundColor: const Color(0xFF08101E),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text(
+                'Salir y vaciar',
+                style: TextStyle(fontWeight: FontWeight.w900),
+              ),
+            ),
+          ],
+        ),
+      );
+
+      if (shouldLeave == true && mounted) {
+        setState(() => _cartItems.clear());
+        onConfirmExit();
+      }
+    } finally {
+      _isModalOpen = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = serviceCatalog.firstWhere(
@@ -371,7 +471,10 @@ class _ComedorViewState extends State<ComedorView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _BackToServicesButton(onPressed: widget.onReturnToHome),
+                      _BackToServicesButton(
+                        onPressed: () =>
+                            _confirmExitIfCartNotEmpty(widget.onReturnToHome),
+                      ),
                       const LiveClockBadge(),
                     ],
                   ),
@@ -562,6 +665,7 @@ class _ComedorViewState extends State<ComedorView> {
                   if (_cartItems.isNotEmpty) ...[
                     SizedBox(height: compact ? 6 : 8),
                     _BottomOrderCheckoutBar(
+                      key: _checkoutKey,
                       itemCount: _cartTotalCount,
                       formattedTotal: _formattedCartTotal,
                       accentColor: service.accentColor,
@@ -573,7 +677,8 @@ class _ComedorViewState extends State<ComedorView> {
                   GestureStatusPanel(
                     snapshot: widget.gestureSnapshot,
                     showPreview: false,
-                    onMockReturnGesture: widget.onMockReturnGesture,
+                    onMockReturnGesture: () =>
+                        _confirmExitIfCartNotEmpty(widget.onMockReturnGesture),
                     returnGestureLabel: 'Simular gesto para volver',
                     returnGestureTooltip:
                         'Simular gesto Leap Motion para volver a servicios',
@@ -849,6 +954,7 @@ class _BottomOrderCheckoutBar extends StatefulWidget {
   final VoidCallback onCheckoutPressed;
 
   const _BottomOrderCheckoutBar({
+    super.key,
     required this.itemCount,
     required this.formattedTotal,
     required this.accentColor,
