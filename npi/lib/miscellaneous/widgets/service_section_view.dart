@@ -26,8 +26,6 @@ class ServiceSectionView extends StatefulWidget {
   final VoidCallback? onNext;
   final VoidCallback onReturnToHome;
   final VoidCallback onMockReturnGesture;
-  final String returnGestureLabel;
-  final String returnGestureTooltip;
 
   const ServiceSectionView({
     super.key,
@@ -40,9 +38,6 @@ class ServiceSectionView extends StatefulWidget {
     this.onNext,
     required this.onReturnToHome,
     required this.onMockReturnGesture,
-    this.returnGestureLabel = 'Simular regreso al inicio',
-    this.returnGestureTooltip =
-        'Simular gesto Leap Motion para volver a servicios',
   });
 
   @override
@@ -212,7 +207,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                 horizontalPadding,
                 compact ? 4 : 12,
                 horizontalPadding,
-                compact ? 6 : 12,
+                compact ? 16 : 28,
               ),
               child: Column(
                 children: [
@@ -394,8 +389,8 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                                 Padding(
                                                   padding:
                                                       const EdgeInsets.symmetric(
-                                                    horizontal: 12,
-                                                  ),
+                                                        horizontal: 12,
+                                                      ),
                                                   child: Text(
                                                     '${_itemPageIndex + 1} / $_itemPageCount',
                                                     style: TextStyle(
@@ -426,14 +421,6 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                       ),
                                     ),
                                   ),
-                  ),
-                  SizedBox(height: compact ? 4 : 8),
-                  GestureStatusPanel(
-                    snapshot: widget.gestureSnapshot,
-                    showPreview: false,
-                    onMockReturnGesture: widget.onMockReturnGesture,
-                    returnGestureLabel: widget.returnGestureLabel,
-                    returnGestureTooltip: widget.returnGestureTooltip,
                   ),
                 ],
               ),

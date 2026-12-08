@@ -464,7 +464,7 @@ class _ComedorViewState extends State<ComedorView> {
                 horizontalPadding,
                 compact ? 4 : 10,
                 horizontalPadding,
-                compact ? 6 : 10,
+                compact ? 16 : 28,
               ),
               child: Column(
                 children: [
@@ -673,16 +673,6 @@ class _ComedorViewState extends State<ComedorView> {
                           _openFinalOrderQrDialog(service.accentColor),
                     ),
                   ],
-                  SizedBox(height: compact ? 4 : 6),
-                  GestureStatusPanel(
-                    snapshot: widget.gestureSnapshot,
-                    showPreview: false,
-                    onMockReturnGesture: () =>
-                        _confirmExitIfCartNotEmpty(widget.onMockReturnGesture),
-                    returnGestureLabel: 'Simular gesto para volver',
-                    returnGestureTooltip:
-                        'Simular gesto Leap Motion para volver a servicios',
-                  ),
                 ],
               ),
             );

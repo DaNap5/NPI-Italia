@@ -110,67 +110,80 @@
   "transporte": [
     {
       "title": "Bus Urbano",
-      "description": "Líneas urbanas con parada directa junto a la entrada principal de la ETSIIT.",
+      "description": "Líneas urbanas con parada junto a la ETSIIT, Edificio Auxiliar y Av. de Andalucía.",
       "icon": "directions_bus",
       "items": [
         {
-          "title": "Líneas Universitarias U1 y U2",
-          "subtitle": "Conexión directa del Campus Aynadamar (ETSIIT) con Cartuja, Fuentenueva y Centro.",
-          "schedule": "Lunes a viernes lectivos · Cada 10–15 min",
-          "location": "C/ Periodista Daniel Saucedo Aranda (junto a ETSIIT)",
-          "contact": "Transportes Rober / Consorcio Granada",
-          "tip": "Comprueba si el bus va hacia Cartuja o Fuentenueva/Centro antes de subir.",
+          "title": "Línea 9 (Los Rebites)",
+          "subtitle": "Conexión directa desde la entrada de la ETSIIT y el Edificio Auxiliar hacia Los Rebites.",
+          "schedule": "Diario · Cada 10–15 min",
+          "location": "ETSIIT / Edificio Auxiliar",
+          "contact": "Transportes Rober",
+          "tip": "Tienes dos paradas disponibles justo al lado de la escuela.",
           "icon": "directions_bus",
           "url": "https://www.transportesrober.com",
-          "actionLabel": "Ver QR Líneas U1/U2",
+          "actionLabel": "Ver línea 9",
           "busStops": [
-            { "line": "U1/U2", "stopName": "ETSIIT · Periodista Daniel Saucedo", "relX": 0.48, "relY": 0.60 },
-            { "line": "U1", "stopName": "Pl. de Europa", "relX": 0.67, "relY": 0.50 }
+            { "line": "9", "stopName": "ETSIIT", "relX": 0.48, "relY": 0.48 },
+            { "line": "9", "stopName": "Edificio Auxiliar", "relX": 0.17, "relY": 0.78 }
           ],
           "busSchedules": [
-            { "line": "U1", "destination": "Campus Cartuja", "frequency": "Cada 12 min" },
-            { "line": "U2", "destination": "Campus Fuentenueva / Centro", "frequency": "Cada 10 min" },
-            { "line": "U1/U2", "destination": "Último servicio lectivos", "frequency": "21:30" }
+            { "line": "9", "destination": "Hacia Los Rebites", "frequency": "Cada 10–15 min" },
+            { "line": "9", "destination": "Hacia Chana", "frequency": "Cada 10–15 min" }
           ]
         },
         {
-          "title": "Línea U3 (Campus Fuentenueva - PTS)",
-          "subtitle": "Conexión directa con el centro, Fuentenueva y Campus PTS.",
-          "schedule": "Lunes a viernes lectivos · Cada 10 min",
-          "location": "C/ Periodista Daniel Saucedo / Av. de Andalucía",
-          "contact": "Transportes Rober / Consorcio Granada",
-          "tip": "Ideal para desplazarte hacia Ciencias de la Salud y el PTS.",
+          "title": "Línea U1 (Campus Cartuja)",
+          "subtitle": "Línea universitaria que conecta Campus Aynadamar (ETSIIT) con Campus Cartuja.",
+          "schedule": "Lunes a viernes lectivos · Cada 12–15 min",
+          "location": "Parque Almunia / Av. de Andalucía",
+          "contact": "Transportes Rober",
+          "tip": "Servicio activo durante el periodo lectivo universitario.",
           "icon": "directions_bus",
           "url": "https://www.transportesrober.com",
-          "actionLabel": "Ver QR Línea U3",
+          "actionLabel": "Ver línea U1",
           "busStops": [
-            { "line": "U3", "stopName": "ETSIIT · Periodista Daniel Saucedo", "relX": 0.48, "relY": 0.60 },
-            { "line": "U3", "stopName": "Av. de Andalucía · Parque Almunia", "relX": 0.56, "relY": 0.94 }
+            { "line": "U1", "stopName": "Parque Almunia", "relX": 0.64, "relY": 0.90 }
           ],
           "busSchedules": [
-            { "line": "U3", "destination": "Hacia Campus PTS", "frequency": "Cada 10 min" },
-            { "line": "U3", "destination": "Hacia Fuentenueva / Cartuja", "frequency": "Cada 10 min" },
-            { "line": "U3", "destination": "Último servicio lectivos", "frequency": "22:30" }
+            { "line": "U1", "destination": "Hacia Campus Cartuja", "frequency": "Cada 12–15 min" },
+            { "line": "U1", "destination": "Último servicio lectivos", "frequency": "21:30" }
           ]
         },
         {
-          "title": "Línea 33 y Búho Nocturno N5",
-          "subtitle": "Enlace directo con Gran Vía, Estación de Autobuses y servicio nocturno de fin de semana.",
-          "schedule": "Diario 07:00–23:00 · N5 viernes y sábados",
-          "location": "Avda. Andalucía / Parada Periodista Saucedo",
-          "contact": "Transportes Rober / Consorcio Granada",
-          "tip": "Útil para enlazar con el centro histórico y zonas residenciales.",
+          "title": "Línea 4 (Chana - Centro - Zaidín)",
+          "subtitle": "Enlace directo de alta frecuencia desde Av. de Andalucía hacia el Centro y Zaidín.",
+          "schedule": "Diario · Cada 6–8 min",
+          "location": "Av. de Andalucía (junto a Parque Almunia)",
+          "contact": "Transportes Rober",
+          "tip": "Es una de las líneas más frecuentes para bajar a Gran Vía y al Centro.",
           "icon": "directions_bus",
           "url": "https://www.transportesrober.com",
-          "actionLabel": "Ver QR Bus",
+          "actionLabel": "Ver línea 4",
           "busStops": [
-            { "line": "33", "stopName": "Av. de Andalucía · Parque Almunia", "relX": 0.56, "relY": 0.94 },
-            { "line": "N5", "stopName": "Av. de Andalucía · Bellas Artes", "relX": 0.36, "relY": 0.94 }
+            { "line": "4", "stopName": "Av. de Andalucía · Parque Almunia", "relX": 0.635, "relY": 0.965 }
           ],
           "busSchedules": [
-            { "line": "33", "destination": "Centro / Gran Vía", "frequency": "Cada 8–10 min" },
-            { "line": "33", "destination": "Estación de Autobuses", "frequency": "Cada 8–10 min" },
-            { "line": "N5", "destination": "Nocturno (Vie/Sáb)", "frequency": "Cada 30 min" }
+            { "line": "4", "destination": "Hacia Centro / Zaidín", "frequency": "Cada 6–8 min" },
+            { "line": "4", "destination": "Hacia Chana", "frequency": "Cada 6–8 min" }
+          ]
+        },
+        {
+          "title": "Línea N3 (Triunfo)",
+          "subtitle": "Conexión directa desde la zona norte de la ETSIIT hacia Triunfo.",
+          "schedule": "Diario · Cada 12–15 min",
+          "location": "Rotonda Norte ETSIIT",
+          "contact": "Transportes Rober",
+          "tip": "A 3 minutos a pie saliendo por la parte trasera de la ETSIIT.",
+          "icon": "directions_bus",
+          "url": "https://www.transportesrober.com",
+          "actionLabel": "Ver línea N3",
+          "busStops": [
+            { "line": "N3", "stopName": "Rotonda Norte ETSIIT", "relX": 0.54, "relY": 0.34 }
+          ],
+          "busSchedules": [
+            { "line": "N3", "destination": "Hacia Triunfo", "frequency": "Cada 12–15 min" },
+            { "line": "N3", "destination": "Hacia Cerrillo de Maracena", "frequency": "Cada 12–15 min" }
           ]
         }
       ]
@@ -181,17 +194,17 @@
       "icon": "train",
       "items": [
         {
-          "title": "Línea 1 · Paradas Villarejo y Universidad",
-          "subtitle": "Acceso a pie en 8–10 minutos desde la ETSIIT con frecuencia de paso de 7–9 minutos.",
+          "title": "Línea 1 · Parada Cerrillo de Maracena",
+          "subtitle": "Parada de metro más cercana a la ETSIIT (8–10 min a pie por Av. de Maracena).",
           "schedule": "Lunes a jueves 06:30–23:00 · Vie/Sáb hasta 02:00",
-          "location": "Estación Villarejo / Campus Fuentenueva",
+          "location": "Av. de Maracena (Cerrillo de Maracena)",
           "contact": "Metro de Granada",
           "tip": "Recuerda validar tu tarjeta o título antes de subir al andén.",
           "icon": "train",
           "url": "https://metropolitanogranada.es",
-          "actionLabel": "Ver QR Metro",
+          "actionLabel": "Ver Metro",
           "busStops": [
-            { "line": "M1", "stopName": "Dirección Estación Villarejo (8 min a pie)", "relX": 0.85, "relY": 0.92 }
+            { "line": "M1", "stopName": "Cerrillo de Maracena", "relX": 0.325, "relY": 0.04 }
           ],
           "busSchedules": [
             { "line": "M1", "destination": "Albolote / Maracena", "frequency": "Cada 7–9 min" },
