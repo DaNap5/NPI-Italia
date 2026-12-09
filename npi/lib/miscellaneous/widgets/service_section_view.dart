@@ -10,7 +10,6 @@ import '../models/service_section_category.dart';
 import 'cafeteria_category_selector.dart';
 import 'cafeteria_category_view.dart';
 import 'comedor_background.dart';
-import 'gesture_status_panel.dart';
 import 'glass_card.dart';
 import 'header.dart';
 import 'live_clock_badge.dart';
@@ -593,7 +592,14 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
   @override
   Widget build(BuildContext context) {
     final isSelected = _isHovered || widget.isHighlighted;
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(20);
+    final isCompact = MediaQuery.sizeOf(context).width < 560;
+    final actionText = widget.item.isTuiActivation
+        ? 'Validar TUI'
+        : widget.item.actionLabel;
+    final actionIcon = widget.item.isTuiActivation
+        ? Icons.contactless_rounded
+        : Icons.qr_code_2_rounded;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -619,113 +625,203 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
             highlightColor: widget.accentColor.withValues(alpha: 0.12),
             onTap: widget.onTap,
             child: Padding(
-              padding: const EdgeInsets.all(13),
-              child: Row(
-                children: [
-                  Container(
-                    width: 54,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: widget.accentColor.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(15),
-                      border: Border.all(
-                        color: widget.accentColor.withValues(alpha: 0.65),
-                        width: 1.3,
-                      ),
-                    ),
-                    child: Icon(
-                      widget.item.icon,
-                      color: widget.accentColor,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 10 : 14,
+                vertical: isCompact ? 8 : 12,
+              ),
+              child: isCompact
+                  ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          widget.item.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: widget.accentColor.withValues(alpha: 0.16),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: widget.accentColor.withValues(alpha: 0.65),
+                                  width: 1.3,
+                                ),
+                              ),
+                              child: Icon(
+                                widget.item.icon,
+                                color: widget.accentColor,
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                widget.item.title,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w800,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          widget.item.subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFE2E8F0),
-                            fontSize: 12.5,
-                            height: 1.3,
+                        if (widget.item.subtitle.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          Text(
+                            widget.item.subtitle,
+                            style: const TextStyle(
+                              color: Color(0xFFE2E8F0),
+                              fontSize: 12,
+                              height: 1.2,
+                            ),
                           ),
-                        ),
+                        ],
                         const SizedBox(height: 5),
-                        Text(
-                          '${widget.item.schedule} · ${widget.item.location}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: widget.accentColor,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                          ),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                widget.item.schedule,
+                                style: TextStyle(
+                                  color: widget.accentColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.15,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: widget.accentColor.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: widget.accentColor.withValues(alpha: 0.70),
+                                  width: 1.2,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    actionIcon,
+                                    size: 13,
+                                    color: widget.accentColor,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    actionText,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF111C33),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: widget.accentColor.withValues(alpha: 0.75),
-                        width: 1.3,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    )
+                  : Row(
                       children: [
-                        Icon(
-                          widget.item.isTuiActivation
-                              ? Icons.credit_card_rounded
-                              : widget.item.busStops.isNotEmpty
-                                  ? Icons.map_rounded
-                                  : Icons.qr_code_2_rounded,
-                          size: 16,
-                          color: widget.accentColor,
+                        Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: widget.accentColor.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(15),
+                            border: Border.all(
+                              color: widget.accentColor.withValues(alpha: 0.65),
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Icon(
+                            widget.item.icon,
+                            color: widget.accentColor,
+                            size: 28,
+                          ),
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          widget.item.isTuiActivation
-                              ? 'Validar TUI'
-                              : widget.item.busStops.isNotEmpty
-                                  ? 'Ver mapa'
-                                  : 'Ver / QR',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w800,
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                widget.item.title,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16.5,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                widget.item.subtitle,
+                                style: const TextStyle(
+                                  color: Color(0xFFE2E8F0),
+                                  fontSize: 13.5,
+                                  height: 1.3,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                widget.item.schedule,
+                                style: TextStyle(
+                                  color: widget.accentColor,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 9,
+                          ),
+                          decoration: BoxDecoration(
+                            color: widget.accentColor.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: widget.accentColor.withValues(alpha: 0.70),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                actionIcon,
+                                size: 17,
+                                color: widget.accentColor,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                actionText,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
             ),
           ),
         ),
@@ -733,7 +829,6 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
     );
   }
 }
-
 class _SectionBackButton extends StatefulWidget {
   final VoidCallback onPressed;
 
@@ -755,9 +850,7 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered
-              ? const Color(0xCC16233B)
-              : const Color(0x9908101E),
+          color: _isHovered ? const Color(0xCC16233B) : const Color(0x9908101E),
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: _isHovered
@@ -785,3 +878,4 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
     );
   }
 }
+
