@@ -201,6 +201,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                 .clamp(16.0, 24.0)
                 .toDouble();
             final iconSize = compact ? 44.0 : 58.0;
+            final isKioskWide = constraints.maxWidth >= 900;
 
             return Padding(
               padding: EdgeInsets.fromLTRB(
@@ -214,11 +215,16 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _SectionBackButton(onPressed: widget.onReturnToHome),
+                      Flexible(
+                        child: _SectionBackButton(
+                          onPressed: widget.onReturnToHome,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       const LiveClockBadge(),
                     ],
                   ),
-                  Image.asset(
+                    Image.asset(
                     widget.service.imageAsset,
                     width: iconSize,
                     height: iconSize,
@@ -275,9 +281,9 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                 : GlassCard(
                                     key: _listKey,
                                     borderRadius: 30,
-                                    blurSigma: 16,
+                                    blurSigma: isKioskWide ? 10 : 0,
                                     tintColor: const Color(0xFF08101E),
-                                    tintAlpha: 0.82,
+                                    tintAlpha: isKioskWide ? 0.82 : 0.92,
                                     padding: EdgeInsets.all(compact ? 12 : 18),
                                     child: AnimatedSwitcher(
                                       duration:
@@ -765,6 +771,9 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
           icon: const Icon(Icons.arrow_back, size: 18),
           label: const Text(
             'Volver a servicios',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           style: TextButton.styleFrom(

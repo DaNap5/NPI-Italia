@@ -458,6 +458,7 @@ class _ComedorViewState extends State<ComedorView> {
                 .clamp(16.0, 24.0)
                 .toDouble();
             final iconSize = compact ? 40.0 : 54.0;
+            final isKioskWide = constraints.maxWidth >= 900;
 
             return Padding(
               padding: EdgeInsets.fromLTRB(
@@ -471,10 +472,12 @@ class _ComedorViewState extends State<ComedorView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _BackToServicesButton(
-                        onPressed: () =>
-                            _confirmExitIfCartNotEmpty(widget.onReturnToHome),
+                      Flexible(
+                        child: _BackToServicesButton(
+                          onPressed: () => _confirmExitIfCartNotEmpty(widget.onReturnToHome),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       const LiveClockBadge(),
                     ],
                   ),
@@ -527,9 +530,9 @@ class _ComedorViewState extends State<ComedorView> {
                             : GlassCard(
                                 key: _listKey,
                                 borderRadius: 30,
-                                blurSigma: 16,
+                                blurSigma: isKioskWide ? 10 : 0,
                                 tintColor: const Color(0xFF08101E),
-                                tintAlpha: 0.82,
+                                tintAlpha: isKioskWide ? 0.82 : 0.92,
                                 padding: EdgeInsets.all(compact ? 12 : 18),
                                 child: AnimatedSwitcher(
                                   duration: const Duration(milliseconds: 220),
@@ -1510,6 +1513,9 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
           icon: const Icon(Icons.arrow_back, size: 18),
           label: const Text(
             'Volver a servicios',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            softWrap: false,
             style: TextStyle(fontWeight: FontWeight.w700),
           ),
           style: TextButton.styleFrom(
