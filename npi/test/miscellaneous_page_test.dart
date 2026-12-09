@@ -1,4 +1,4 @@
-// Questi test verificano la navigazione mockup e la gestione degli input Leap Motion.
+﻿// Questi test verificano la navigazione mockup e la gestione degli input Leap Motion.
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -14,11 +14,6 @@ void main() {
     await tester.pump();
   }
 
-  Future<void> pumpContent(WidgetTester tester) async {
-    for (var index = 0; index < 10; index++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
 
   Future<FakeLeapWebSocketService> pumpMiscellaneousPage(
     WidgetTester tester,

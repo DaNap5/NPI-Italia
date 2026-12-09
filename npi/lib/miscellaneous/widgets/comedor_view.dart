@@ -12,7 +12,6 @@ import '../services/kiosk_qr_server.dart';
 import 'cafeteria_category_selector.dart';
 import 'comedor_background.dart';
 import 'comedor_order_qr_dialog.dart';
-import 'gesture_status_panel.dart';
 import 'glass_card.dart';
 import 'header.dart';
 import 'live_clock_badge.dart';
@@ -1097,7 +1096,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
   @override
   Widget build(BuildContext context) {
     final isSelected = _isHovered || widget.isHighlighted;
-    final radius = BorderRadius.circular(24);
+    final radius = BorderRadius.circular(22);
+    final isCompact = MediaQuery.sizeOf(context).width < 520;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -1125,19 +1125,23 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
             highlightColor: widget.accentColor.withValues(alpha: 0.12),
             onTap: widget.onTap,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: EdgeInsets.symmetric(
+                horizontal: isCompact ? 10 : 12,
+                vertical: isCompact ? 8 : 10,
+              ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(14),
                     child: Image.asset(
                       widget.product.imageAsset,
-                      width: 60,
-                      height: 60,
+                      width: isCompact ? 50 : 60,
+                      height: isCompact ? 50 : 60,
                       fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: isCompact ? 10 : 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1147,120 +1151,198 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                           widget.product.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
-                            fontSize: 16,
+                            fontSize: isCompact ? 14.5 : 16,
                             fontWeight: FontWeight.w800,
+                            height: 1.15,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        SizedBox(height: isCompact ? 2 : 3),
                         Text(
                           widget.product.description,
-                          maxLines: 2,
+                          maxLines: isCompact ? 1 : 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFE2E8F0),
-                            fontSize: 12.5,
-                            height: 1.3,
+                          style: TextStyle(
+                            color: const Color(0xFFE2E8F0),
+                            fontSize: isCompact ? 12 : 12.5,
+                            height: 1.2,
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        SizedBox(height: isCompact ? 3 : 4),
                         Text(
                           widget.product.allergens.isEmpty
                               ? '${widget.product.calories} · Sin alérgenos'
                               : '${widget.product.calories} · Alérgenos: ${widget.product.allergens.join(', ')}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFFFE082),
-                            fontSize: 12,
+                          style: TextStyle(
+                            color: const Color(0xFFFFE082),
+                            fontSize: isCompact ? 11 : 12,
                             fontWeight: FontWeight.w700,
+                            height: 1.15,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      if (widget.quantityInCart > 0) ...[
+                  SizedBox(width: isCompact ? 8 : 10),
+                  if (isCompact)
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
+                            horizontal: 9,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF06291A),
-                            borderRadius: BorderRadius.circular(14),
+                            color: const Color(0xFF2B1D04),
+                            borderRadius: BorderRadius.circular(11),
                             border: Border.all(
-                              color: const Color(0xFF00E676),
-                              width: 1.4,
+                              color: const Color(0xFFFFCA28),
+                              width: 1.3,
                             ),
                           ),
                           child: Text(
-                            '${widget.quantityInCart} en pedido',
+                            widget.product.formattedPrice,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFFB9F6CA),
-                              fontSize: 12,
+                              color: Color(0xFFFFECB3),
+                              fontSize: 13,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                      ] else ...[
-                        const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.add_circle_outline_rounded,
-                              size: 15,
-                              color: Color(0xFFCBD5E1),
+                        const SizedBox(height: 5),
+                        if (widget.quantityInCart > 0)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
                             ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Añadir',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Color(0xFFCBD5E1),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF06291A),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: const Color(0xFF00E676),
+                                width: 1.2,
                               ),
                             ),
-                          ],
-                        ),
-                        const SizedBox(width: 8),
+                            child: Text(
+                              '${widget.quantityInCart} uds',
+                              maxLines: 1,
+                              style: const TextStyle(
+                                color: Color(0xFFB9F6CA),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          )
+                        else
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.add_circle_outline_rounded,
+                                size: 13,
+                                color: Color(0xFFCBD5E1),
+                              ),
+                              SizedBox(width: 3),
+                              Text(
+                                'Añadir',
+                                style: TextStyle(
+                                  color: Color(0xFFCBD5E1),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                       ],
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 11,
-                          vertical: 7,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2B1D04),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: const Color(0xFFFFCA28),
-                            width: 1.4,
+                    )
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (widget.quantityInCart > 0) ...[
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 7,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF06291A),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: const Color(0xFF00E676),
+                                width: 1.4,
+                              ),
+                            ),
+                            child: Text(
+                              '${widget.quantityInCart} en pedido',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFFB9F6CA),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                        ] else ...[
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.add_circle_outline_rounded,
+                                size: 15,
+                                color: Color(0xFFCBD5E1),
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'Añadir',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: Color(0xFFCBD5E1),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2B1D04),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFFFCA28),
+                              width: 1.4,
+                            ),
+                          ),
+                          child: Text(
+                            widget.product.formattedPrice,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFFFECB3),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                        child: Text(
-                          widget.product.formattedPrice,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFFFECB3),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                 ],
               ),
             ),
@@ -1527,3 +1609,4 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
     );
   }
 }
+

@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class BusStopPin {
@@ -212,7 +212,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
           Expanded(
             child: ListView.separated(
               itemCount: widget.schedules.length,
-              separatorBuilder: (_, __) => Divider(
+              separatorBuilder: (_, _) => Divider(
                 color: Colors.white.withValues(alpha: 0.12),
                 height: 14,
               ),
