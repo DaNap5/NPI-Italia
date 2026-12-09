@@ -79,18 +79,6 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
           _mobileConfirmed = false;
         });
         break;
-      case LeapGestureType.pinch:
-        setState(() {
-          if (!_showMobilePreview) {
-            _showMobilePreview = true;
-          } else if (!_mobileConfirmed) {
-            _mobileConfirmed = true;
-          } else {
-            widget.onOrderCompleted();
-            Navigator.of(context).maybePop();
-          }
-        });
-        break;
       case LeapGestureType.closedFist:
         Navigator.of(context).maybePop();
         break;
@@ -101,6 +89,7 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
           Navigator.of(context).maybePop();
         }
         break;
+      case LeapGestureType.pinch:
       case LeapGestureType.swipeUp:
       case LeapGestureType.swipeDown:
       case LeapGestureType.tiltUp:
@@ -158,59 +147,69 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
               // Cabecera: Sin inicio de sesión + Turno
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF06291A),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: const Color(0xFF00E676),
-                        width: 1.4,
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.no_accounts_rounded,
-                          size: 15,
-                          color: Color(0xFF00E676),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF06291A),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFF00E676),
+                          width: 1.4,
                         ),
-                        SizedBox(width: 5),
-                        Text(
-                          'PEDIDO COMPLETO SIN REGISTRO',
-                          style: TextStyle(
-                            color: Color(0xFFB9F6CA),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.4,
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.no_accounts_rounded,
+                            size: 15,
+                            color: Color(0xFF00E676),
                           ),
-                        ),
-                      ],
+                          SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              'PEDIDO COMPLETO SIN REGISTRO',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Color(0xFFB9F6CA),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF16233B),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ),
-                    child: Text(
-                      'Turno #$_orderCode',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w800,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF16233B),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
+                      ),
+                      child: Text(
+                        'Turno #$_orderCode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ),
@@ -314,6 +313,8 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
                                 const SizedBox(height: 2),
                                 Text(
                                   '${_items[i].product.formattedPrice} / ud. · ${_items[i].formattedSubtotal}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
                                     color: Color(0xFFFFE082),
                                     fontSize: 12.5,
@@ -364,14 +365,19 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(
-                            'Total ($_totalCount ${_totalCount == 1 ? 'artículo' : 'artículos'})',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800,
+                          Flexible(
+                            child: Text(
+                              'Total ($_totalCount ${_totalCount == 1 ? 'artículo' : 'artículos'})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Text(
                             _formattedTotal,
                             style: TextStyle(
@@ -474,8 +480,10 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      const Wrap(
+                        alignment: WrapAlignment.spaceEvenly,
+                        spacing: 10,
+                        runSpacing: 8,
                         children: [
                           _KioskStepBadge(step: '1', text: 'Escanea QR'),
                           _KioskStepBadge(step: '2', text: 'Paga sin cuenta'),
@@ -689,6 +697,8 @@ class _KioskStepBadge extends StatelessWidget {
         const SizedBox(width: 5),
         Text(
           text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: Color(0xFFE2E8F0),
             fontSize: 11.5,
@@ -761,14 +771,18 @@ class _KioskOptionTileState extends State<_KioskOptionTile> {
                     : Colors.white,
               ),
               const SizedBox(width: 6),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  color: widget.selected
-                      ? const Color(0xFF08101E)
-                      : Colors.white,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
+              Flexible(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: widget.selected
+                        ? const Color(0xFF08101E)
+                        : Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -875,6 +889,8 @@ class _SubtleOutlineButtonState extends State<_SubtleOutlineButton> {
           icon: Icon(widget.icon, size: 18),
           label: Text(
             widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 13.5,
@@ -932,6 +948,9 @@ class _SubtleSolidButtonState extends State<_SubtleSolidButton> {
           ),
           child: Text(
             widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: const TextStyle(
               color: Color(0xFF08101E),
               fontWeight: FontWeight.w800,

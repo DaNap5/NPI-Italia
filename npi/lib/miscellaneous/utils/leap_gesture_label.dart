@@ -5,8 +5,8 @@ import 'package:npi/miscellaneous/input/leap_event.dart';
 String spanishLeapGestureLabel(LeapGestureType gesture) => switch (gesture) {
   LeapGestureType.swipeLeft => 'Categoría siguiente',
   LeapGestureType.swipeRight => 'Categoría anterior',
-  LeapGestureType.swipeUp => 'Pantalla anterior',
-  LeapGestureType.swipeDown => 'Pantalla siguiente',
+  LeapGestureType.swipeUp => 'Pantalla siguiente',
+  LeapGestureType.swipeDown => 'Pantalla anterior',
   LeapGestureType.tiltUp => 'Página interna siguiente',
   LeapGestureType.tiltDown => 'Página interna anterior',
   LeapGestureType.openHand => 'Mano abierta · puntero',
