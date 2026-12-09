@@ -5,8 +5,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import 'package:npi/miscellaneous/input/leap_event.dart';
 import '../models/service_section_category.dart';
-import '../utils/open_external_url.dart';
 import 'transport_map_flip_card.dart';
+import '../services/tui_validation_server.dart';
 
 class ServiceItemQrDialog extends StatefulWidget {
   final String serviceTitle;
@@ -29,8 +29,10 @@ class ServiceItemQrDialog extends StatefulWidget {
 }
 
 class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
-  bool _showMobilePreview = false;
+  final TuiValidationServer _tuiServer = TuiValidationServer();
   bool _tuiValidated = false;
+  String? _validatedUsername;
+  String? _tuiQrPayload;
   late final String _tuiValidationRef;
   StreamSubscription<LeapEvent>? _leapSub;
 
@@ -40,19 +42,31 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
     final suffix = (DateTime.now().millisecondsSinceEpoch % 8999) + 1000;
     _tuiValidationRef = 'TUI-ETSIIT-$suffix';
     _leapSub = widget.leapEvents?.listen(_handleLeapEvent);
+    if (widget.item.isTuiActivation) {
+      _startTuiServer();
+    }
+  }
+
+  Future<void> _startTuiServer() async {
+    final payload = await _tuiServer.start(
+      expectedRef: _tuiValidationRef,
+      onValidated: (username) {
+        if (!mounted) return;
+        setState(() {
+          _tuiValidated = true;
+          _validatedUsername = username;
+        });
+      },
+    );
+    if (!mounted) return;
+    setState(() => _tuiQrPayload = payload);
   }
 
   @override
   void dispose() {
     _leapSub?.cancel();
+    unawaited(_tuiServer.dispose());
     super.dispose();
-  }
-
-  void _triggerTuiValidation() {
-    if (_tuiValidated) return;
-    setState(() {
-      _tuiValidated = true;
-    });
   }
 
   void _handleLeapEvent(LeapEvent event) {
@@ -63,11 +77,7 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
         Navigator.of(context).maybePop();
         break;
       case LeapGestureType.swipeRight:
-        if (_showMobilePreview) {
-          setState(() => _showMobilePreview = false);
-        } else {
-          Navigator.of(context).maybePop();
-        }
+        Navigator.of(context).maybePop();
         break;
       case LeapGestureType.pinch:
       case LeapGestureType.swipeLeft:
@@ -81,24 +91,17 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
   }
 
   String get _qrPayload {
-    final baseUrl = widget.item.url ??
-        'https://etsiit.ugr.es?servicio=${Uri.encodeComponent(widget.item.title)}';
-    if (widget.item.isTuiActivation && _tuiValidated) {
-      final parsed = Uri.parse(baseUrl);
-      final updatedQuery = Map<String, String>.from(parsed.queryParameters)
-        ..['tui_validada'] = '1'
-        ..['sala'] = 'estudiantes_etsiit'
-        ..['ref'] = _tuiValidationRef;
-      return parsed.replace(queryParameters: updatedQuery).toString();
+    if (widget.item.isTuiActivation) {
+      return _tuiQrPayload ?? 'npi-tui://validate?ref=$_tuiValidationRef';
     }
-    return baseUrl;
+    return widget.item.url ??
+        'https://etsiit.ugr.es?servicio=${Uri.encodeComponent(widget.item.title)}';
   }
 
   @override
   Widget build(BuildContext context) {
     final isTuiMode = widget.item.isTuiActivation;
-    final hasTransportMap = widget.item.busStops.isNotEmpty;
-    final isTransportMap = hasTransportMap && !_showMobilePreview;
+    final isTransportMap = widget.item.busStops.isNotEmpty;
 
     return Dialog(
       backgroundColor: const Color(0xFF0A1222),
@@ -503,7 +506,6 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                         const SizedBox(height: 14),
 
                         // QR escaneable o vista previa móvil
-                        if (!_showMobilePreview)
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
@@ -521,10 +523,10 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                               children: [
                                 Text(
                                   isTuiMode
-                                      ? (_tuiValidated
-                                          ? 'TUI validada · Escanea el QR para abrir tu pase activo en el móvil'
-                                          : 'Escanea el QR con tu móvil (con sesión UGR iniciada) para validar tu TUI')
-                                      : 'Escanea el QR para llevar esta información en tu móvil',
+                                    ? (_tuiValidated
+                                      ? 'TUI validada para ${_validatedUsername ?? "estudiante"} · Acceso habilitado'
+                                      : 'Escanea este QR desde la app NPI (con tu sesión iniciada) para validar tu TUI')
+                                    : 'Escanea el QR para llevar esta información en tu móvil',
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
                                     color: Colors.white,
@@ -570,72 +572,6 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
                               ],
                             ),
                           )
-                        else
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: _tuiValidated
-                                  ? const Color(0xFF06291A)
-                                  : const Color(0xFF0F1B33),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: _tuiValidated
-                                    ? const Color(0xFF00E676)
-                                    : widget.accentColor,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Text(
-                                  isTuiMode
-                                      ? (_tuiValidated
-                                          ? 'TUI validada · Ref. $_tuiValidationRef'
-                                          : 'Móvil del estudiante (sesión UGR iniciada)')
-                                      : 'Vista rápida en el móvil del estudiante',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 14.5,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  isTuiMode
-                                      ? (_tuiValidated
-                                          ? 'Acceso habilitado en la Sala de Estudiantes ETSIIT. Tu TUI ya está validada desde tu móvil.'
-                                          : 'Al escanear el QR con tu cuenta UGR iniciada, puedes validar tu TUI directamente desde el móvil sin acercarla al tótem.')
-                                      : '${widget.item.title}\n${widget.item.schedule}\n${widget.item.location}',
-                                  textAlign: TextAlign.center,
-                                  style: const TextStyle(
-                                    color: Color(0xFFE2E8F0),
-                                    fontSize: 13,
-                                    height: 1.4,
-                                  ),
-                                ),
-                                if (isTuiMode && !_tuiValidated) ...[
-                                  const SizedBox(height: 12),
-                                  _DialogSolidButton(
-                                    label: 'Validar TUI desde el móvil',
-                                    accentColor: widget.accentColor,
-                                    onPressed: _triggerTuiValidation,
-                                  ),
-                                ] else if (widget.item.url != null) ...[
-                                  const SizedBox(height: 12),
-                                  _DialogSolidButton(
-                                    label: widget.item.actionLabel,
-                                    accentColor: widget.accentColor,
-                                    onPressed: () => openExternalUrl(
-                                      context,
-                                      Uri.parse(_qrPayload),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
                       ],
                     ],
                   ),
@@ -644,32 +580,10 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
               const SizedBox(height: 14),
 
               // Botones inferiores siempre visibles
-              Row(
-                children: [
-                  Expanded(
-                    child: _DialogOutlineButton(
-                      icon: _showMobilePreview
-                          ? (hasTransportMap
-                              ? Icons.map_rounded
-                              : Icons.qr_code_2_rounded)
-                          : Icons.smartphone_rounded,
-                      label: _showMobilePreview
-                          ? (hasTransportMap ? 'Ver mapa' : 'Ver código QR')
-                          : 'Simular móvil',
-                      onPressed: () => setState(() {
-                        _showMobilePreview = !_showMobilePreview;
-                      }),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _DialogSolidButton(
-                      label: 'Cerrar',
-                      accentColor: widget.accentColor,
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                ],
+              _DialogSolidButton(
+                label: 'Cerrar',
+                accentColor: widget.accentColor,
+                onPressed: () => Navigator.of(context).pop(),
               ),
             ],
           ),
@@ -724,66 +638,6 @@ class _InfoDetailRow extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _DialogOutlineButton extends StatefulWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  const _DialogOutlineButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  State<_DialogOutlineButton> createState() => _DialogOutlineButtonState();
-}
-
-class _DialogOutlineButtonState extends State<_DialogOutlineButton> {
-  bool _isHovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      onEnter: (_) => setState(() => _isHovered = true),
-      onExit: (_) => setState(() => _isHovered = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        decoration: BoxDecoration(
-          color: _isHovered
-              ? const Color(0xFF1A2947)
-              : const Color(0xFF111C33),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: _isHovered
-                ? Colors.white.withValues(alpha: 0.65)
-                : Colors.white.withValues(alpha: 0.28),
-            width: 1.3,
-          ),
-        ),
-        child: TextButton.icon(
-          onPressed: widget.onPressed,
-          icon: Icon(widget.icon, size: 18),
-          label: Text(
-            widget.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 13.5,
-            ),
-          ),
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-          ),
-        ),
-      ),
     );
   }
 }

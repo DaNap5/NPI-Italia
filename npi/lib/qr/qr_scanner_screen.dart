@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:npi/miscellaneous/services/tui_qr_handler.dart';
 
 /// Returns the first nonblank QR text, or null when the user goes back.
 class QrScannerScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class _QrScannerScreenState extends State<QrScannerScreen>
     WidgetsBinding.instance.addObserver(this);
   }
 
-  void _onDetect(BarcodeCapture capture) {
+  Future<void> _onDetect(BarcodeCapture capture) async {
     if (!mounted || _hasResult) return;
 
     for (final barcode in capture.barcodes) {
@@ -36,6 +37,13 @@ class _QrScannerScreenState extends State<QrScannerScreen>
 
       _hasResult = true;
       unawaited(_controller.stop());
+
+      if (text.startsWith('npi-tui://')) {
+        await handleTuiQrIfNeeded(context, text);
+        if (mounted) Navigator.of(context).pop();
+        return;
+      }
+
       Navigator.of(context).pop(text);
       return;
     }
