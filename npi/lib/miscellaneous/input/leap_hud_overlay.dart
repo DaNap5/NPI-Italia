@@ -144,7 +144,8 @@ class _LeapHudOverlayState extends State<LeapHudOverlay> {
       _cursorEntry?.markNeedsBuild();
       _scheduleInteractiveHitTest();
     } else if (event is LeapGestureDetected) {
-      if (event.gesture == LeapGestureType.pinch && _handDetected) {
+      final isModalActive = ModalRoute.of(context)?.isCurrent == false;
+      if (event.gesture == LeapGestureType.pinch && _handDetected && isModalActive) {
         final view = View.maybeOf(context);
         if (view != null) {
           final size = view.physicalSize / view.devicePixelRatio;

@@ -5,6 +5,8 @@
   swipeDown,
   tiltUp,
   tiltDown,
+  tiltLeft,
+  tiltRight,
   openHand,
   closedFist,
   pinch,

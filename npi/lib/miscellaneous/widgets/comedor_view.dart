@@ -56,6 +56,10 @@ class _ComedorViewState extends State<ComedorView> {
   int? _highlightedCategoryIndex;
   int? _highlightedProductIndex;
   final GlobalKey _checkoutKey = GlobalKey();
+  final GlobalKey _prevPageKey = GlobalKey();
+  final GlobalKey _nextPageKey = GlobalKey();
+  bool _isPrevPageHighlighted = false;
+  bool _isNextPageHighlighted = false;
   bool _isCheckoutHighlighted = false;
   bool _isModalOpen = false;
   StreamSubscription<LeapEvent>? _leapSubscription;
@@ -237,11 +241,15 @@ class _ComedorViewState extends State<ComedorView> {
       if (!event.isHandDetected) {
         if (_highlightedCategoryIndex != null ||
             _highlightedProductIndex != null ||
-            _isCheckoutHighlighted) {
+            _isCheckoutHighlighted ||
+            _isPrevPageHighlighted ||
+            _isNextPageHighlighted) {
           setState(() {
             _highlightedCategoryIndex = null;
             _highlightedProductIndex = null;
             _isCheckoutHighlighted = false;
+            _isPrevPageHighlighted = false;
+            _isNextPageHighlighted = false;
           });
         }
         return;
@@ -254,6 +262,10 @@ class _ComedorViewState extends State<ComedorView> {
       );
 
       final pillsRect = _globalRectOf(_pillsKey);
+      final prevRect =
+          _productPageCount > 1 ? _globalRectOf(_prevPageKey)?.inflate(8) : null;
+      final nextRect =
+          _productPageCount > 1 ? _globalRectOf(_nextPageKey)?.inflate(8) : null;
       final listRect = _globalRectOf(_listKey);
       final checkoutRect =
           _cartItems.isNotEmpty ? _globalRectOf(_checkoutKey) : null;
@@ -261,6 +273,8 @@ class _ComedorViewState extends State<ComedorView> {
       int? nextCat;
       int? nextProd;
       bool nextCheckout = false;
+      bool nextPrev = false;
+      bool nextNext = false;
 
       if (pillsRect != null &&
           pillsRect.inflate(8).contains(pointer) &&
@@ -268,6 +282,10 @@ class _ComedorViewState extends State<ComedorView> {
         final relX = ((pointer.dx - pillsRect.left) / pillsRect.width)
             .clamp(0.0, 0.9999);
         nextCat = (relX * _categories.length).floor();
+      } else if (prevRect != null && prevRect.contains(pointer)) {
+        nextPrev = true;
+      } else if (nextRect != null && nextRect.contains(pointer)) {
+        nextNext = true;
       } else if (listRect != null &&
           listRect.contains(pointer) &&
           _productPageEnd > _productPageStart) {
@@ -281,11 +299,15 @@ class _ComedorViewState extends State<ComedorView> {
 
       if (_highlightedCategoryIndex != nextCat ||
           _highlightedProductIndex != nextProd ||
-          _isCheckoutHighlighted != nextCheckout) {
+          _isCheckoutHighlighted != nextCheckout ||
+          _isPrevPageHighlighted != nextPrev ||
+          _isNextPageHighlighted != nextNext) {
         setState(() {
           _highlightedCategoryIndex = nextCat;
           _highlightedProductIndex = nextProd;
           _isCheckoutHighlighted = nextCheckout;
+          _isPrevPageHighlighted = nextPrev;
+          _isNextPageHighlighted = nextNext;
         });
       }
       return;
@@ -302,6 +324,10 @@ class _ComedorViewState extends State<ComedorView> {
           if (hoveredCat != _selectedCategoryIndex) {
             _selectCategoryByTitle(_categories[hoveredCat].title);
           }
+        } else if (_isPrevPageHighlighted) {
+          _changeProductPage(-1);
+        } else if (_isNextPageHighlighted) {
+          _changeProductPage(1);
         } else if (_highlightedProductIndex != null && products.isNotEmpty) {
           _openAddProductDialog(
             products[_highlightedProductIndex!.clamp(0, products.length - 1)],
@@ -311,30 +337,30 @@ class _ComedorViewState extends State<ComedorView> {
           _openFinalOrderQrDialog(service.accentColor);
         }
         break;
-      case LeapGestureType.swipeLeft:
+      case LeapGestureType.tiltLeft:
         _cycleCategory(1);
         break;
-      case LeapGestureType.swipeRight:
+      case LeapGestureType.tiltRight:
         _cycleCategory(-1);
         break;
-      case LeapGestureType.swipeUp:
+      case LeapGestureType.tiltUp:
         if (widget.onNext != null) {
           _confirmExitIfCartNotEmpty(widget.onNext!);
         }
         break;
-      case LeapGestureType.swipeDown:
+      case LeapGestureType.tiltDown:
         if (widget.onPrevious != null) {
           _confirmExitIfCartNotEmpty(widget.onPrevious!);
         }
         break;
-      case LeapGestureType.tiltUp:
-        _changeProductPage(1);
-        break;
-      case LeapGestureType.tiltDown:
-        _changeProductPage(-1);
-        break;
-      case LeapGestureType.openHand:
       case LeapGestureType.closedFist:
+        _confirmExitIfCartNotEmpty(widget.onReturnToHome);
+        break;
+      case LeapGestureType.swipeLeft:
+      case LeapGestureType.swipeRight:
+      case LeapGestureType.swipeUp:
+      case LeapGestureType.swipeDown:
+      case LeapGestureType.openHand:
         break;
     }
   }
@@ -474,7 +500,8 @@ class _ComedorViewState extends State<ComedorView> {
                     children: [
                       Flexible(
                         child: _BackToServicesButton(
-                          onPressed: () => _confirmExitIfCartNotEmpty(widget.onReturnToHome),
+                          onPressed: () =>
+                              _confirmExitIfCartNotEmpty(widget.onReturnToHome),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -634,27 +661,46 @@ class _ComedorViewState extends State<ComedorView> {
                                       if (_productPageCount > 1) ...[
                                         SizedBox(height: compact ? 8 : 12),
                                         Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: [
                                             IconButton(
-                                              onPressed: () => _changeProductPage(-1),
-                                              icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
+                                              key: _prevPageKey,
+                                              onPressed: () =>
+                                                  _changeProductPage(-1),
+                                              icon: Icon(
+                                                Icons.chevron_left_rounded,
+                                                color: _isPrevPageHighlighted
+                                                    ? service.accentColor
+                                                    : Colors.white,
+                                              ),
                                               tooltip: 'Página anterior',
                                             ),
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                  ),
                                               child: Text(
                                                 '${_productPageIndex + 1} / $_productPageCount',
                                                 style: TextStyle(
-                                                  color: Colors.white.withValues(alpha: 0.9),
+                                                  color: Colors.white
+                                                      .withValues(alpha: 0.9),
                                                   fontSize: compact ? 13 : 15,
                                                   fontWeight: FontWeight.w800,
                                                 ),
                                               ),
                                             ),
                                             IconButton(
-                                              onPressed: () => _changeProductPage(1),
-                                              icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                                              key: _nextPageKey,
+                                              onPressed: () =>
+                                                  _changeProductPage(1),
+                                              icon: Icon(
+                                                Icons.chevron_right_rounded,
+                                                color: _isNextPageHighlighted
+                                                    ? service.accentColor
+                                                    : Colors.white,
+                                              ),
                                               tooltip: 'Página siguiente',
                                             ),
                                           ],
@@ -724,24 +770,18 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
     if (!mounted || event is! LeapGestureDetected) return;
 
     switch (event.gesture) {
-      case LeapGestureType.swipeUp:
-        setState(() {
-          if (_quantity < 9) _quantity++;
-        });
-        break;
-      case LeapGestureType.swipeDown:
-        setState(() {
-          if (_quantity > 1) _quantity--;
-        });
-        break;
       case LeapGestureType.closedFist:
-      case LeapGestureType.swipeRight:
         Navigator.of(context).pop();
         break;
       case LeapGestureType.pinch:
+      case LeapGestureType.swipeUp:
+      case LeapGestureType.swipeDown:
       case LeapGestureType.swipeLeft:
+      case LeapGestureType.swipeRight:
       case LeapGestureType.tiltUp:
       case LeapGestureType.tiltDown:
+      case LeapGestureType.tiltLeft:
+      case LeapGestureType.tiltRight:
       case LeapGestureType.openHand:
         break;
     }

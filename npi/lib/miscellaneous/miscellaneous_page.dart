@@ -142,11 +142,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
       return;
     }
 
-    if (event.gesture == LeapGestureType.closedFist) {
-      if (_currentPage != 0) _returnHomeWithGesture();
-      return;
-    }
-
+    // Sulla Homepage sono attivi SOLO tracking (gestito sopra) e pinch.
     if (_currentPage != 0) return;
 
     switch (event.gesture) {
@@ -157,15 +153,13 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
         }
         break;
       case LeapGestureType.swipeUp:
-        _navigateToPage(_currentPage + 1);
-        break;
       case LeapGestureType.swipeDown:
-        _navigateToPage(_currentPage - 1);
-        break;
       case LeapGestureType.swipeLeft:
       case LeapGestureType.swipeRight:
       case LeapGestureType.tiltUp:
       case LeapGestureType.tiltDown:
+      case LeapGestureType.tiltLeft:
+      case LeapGestureType.tiltRight:
       case LeapGestureType.openHand:
       case LeapGestureType.closedFist:
         break;
