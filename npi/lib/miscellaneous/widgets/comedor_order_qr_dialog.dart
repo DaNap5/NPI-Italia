@@ -32,6 +32,7 @@ class ComedorOrderQrDialog extends StatefulWidget {
 class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
   late List<ComedorCartItem> _items;
   bool _isTakeaway = false;
+  final bool _mobileConfirmed = false;
   late final String _orderCode;
   StreamSubscription<LeapEvent>? _leapSub;
 
@@ -486,122 +487,26 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
                       ),
                     ],
                   ),
-                )
-              else
-                _InAppMobileTicketPreview(
-                  orderCode: _orderCode,
-                  totalCount: _totalCount,
-                  isTakeaway: _isTakeaway,
-                  formattedTotal: _formattedTotal,
-                  accentColor: widget.accentColor,
-                  confirmed: _mobileConfirmed,
-                  onConfirm: () => setState(() => _mobileConfirmed = true),
-                  onFinishAndReset: () {
-                    widget.onOrderCompleted();
-                    Navigator.of(context).pop();
-                  },
                 ),
-
-              const SizedBox(height: 14),
-
-              // Acciones inferiores
-              Row(
-                children: [
-                  Expanded(
-                    child: _SubtleSolidButton(
-                      label: _mobileConfirmed
-                          ? 'Nuevo pedido'
-                          : 'Seguir añadiendo',
-                      accentColor: widget.accentColor,
-                      onPressed: () {
-                        if (_mobileConfirmed) {
-                          widget.onOrderCompleted();
-                        }
-                        Navigator.of(context).pop();
-                      },
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SubtleSolidButton(
+                        label: _mobileConfirmed
+                            ? 'Nuevo pedido'
+                            : 'Seguir añadiendo',
+                        accentColor: widget.accentColor,
+                        isPortrait: isPortrait,
+                        onPressed: () {
+                          if (_mobileConfirmed) {
+                            widget.onOrderCompleted();
+                          }
+                          Navigator.of(context).pop();
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _InAppMobileTicketPreview extends StatelessWidget {
-  final String orderCode;
-  final int totalCount;
-  final bool isTakeaway;
-  final String formattedTotal;
-  final Color accentColor;
-  final bool confirmed;
-  final VoidCallback onConfirm;
-  final VoidCallback onFinishAndReset;
-
-  const _InAppMobileTicketPreview({
-    required this.orderCode,
-    required this.totalCount,
-    required this.isTakeaway,
-    required this.formattedTotal,
-    required this.accentColor,
-    required this.confirmed,
-    required this.onConfirm,
-    required this.onFinishAndReset,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0F1B33),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: confirmed ? const Color(0xFF00E676) : accentColor,
-          width: 1.6,
-        ),
-      ),
-      child: confirmed
-          ? Column(
-              children: [
-                const Text(
-                  'NÚMERO DE RECOGIDA EN BARRA',
-                  style: TextStyle(
-                    color: Color(0xFFCBD5E1),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  orderCode,
-                  style: const TextStyle(
-                    color: Color(0xFF86EFAC),
-                    fontSize: 34,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  '$totalCount artículos · ${isTakeaway ? 'Para llevar' : 'Tomar aquí'} ($formattedTotal)',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                _SubtleSolidButton(
-                  label: 'Seguir añadiendo',
-                  accentColor: widget.accentColor,
-                  isPortrait: isPortrait,
-                  onPressed: () => Navigator.of(context).pop(),
+                  ],
                 ),
               ],
             ),
