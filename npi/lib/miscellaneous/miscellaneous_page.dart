@@ -1,23 +1,23 @@
 ﻿import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:npi/miscellaneous/input/leap_event.dart';
 import 'package:npi/miscellaneous/input/leap_hud_overlay.dart';
 import 'package:npi/miscellaneous/input/leap_websocket_service.dart';
+import 'package:npi/qr/qr_scanner_screen.dart';
 import 'data/service_catalog.dart';
 import 'models/gesture_snapshot.dart';
 import 'models/service_option.dart';
 import 'utils/leap_gesture_label.dart';
+import 'utils/open_external_url.dart';
 import 'widgets/comedor_view.dart';
 import 'widgets/gesture_tutorial_overlay.dart';
 import 'widgets/kiosk_screensaver_overlay.dart';
 import 'widgets/miscellaneous_home_view.dart';
 import 'widgets/service_details_dialog.dart';
 import 'widgets/service_section_view.dart';
-import 'package:flutter/foundation.dart';
-import 'package:npi/qr/qr_scanner_screen.dart';
-import 'utils/open_external_url.dart';
 
 class MiscellaneousPage extends StatefulWidget {
   final LeapWebSocketService? leapService;
@@ -33,6 +33,8 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
   static const Duration _inactivityTimeout = Duration(seconds: 35);
 
   final PageController _pageController = PageController();
+  final GlobalKey _homeGridKey = GlobalKey();
+  final GlobalKey _tutorialButtonKey = GlobalKey();
   late final LeapWebSocketService _leapService;
   late final bool _ownsLeapService;
   StreamSubscription<LeapEvent>? _leapSubscription;
@@ -47,7 +49,9 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
   int _currentPage = 0;
   int _sectionVisitVersion = 0;
   int? _highlightedServiceIndex;
+  bool _isTutorialButtonHighlighted = false;
   bool _isDialogOpen = false;
+
   bool get _isMobileDevice =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -126,6 +130,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     setState(() {
       _currentPage = 0;
       _highlightedServiceIndex = null;
+      _isTutorialButtonHighlighted = false;
       _isScreensaverVisible = true;
       _skipAllTutorials = false;
       _hasSeenHomeTutorial = false;
@@ -165,6 +170,15 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     });
   }
 
+  void _openHomeTutorial() {
+    _resetInactivityTimer();
+    setState(() {
+      _skipAllTutorials = false;
+      _hasSeenSectionTutorial = false;
+      _activeTutorial = TutorialMode.home;
+    });
+  }
+
   void _setTemporaryGestureLabel(String label) {
     _gestureLabelTimer?.cancel();
     setState(() {
@@ -187,10 +201,10 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
     });
   }
 
-  int _computeGridIndex(double x, double y) {
-    final column = x < 0.5 ? 0 : 1;
-    final row = y < 0.55 ? 0 : 1;
-    return (row * 2 + column).clamp(0, serviceCatalog.length - 1);
+  Rect? _globalRectOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
   }
 
   void _handleLeapEvent(LeapEvent event) {
@@ -207,10 +221,12 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
         _gestureLabelTimer?.cancel();
         if (_gestureSnapshot.handDetected ||
             _highlightedServiceIndex != null ||
+            _isTutorialButtonHighlighted ||
             _activeGestureLabel != null) {
           setState(() {
             _activeGestureLabel = null;
             _highlightedServiceIndex = null;
+            _isTutorialButtonHighlighted = false;
             _gestureSnapshot = const GestureSnapshot(
               handDetected: false,
               gestureName: 'Sin detección',
@@ -222,15 +238,39 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
 
       if (!_isContentInteractive) return;
 
-      final hoveredIndex = _currentPage == 0
-          ? _computeGridIndex(event.normalizedX, event.normalizedY)
-          : null;
+      int? hoveredIndex;
+      bool nextTutorialHighlighted = false;
+
+      if (_currentPage == 0) {
+        final size = MediaQuery.sizeOf(context);
+        final pointer = Offset(
+          event.normalizedX.clamp(0.0, 1.0) * size.width,
+          event.normalizedY.clamp(0.0, 1.0) * size.height,
+        );
+        final tutRect = _globalRectOf(_tutorialButtonKey)?.inflate(12);
+        final gridRect = _globalRectOf(_homeGridKey);
+
+        if (tutRect != null && tutRect.contains(pointer)) {
+          nextTutorialHighlighted = true;
+        } else if (gridRect != null && gridRect.contains(pointer)) {
+          final relX = ((pointer.dx - gridRect.left) / gridRect.width)
+              .clamp(0.0, 0.9999);
+          final relY = ((pointer.dy - gridRect.top) / gridRect.height)
+              .clamp(0.0, 0.9999);
+          final col = relX < 0.5 ? 0 : 1;
+          final row = relY < 0.5 ? 0 : 1;
+          hoveredIndex = (row * 2 + col).clamp(0, serviceCatalog.length - 1);
+        }
+      }
+
       final gestureName = _activeGestureLabel ?? 'Mano detectada';
       if (_highlightedServiceIndex != hoveredIndex ||
+          _isTutorialButtonHighlighted != nextTutorialHighlighted ||
           !_gestureSnapshot.handDetected ||
           _gestureSnapshot.gestureName != gestureName) {
         setState(() {
           _highlightedServiceIndex = hoveredIndex;
+          _isTutorialButtonHighlighted = nextTutorialHighlighted;
           _gestureSnapshot = GestureSnapshot(
             handDetected: true,
             gestureName: gestureName,
@@ -265,6 +305,10 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
+        if (_isTutorialButtonHighlighted) {
+          _openHomeTutorial();
+          break;
+        }
         final serviceIndex = _highlightedServiceIndex;
         if (serviceIndex != null && serviceIndex < serviceCatalog.length) {
           _onServiceSelected(serviceCatalog[serviceIndex]);
@@ -378,7 +422,12 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
                   MiscellaneousHomeView(
                     services: serviceCatalog,
                     highlightedIndex: _highlightedServiceIndex,
+                    gridKey: _homeGridKey,
+                    tutorialButtonKey: _tutorialButtonKey,
+                    isTutorialHighlighted: _isTutorialButtonHighlighted,
                     onServiceSelected: _onServiceSelected,
+                    onTutorialTap: _openHomeTutorial,
+                    onOpenTutorial: _openHomeTutorial,
                     onPrevious: _currentPage == 0
                         ? null
                         : () => _navigateToPage(_currentPage - 1),

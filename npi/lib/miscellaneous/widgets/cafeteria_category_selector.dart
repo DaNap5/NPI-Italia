@@ -6,6 +6,7 @@ class CafeteriaCategorySelector extends StatelessWidget {
   final String? highlightedCategory;
   final ValueChanged<String> onCategorySelected;
   final Color? accentColor;
+  final List<GlobalKey>? itemKeys;
 
   const CafeteriaCategorySelector({
     super.key,
@@ -14,26 +15,29 @@ class CafeteriaCategorySelector extends StatelessWidget {
     this.highlightedCategory,
     required this.onCategorySelected,
     this.accentColor,
+    this.itemKeys,
   });
 
   @override
   Widget build(BuildContext context) {
     final selectedColor = accentColor ?? const Color(0xFFFFBE47);
-    final isPortrait = MediaQuery.sizeOf(context).height > MediaQuery.sizeOf(context).width;
+    final isPortrait =
+        MediaQuery.sizeOf(context).height > MediaQuery.sizeOf(context).width;
 
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: isPortrait ? 12 : 10,
       runSpacing: isPortrait ? 10 : 8,
       children: [
-        for (final option in categories)
+        for (var i = 0; i < categories.length; i++)
           _CategoryPillButton(
-            label: option,
-            selected: option == selectedCategory,
-            highlighted: option == highlightedCategory,
+            key: itemKeys != null && i < itemKeys!.length ? itemKeys![i] : null,
+            label: categories[i],
+            selected: categories[i] == selectedCategory,
+            highlighted: categories[i] == highlightedCategory,
             selectedColor: selectedColor,
             isPortrait: isPortrait,
-            onTap: () => onCategorySelected(option),
+            onTap: () => onCategorySelected(categories[i]),
           ),
       ],
     );
@@ -49,6 +53,7 @@ class _CategoryPillButton extends StatefulWidget {
   final VoidCallback onTap;
 
   const _CategoryPillButton({
+    super.key,
     required this.label,
     required this.selected,
     required this.highlighted,

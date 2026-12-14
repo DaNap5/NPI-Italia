@@ -50,13 +50,18 @@ class _ComedorViewState extends State<ComedorView> {
   bool _isLoading = true;
   int _selectedCategoryIndex = 0;
   int _productPageIndex = 0;
+
+  final GlobalKey _backButtonKey = GlobalKey();
   final GlobalKey _pillsKey = GlobalKey();
   final GlobalKey _listKey = GlobalKey();
-  int? _highlightedCategoryIndex;
-  int? _highlightedProductIndex;
   final GlobalKey _checkoutKey = GlobalKey();
   final GlobalKey _prevPageKey = GlobalKey();
   final GlobalKey _nextPageKey = GlobalKey();
+  List<GlobalKey> _pillKeys = const [];
+
+  bool _isBackHighlighted = false;
+  int? _highlightedCategoryIndex;
+  int? _highlightedProductIndex;
   bool _isPrevPageHighlighted = false;
   bool _isNextPageHighlighted = false;
   bool _isCheckoutHighlighted = false;
@@ -77,6 +82,7 @@ class _ComedorViewState extends State<ComedorView> {
       if (!mounted) return;
       setState(() {
         _categories = loaded;
+        _pillKeys = List.generate(loaded.length, (_) => GlobalKey());
         _selectedCategoryIndex = 0;
         _productPageIndex = 0;
         _isLoading = false;
@@ -238,12 +244,14 @@ class _ComedorViewState extends State<ComedorView> {
 
     if (event is LeapHandTracking) {
       if (!event.isHandDetected) {
-        if (_highlightedCategoryIndex != null ||
+        if (_isBackHighlighted ||
+            _highlightedCategoryIndex != null ||
             _highlightedProductIndex != null ||
             _isCheckoutHighlighted ||
             _isPrevPageHighlighted ||
             _isNextPageHighlighted) {
           setState(() {
+            _isBackHighlighted = false;
             _highlightedCategoryIndex = null;
             _highlightedProductIndex = null;
             _isCheckoutHighlighted = false;
@@ -260,48 +268,61 @@ class _ComedorViewState extends State<ComedorView> {
         event.normalizedY.clamp(0.0, 1.0) * screenSize.height,
       );
 
-      final pillsRect = _globalRectOf(_pillsKey);
-      final prevRect =
-          _productPageCount > 1 ? _globalRectOf(_prevPageKey)?.inflate(8) : null;
-      final nextRect =
-          _productPageCount > 1 ? _globalRectOf(_nextPageKey)?.inflate(8) : null;
+      final backRect = _globalRectOf(_backButtonKey)?.inflate(10);
+      final prevRect = _productPageCount > 1
+          ? _globalRectOf(_prevPageKey)?.inflate(8)
+          : null;
+      final nextRect = _productPageCount > 1
+          ? _globalRectOf(_nextPageKey)?.inflate(8)
+          : null;
       final listRect = _globalRectOf(_listKey);
       final checkoutRect =
           _cartItems.isNotEmpty ? _globalRectOf(_checkoutKey) : null;
 
+      bool nextBack = false;
       int? nextCat;
       int? nextProd;
       bool nextCheckout = false;
       bool nextPrev = false;
       bool nextNext = false;
 
-      if (pillsRect != null &&
-          pillsRect.inflate(8).contains(pointer) &&
-          _categories.isNotEmpty) {
-        final relX = ((pointer.dx - pillsRect.left) / pillsRect.width)
-            .clamp(0.0, 0.9999);
-        nextCat = (relX * _categories.length).floor();
-      } else if (prevRect != null && prevRect.contains(pointer)) {
-        nextPrev = true;
-      } else if (nextRect != null && nextRect.contains(pointer)) {
-        nextNext = true;
-      } else if (listRect != null &&
-          listRect.contains(pointer) &&
-          _productPageEnd > _productPageStart) {
-        final visibleCount = _productPageEnd - _productPageStart;
-        final relY = ((pointer.dy - listRect.top) / listRect.height)
-            .clamp(0.0, 0.9999);
-        nextProd = _productPageStart + (relY * visibleCount).floor();
-      } else if (checkoutRect != null && checkoutRect.contains(pointer)) {
-        nextCheckout = true;
+      if (backRect != null && backRect.contains(pointer)) {
+        nextBack = true;
+      } else {
+        for (var i = 0; i < _pillKeys.length; i++) {
+          final rect = _globalRectOf(_pillKeys[i])?.inflate(6);
+          if (rect != null && rect.contains(pointer)) {
+            nextCat = i;
+            break;
+          }
+        }
       }
 
-      if (_highlightedCategoryIndex != nextCat ||
+      if (!nextBack && nextCat == null) {
+        if (prevRect != null && prevRect.contains(pointer)) {
+          nextPrev = true;
+        } else if (nextRect != null && nextRect.contains(pointer)) {
+          nextNext = true;
+        } else if (listRect != null &&
+            listRect.contains(pointer) &&
+            _productPageEnd > _productPageStart) {
+          final visibleCount = _productPageEnd - _productPageStart;
+          final relY = ((pointer.dy - listRect.top) / listRect.height)
+              .clamp(0.0, 0.9999);
+          nextProd = _productPageStart + (relY * visibleCount).floor();
+        } else if (checkoutRect != null && checkoutRect.contains(pointer)) {
+          nextCheckout = true;
+        }
+      }
+
+      if (_isBackHighlighted != nextBack ||
+          _highlightedCategoryIndex != nextCat ||
           _highlightedProductIndex != nextProd ||
           _isCheckoutHighlighted != nextCheckout ||
           _isPrevPageHighlighted != nextPrev ||
           _isNextPageHighlighted != nextNext) {
         setState(() {
+          _isBackHighlighted = nextBack;
           _highlightedCategoryIndex = nextCat;
           _highlightedProductIndex = nextProd;
           _isCheckoutHighlighted = nextCheckout;
@@ -318,6 +339,10 @@ class _ComedorViewState extends State<ComedorView> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
+        if (_isBackHighlighted) {
+          _confirmExitIfCartNotEmpty(widget.onReturnToHome);
+          break;
+        }
         final hoveredCat = _highlightedCategoryIndex;
         if (hoveredCat != null) {
           if (hoveredCat != _selectedCategoryIndex) {
@@ -508,6 +533,9 @@ class _ComedorViewState extends State<ComedorView> {
                     children: [
                       Flexible(
                         child: _BackToServicesButton(
+                          key: _backButtonKey,
+                          isPortrait: isPortrait,
+                          isHighlighted: _isBackHighlighted,
                           onPressed: () =>
                               _confirmExitIfCartNotEmpty(widget.onReturnToHome),
                         ),
@@ -535,6 +563,7 @@ class _ComedorViewState extends State<ComedorView> {
                   if (_categories.isNotEmpty)
                     CafeteriaCategorySelector(
                       key: _pillsKey,
+                      itemKeys: _pillKeys,
                       categories: _categories
                           .map((c) => c.title)
                           .toList(growable: false),
@@ -1693,10 +1722,13 @@ class _SubtleConfirmButtonState extends State<_SubtleConfirmButton> {
 
 class _BackToServicesButton extends StatefulWidget {
   final bool isPortrait;
+  final bool isHighlighted;
   final VoidCallback onPressed;
 
   const _BackToServicesButton({
+    super.key,
     required this.isPortrait,
+    this.isHighlighted = false,
     required this.onPressed,
   });
 
@@ -1709,6 +1741,7 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
 
   @override
   Widget build(BuildContext context) {
+    final active = _isHovered || widget.isHighlighted;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovered = true),
@@ -1716,10 +1749,10 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered ? const Color(0xCC16233B) : const Color(0x9908101E),
+          color: active ? const Color(0xCC16233B) : const Color(0x9908101E),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: _isHovered
+            color: active
                 ? Colors.white.withValues(alpha: 0.65)
                 : Colors.white.withValues(alpha: 0.35),
             width: 1.4,
@@ -1753,6 +1786,3 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
     );
   }
 }
-
-
-

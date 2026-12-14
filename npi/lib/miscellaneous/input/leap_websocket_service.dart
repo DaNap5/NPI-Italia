@@ -1,5 +1,6 @@
 ﻿import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'leap_event.dart';
 
@@ -14,17 +15,31 @@ class LeapWebSocketService {
 
   Stream<LeapEvent> get events => _controller.stream;
 
-  void connect() {
+  Future<void> connect() async {
     if (_isDisposed) return;
     _reconnectTimer?.cancel();
     try {
-      _channel = WebSocketChannel.connect(Uri.parse(url));
+      final channel = WebSocketChannel.connect(Uri.parse(url));
+      await channel.ready;
+      if (_isDisposed) {
+        await channel.sink.close();
+        return;
+      }
+      _channel = channel;
+      debugPrint('[LeapWS] Connesso a $url');
       _channel!.stream.listen(
         _handleMessage,
-        onError: (_) => _scheduleReconnect(),
-        onDone: _scheduleReconnect,
+        onError: (e) {
+          debugPrint('[LeapWS] Errore stream: $e');
+          _scheduleReconnect();
+        },
+        onDone: () {
+          debugPrint('[LeapWS] Connessione chiusa');
+          _scheduleReconnect();
+        },
       );
-    } catch (_) {
+    } catch (e) {
+      debugPrint('[LeapWS] Impossibile connettersi a $url: $e');
       _scheduleReconnect();
     }
   }

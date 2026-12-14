@@ -15,6 +15,10 @@ class MiscellaneousHomeView extends StatelessWidget {
   final VoidCallback? onLanguageTap;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback? onOpenTutorial;
+  final GlobalKey? gridKey;
+  final GlobalKey? tutorialButtonKey;
+  final bool isTutorialHighlighted;
 
   const MiscellaneousHomeView({
     super.key,
@@ -25,6 +29,10 @@ class MiscellaneousHomeView extends StatelessWidget {
     this.onLanguageTap,
     this.onPrevious,
     this.onNext,
+    this.onOpenTutorial,
+    this.gridKey,
+    this.tutorialButtonKey,
+    this.isTutorialHighlighted = false,
   });
 
   @override
@@ -139,6 +147,7 @@ class MiscellaneousHomeView extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 18),
                                 SizedBox(
+                                  key: gridKey,
                                   width: gridWidth,
                                   height: gridHeight,
                                   child: GridView.builder(
@@ -180,8 +189,10 @@ class MiscellaneousHomeView extends StatelessWidget {
                         bottom: compact ? 8.0 : 14.0,
                         right: horizontalPadding,
                         child: _TutorialQuestionButton(
-                          isPortrait: true,
-                          onTap: onTutorialTap ?? () {},
+                          key: tutorialButtonKey,
+                          isPortrait: true, // false nel ramo landscape
+                          isHighlighted: isTutorialHighlighted,
+                          onTap: onTutorialTap ?? onOpenTutorial ?? () {},
                         ),
                       ),
                     ],
@@ -256,6 +267,7 @@ class MiscellaneousHomeView extends StatelessWidget {
 
                                 return Center(
                                   child: SizedBox(
+                                    key: gridKey,
                                     width: gridWidth,
                                     height: gridHeight,
                                     child: GridView.builder(
@@ -301,8 +313,10 @@ class MiscellaneousHomeView extends StatelessWidget {
                       bottom: compact ? 8.0 : 14.0,
                       right: horizontalPadding,
                       child: _TutorialQuestionButton(
-                        isPortrait: false,
-                        onTap: onTutorialTap ?? () {},
+                        key: tutorialButtonKey,
+                        isPortrait: false, // false nel ramo landscape
+                        isHighlighted: isTutorialHighlighted,
+                        onTap: onTutorialTap ?? onOpenTutorial ?? () {},
                       ),
                     ),
                   ],
@@ -421,10 +435,13 @@ class _SpainFlagLanguageButtonState extends State<_SpainFlagLanguageButton> {
 class _TutorialQuestionButton extends StatefulWidget {
   final bool isPortrait;
   final VoidCallback onTap;
+  final bool isHighlighted;
 
   const _TutorialQuestionButton({
+    super.key,
     required this.isPortrait,
     required this.onTap,
+    this.isHighlighted = false
   });
 
   @override
@@ -437,6 +454,7 @@ class _TutorialQuestionButtonState extends State<_TutorialQuestionButton> {
   @override
   Widget build(BuildContext context) {
     final dim = widget.isPortrait ? 54.0 : 46.0;
+    final active = _isHovered || widget.isHighlighted; // <-- qui
 
     return Semantics(
       button: true,
@@ -460,12 +478,12 @@ class _TutorialQuestionButtonState extends State<_TutorialQuestionButton> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: _isHovered
+                color: active
                     ? Colors.white.withValues(alpha: 0.10)
                     : Colors.transparent,
                 border: Border.all(
                   color: Colors.white.withValues(
-                    alpha: _isHovered ? 0.55 : 0.30,
+                    alpha: active ? 0.55 : 0.30,
                   ),
                   width: 1.4,
                 ),
@@ -474,7 +492,7 @@ class _TutorialQuestionButtonState extends State<_TutorialQuestionButton> {
                 Icons.question_mark_rounded,
                 size: widget.isPortrait ? 28 : 23,
                 color: Colors.white.withValues(
-                  alpha: _isHovered ? 0.92 : 0.68,
+                  alpha: active ? 0.92 : 0.68,
                 ),
               ),
             ),
