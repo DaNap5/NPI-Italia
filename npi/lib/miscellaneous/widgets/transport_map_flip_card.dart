@@ -1,4 +1,4 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class BusStopPin {
@@ -201,7 +201,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
                 'Horarios de transporte',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 18,
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -212,7 +212,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
           Expanded(
             child: ListView.separated(
               itemCount: widget.schedules.length,
-              separatorBuilder: (_, __) => Divider(
+              separatorBuilder: (_, _) => Divider(
                 color: Colors.white.withValues(alpha: 0.12),
                 height: 14,
               ),
@@ -246,7 +246,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 14,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -256,7 +256,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
                       row.frequency,
                       style: const TextStyle(
                         color: Color(0xFFFFE082),
-                        fontSize: 13.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -368,3 +368,4 @@ class _PinPainter extends CustomPainter {
   bool shouldRepaint(covariant _PinPainter oldDelegate) =>
       oldDelegate.color != color;
 }
+
