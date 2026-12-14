@@ -964,44 +964,44 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
         color: const Color(0xEC0A1222),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: widget.accentColor.withValues(alpha: 0.80),
-          width: 1.5,
+          width: 1.6,
         ),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: const Color(0xFF16233B),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(15),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.shopping_bag_rounded,
-                  size: 18,
+                  size: 24,
                   color: widget.accentColor,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(
                   '${widget.itemCount}',
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: 19,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1011,15 +1011,16 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
                   'Tu pedido',
                   style: TextStyle(
                     color: Color(0xFFCBD5E1),
-                    fontSize: 12,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   widget.formattedTotal,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: 24,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -1039,27 +1040,27 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
                         widget.accentColor,
                       )
                     : widget.accentColor,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: TextButton.icon(
                 onPressed: widget.onCheckoutPressed,
                 icon: const Icon(
                   Icons.qr_code_2_rounded,
-                  size: 20,
+                  size: 25,
                   color: Color(0xFF08101E),
                 ),
                 label: const Text(
                   'Finalizar pedido',
                   style: TextStyle(
                     color: Color(0xFF08101E),
-                    fontSize: 14.5,
+                    fontSize: 19,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 style: TextButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+                    horizontal: 20,
+                    vertical: 14,
                   ),
                 ),
               ),
@@ -1192,31 +1193,7 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2B1D04),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(
-                              color: const Color(0xFFFFCA28),
-                              width: 1.3,
-                            ),
-                          ),
-                          child: Text(
-                            widget.product.formattedPrice,
-                            maxLines: 1,
-                            style: const TextStyle(
-                              color: Color(0xFFFFECB3),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        if (widget.quantityInCart > 0)
+                        if (widget.quantityInCart > 0) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -1231,89 +1208,62 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                               ),
                             ),
                             child: Text(
-                              '${widget.quantityInCart} uds',
-                              maxLines: 1,
+                              '${widget.quantityInCart} en pedido',
                               style: const TextStyle(
                                 color: Color(0xFFB9F6CA),
-                                fontSize: 11,
+                                fontSize: 10.5,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          )
-                        else
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 13,
-                                color: Color(0xFFCBD5E1),
-                              ),
-                              SizedBox(width: 3),
-                              Text(
-                                'Añadir',
-                                style: TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
                           ),
+                          const SizedBox(height: 5),
+                        ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: widget.accentColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            widget.product.formattedPrice,
+                            style: const TextStyle(
+                              color: Color(0xFF08101E),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
                       ],
                     )
                   else
                     Row(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         if (widget.quantityInCart > 0) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 7,
+                              horizontal: 9,
+                              vertical: 4,
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF06291A),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(11),
                               border: Border.all(
                                 color: const Color(0xFF00E676),
-                                width: 1.4,
+                                width: 1.2,
                               ),
                             ),
                             child: Text(
                               '${widget.quantityInCart} en pedido',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Color(0xFFB9F6CA),
-                                fontSize: 12,
+                                fontSize: 11.5,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                        ] else ...[
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 15,
-                                color: Color(0xFFCBD5E1),
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Añadir',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
                           ),
                           const SizedBox(width: 8),
                         ],
@@ -1323,21 +1273,15 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                             vertical: 7,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2B1D04),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0xFFFFCA28),
-                              width: 1.4,
-                            ),
+                            color: widget.accentColor,
+                            borderRadius: BorderRadius.circular(13),
                           ),
                           child: Text(
                             widget.product.formattedPrice,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFFFFECB3),
+                              color: Color(0xFF08101E),
                               fontSize: 14,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
                         ),
@@ -1609,4 +1553,3 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
     );
   }
 }
-

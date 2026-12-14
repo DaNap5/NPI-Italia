@@ -514,20 +514,6 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: _SubtleOutlineButton(
-                      icon: _showMobilePreview
-                          ? Icons.qr_code_2_rounded
-                          : Icons.smartphone_rounded,
-                      label: _showMobilePreview
-                          ? 'Ver código QR'
-                          : 'Simular móvil',
-                      onPressed: () => setState(() {
-                        _showMobilePreview = !_showMobilePreview;
-                      }),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
                     child: _SubtleSolidButton(
                       label: _mobileConfirmed
                           ? 'Nuevo pedido'
