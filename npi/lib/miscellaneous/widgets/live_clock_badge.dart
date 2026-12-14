@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 
@@ -33,51 +33,62 @@ class _LiveClockBadgeState extends State<LiveClockBadge> {
 
   @override
   Widget build(BuildContext context) {
+    final isPortrait = MediaQuery.sizeOf(context).height > MediaQuery.sizeOf(context).width;
     final timeStr = '${_two(_now.hour)}:${_two(_now.minute)}:${_two(_now.second)}';
     final dateStr = '${_two(_now.day)}/${_two(_now.month)}/${_now.year}';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: isPortrait ? 20 : 16,
+        vertical: isPortrait ? 12 : 9,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xCC0A1324),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.28),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.28),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.30),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.access_time_rounded, color: Color(0xFFFFC45C), size: 16),
-          const SizedBox(width: 6),
+          Icon(
+            Icons.access_time_rounded,
+            color: const Color(0xFFFFC45C),
+            size: isPortrait ? 26 : 21,
+          ),
+          SizedBox(width: isPortrait ? 10 : 8),
           Text(
             timeStr,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-              fontFeatures: [FontFeature.tabularFigures()],
+              fontSize: isPortrait ? 23 : 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: isPortrait ? 12 : 10),
           Container(
-            width: 1,
-            height: 12,
-            color: Colors.white.withValues(alpha: 0.25),
+            width: 1.5,
+            height: isPortrait ? 20 : 16,
+            color: Colors.white.withValues(alpha: 0.28),
           ),
-          const SizedBox(width: 8),
+          SizedBox(width: isPortrait ? 12 : 10),
           Text(
             dateStr,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.8),
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
+              color: Colors.white.withValues(alpha: 0.88),
+              fontSize: isPortrait ? 19 : 15,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
