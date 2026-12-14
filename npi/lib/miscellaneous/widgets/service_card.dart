@@ -26,7 +26,12 @@ class _ServiceCardState extends State<ServiceCard> {
   Widget build(BuildContext context) {
     final isSelected = _isHovered || widget.isHighlighted;
     final accent = widget.service.accentColor;
+    final screenSize = MediaQuery.sizeOf(context);
+    final isPortrait = screenSize.height > screenSize.width;
     final borderRadius = BorderRadius.circular(27);
+    final innerRadius = BorderRadius.circular(25);
+    final imageFraction = isPortrait ? 0.78 : 0.70;
+    final titleFontSize = isPortrait ? 25.0 : 20.5;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -82,31 +87,40 @@ class _ServiceCardState extends State<ServiceCard> {
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
+                  padding: EdgeInsets.fromLTRB(
+                    isPortrait ? 10 : 10,
+                    isPortrait ? 10 : 8,
+                    isPortrait ? 10 : 10,
+                    isPortrait ? 16 : 13,
                   ),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Image.asset(
-                          widget.service.imageAsset,
-                          fit: BoxFit.contain,
-                          semanticLabel: widget.service.title,
+                        child: ClipRRect(
+                          borderRadius: innerRadius,
+                          child: FractionallySizedBox(
+                            widthFactor: imageFraction,
+                            heightFactor: imageFraction,
+                            child: Image.asset(
+                              widget.service.imageAsset,
+                              fit: BoxFit.contain,
+                              semanticLabel: widget.service.title,
+                            ),
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: isPortrait ? 5 : 4),
                       Text(
                         widget.service.title,
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
-                          fontSize: 17,
+                          fontSize: titleFontSize,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.2,
+                          height: 1.15,
                         ),
                       ),
                     ],
