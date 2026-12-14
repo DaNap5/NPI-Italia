@@ -41,7 +41,7 @@ class ComedorView extends StatefulWidget {
 }
 
 class _ComedorViewState extends State<ComedorView> {
-  static const double _minCardHeight = 96.0;
+  static const double _minCardHeight = 104.0;
   int _productsPerPage = 3;
 
   final KioskQrServer _qrServer = KioskQrServer();
@@ -374,20 +374,23 @@ class _ComedorViewState extends State<ComedorView> {
             borderRadius: BorderRadius.circular(24),
             side: const BorderSide(color: Color(0xFFFFCA28), width: 1.6),
           ),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+          contentPadding: const EdgeInsets.fromLTRB(24, 14, 24, 12),
+          actionsPadding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
           title: const Row(
             children: [
               Icon(
                 Icons.warning_amber_rounded,
                 color: Color(0xFFFFCA28),
-                size: 26,
+                size: 34,
               ),
-              SizedBox(width: 10),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   '¿Salir del Comedor?',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 19,
+                    fontSize: 26,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -398,17 +401,21 @@ class _ComedorViewState extends State<ComedorView> {
             'Tienes productos en tu pedido. Si cambias de sección ahora, se perderá todo el carrito.',
             style: TextStyle(
               color: Color(0xFFE2E8F0),
-              fontSize: 14,
-              height: 1.4,
+              fontSize: 19.5,
+              height: 1.45,
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+              ),
               child: const Text(
                 'Seguir pidiendo',
                 style: TextStyle(
                   color: Colors.white,
+                  fontSize: 19,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -417,14 +424,15 @@ class _ComedorViewState extends State<ComedorView> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFFFCA28),
                 foregroundColor: const Color(0xFF08101E),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text(
                 'Salir y vaciar',
-                style: TextStyle(fontWeight: FontWeight.w900),
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
               ),
             ),
           ],
@@ -453,16 +461,17 @@ class _ComedorViewState extends State<ComedorView> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final compact = constraints.maxHeight < 680;
-            final horizontalPadding = (constraints.maxWidth * 0.055)
+            final isPortrait = constraints.maxHeight > constraints.maxWidth;
+            final horizontalPadding = (constraints.maxWidth * 0.05)
                 .clamp(16.0, 24.0)
                 .toDouble();
-            final iconSize = compact ? 40.0 : 54.0;
+            final iconSize = compact ? 42.0 : 56.0;
             final isKioskWide = constraints.maxWidth >= 900;
 
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
-                compact ? 4 : 10,
+                compact ? 6 : 12,
                 horizontalPadding,
                 compact ? 16 : 28,
               ),
@@ -473,6 +482,7 @@ class _ComedorViewState extends State<ComedorView> {
                     children: [
                       Flexible(
                         child: _BackToServicesButton(
+                          isPortrait: isPortrait,
                           onPressed: () => _confirmExitIfCartNotEmpty(widget.onReturnToHome),
                         ),
                       ),
@@ -480,6 +490,7 @@ class _ComedorViewState extends State<ComedorView> {
                       const LiveClockBadge(),
                     ],
                   ),
+                  SizedBox(height: isPortrait ? 6 : 2),
                   Image.asset(
                     service.imageAsset,
                     width: iconSize,
@@ -487,14 +498,14 @@ class _ComedorViewState extends State<ComedorView> {
                     fit: BoxFit.contain,
                     semanticLabel: service.title,
                   ),
-                  SizedBox(height: compact ? 1 : 4),
+                  SizedBox(height: compact ? 2 : 5),
                   Header(
                     title: 'Comedor Universitario',
                     subtitle: activeCat?.description ?? service.description,
-                    titleFontSize: compact ? 22 : 27,
-                    subtitleFontSize: compact ? 12 : 13.5,
+                    titleFontSize: isPortrait ? (compact ? 29 : 36) : (compact ? 25 : 30),
+                    subtitleFontSize: isPortrait ? (compact ? 16.5 : 18) : (compact ? 13.5 : 15),
                   ),
-                  SizedBox(height: compact ? 4 : 8),
+                  SizedBox(height: isPortrait ? 8 : (compact ? 4 : 8)),
                   if (_categories.isNotEmpty)
                     CafeteriaCategorySelector(
                       key: _pillsKey,
@@ -508,7 +519,7 @@ class _ComedorViewState extends State<ComedorView> {
                       accentColor: service.accentColor,
                       onCategorySelected: _selectCategoryByTitle,
                     ),
-                  SizedBox(height: compact ? 6 : 10),
+                  SizedBox(height: isPortrait ? 10 : (compact ? 6 : 10)),
                   Expanded(
                     child: _isLoading
                         ? const Center(
@@ -550,7 +561,7 @@ class _ComedorViewState extends State<ComedorView> {
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: compact ? 19 : 23,
+                                          fontSize: isPortrait ? (compact ? 25 : 30) : (compact ? 21 : 25),
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
@@ -637,22 +648,26 @@ class _ComedorViewState extends State<ComedorView> {
                                           children: [
                                             IconButton(
                                               onPressed: () => _changeProductPage(-1),
+                                              iconSize: isPortrait ? 32 : 26,
+                                              padding: EdgeInsets.all(isPortrait ? 12 : 8),
                                               icon: const Icon(Icons.chevron_left_rounded, color: Colors.white),
                                               tooltip: 'Página anterior',
                                             ),
                                             Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                                              padding: const EdgeInsets.symmetric(horizontal: 14),
                                               child: Text(
                                                 '${_productPageIndex + 1} / $_productPageCount',
                                                 style: TextStyle(
-                                                  color: Colors.white.withValues(alpha: 0.9),
-                                                  fontSize: compact ? 13 : 15,
+                                                  color: Colors.white.withValues(alpha: 0.92),
+                                                  fontSize: isPortrait ? 17 : (compact ? 13 : 15),
                                                   fontWeight: FontWeight.w800,
                                                 ),
                                               ),
                                             ),
                                             IconButton(
                                               onPressed: () => _changeProductPage(1),
+                                              iconSize: isPortrait ? 32 : 26,
+                                              padding: EdgeInsets.all(isPortrait ? 12 : 8),
                                               icon: const Icon(Icons.chevron_right_rounded, color: Colors.white),
                                               tooltip: 'Página siguiente',
                                             ),
@@ -665,12 +680,13 @@ class _ComedorViewState extends State<ComedorView> {
                               ),
                   ),
                   if (_cartItems.isNotEmpty) ...[
-                    SizedBox(height: compact ? 6 : 8),
+                    SizedBox(height: compact ? 8 : 10),
                     _BottomOrderCheckoutBar(
                       key: _checkoutKey,
                       itemCount: _cartTotalCount,
                       formattedTotal: _formattedCartTotal,
                       accentColor: service.accentColor,
+                      isPortrait: isPortrait,
                       onCheckoutPressed: () =>
                           _openFinalOrderQrDialog(service.accentColor),
                     ),
@@ -753,17 +769,26 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final isPortrait = size.height > size.width;
+
     return Dialog(
       backgroundColor: const Color(0xFF0A1222),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isPortrait ? 10 : 24,
+        vertical: isPortrait ? 20 : 24,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: widget.accentColor, width: 1.6),
+        borderRadius: BorderRadius.circular(30),
+        side: BorderSide(color: widget.accentColor, width: 2.2),
       ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
+        constraints: BoxConstraints(
+          maxWidth: 660,
+          maxHeight: size.height * 0.90,
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(isPortrait ? 24 : 26),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -773,44 +798,44 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(18),
                       child: Image.asset(
                         widget.product.imageAsset,
-                        width: 68,
-                        height: 68,
+                        width: isPortrait ? 92 : 84,
+                        height: isPortrait ? 92 : 84,
                         fit: BoxFit.cover,
                       ),
                     ),
-                    const SizedBox(width: 14),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             widget.product.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 18.5,
-                              fontWeight: FontWeight.w800,
+                              fontSize: isPortrait ? 24 : 21,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
                             '${widget.product.formattedPrice} · ${widget.product.calories}',
-                            style: const TextStyle(
-                              color: Color(0xFFFFE082),
-                              fontSize: 13.5,
+                            style: TextStyle(
+                              color: const Color(0xFFFFE082),
+                              fontSize: isPortrait ? 17.5 : 15,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                           if (widget.existingQuantity > 0) ...[
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 6),
                             Text(
                               'Ya tienes ${widget.existingQuantity} en tu pedido',
-                              style: const TextStyle(
-                                color: Color(0xFF86EFAC),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
+                              style: TextStyle(
+                                color: const Color(0xFF86EFAC),
+                                fontSize: isPortrait ? 18 : 15,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
                           ],
@@ -819,19 +844,19 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 Text(
                   widget.product.description,
-                  style: const TextStyle(
-                    color: Color(0xFFF1F5F9),
-                    fontSize: 14,
-                    height: 1.4,
+                  style: TextStyle(
+                    color: const Color(0xFFF1F5F9),
+                    fontSize: isPortrait ? 17 : 15.5,
+                    height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 8,
-                  runSpacing: 6,
+                  runSpacing: 8,
                   children: widget.product.allergens.isEmpty
                       ? const [
                           _AllergenBadge(
@@ -854,28 +879,29 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                             )
                             .toList(growable: false),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 22),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isPortrait ? 18 : 16,
+                    vertical: isPortrait ? 18 : 14,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF111C33),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(22),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.16),
+                      color: Colors.white.withValues(alpha: 0.20),
+                      width: 1.5,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Cantidad',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                          fontSize: isPortrait ? 22 : 18,
+                          fontWeight: FontWeight.w800,
                         ),
                       ),
                       Row(
@@ -883,17 +909,20 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                           _DialogStepButton(
                             icon: Icons.remove_rounded,
                             enabled: _quantity > 1,
+                            isPortrait: isPortrait,
                             onPressed: () => setState(() {
                               if (_quantity > 1) _quantity--;
                             }),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isPortrait ? 20 : 18,
+                            ),
                             child: Text(
                               '$_quantity',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.white,
-                                fontSize: 20,
+                                fontSize: isPortrait ? 32 : 26,
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
@@ -901,6 +930,7 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                           _DialogStepButton(
                             icon: Icons.add_rounded,
                             enabled: _quantity < 9,
+                            isPortrait: isPortrait,
                             onPressed: () => setState(() {
                               if (_quantity < 9) _quantity++;
                             }),
@@ -910,21 +940,23 @@ class _AddProductToOrderDialogState extends State<_AddProductToOrderDialog> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
                       child: _SubtleCancelButton(
                         label: 'Cancelar',
+                        isPortrait: isPortrait,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 14),
                     Expanded(
                       flex: 2,
                       child: _SubtleConfirmButton(
                         label: 'Añadir · $_formattedLineTotal',
                         accentColor: widget.accentColor,
+                        isPortrait: isPortrait,
                         onPressed: () => Navigator.of(context).pop(_quantity),
                       ),
                     ),
@@ -943,6 +975,7 @@ class _BottomOrderCheckoutBar extends StatefulWidget {
   final int itemCount;
   final String formattedTotal;
   final Color accentColor;
+  final bool isPortrait;
   final VoidCallback onCheckoutPressed;
 
   const _BottomOrderCheckoutBar({
@@ -950,6 +983,7 @@ class _BottomOrderCheckoutBar extends StatefulWidget {
     required this.itemCount,
     required this.formattedTotal,
     required this.accentColor,
+    required this.isPortrait,
     required this.onCheckoutPressed,
   });
 
@@ -964,37 +998,73 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: EdgeInsets.symmetric(
+        horizontal: widget.isPortrait ? 20 : 18,
+        vertical: widget.isPortrait ? 20 : 15,
+      ),
       decoration: BoxDecoration(
         color: const Color(0xEC0A1222),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(26),
         border: Border.all(
-          color: widget.accentColor.withValues(alpha: 0.80),
-          width: 1.5,
+          color: widget.accentColor.withValues(alpha: 0.90),
+          width: 2.0,
         ),
       ),
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.isPortrait ? 16 : 14,
+              vertical: widget.isPortrait ? 14 : 11,
+            ),
             decoration: BoxDecoration(
               color: const Color(0xFF16233B),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.22),
+                width: 1.4,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.shopping_bag_rounded,
-                  size: 18,
+                  size: widget.isPortrait ? 30 : 24,
                   color: widget.accentColor,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(
                   '${widget.itemCount}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 15,
+                    fontSize: widget.isPortrait ? 24 : 19,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Tu pedido',
+                  style: TextStyle(
+                    color: const Color(0xFFCBD5E1),
+                    fontSize: widget.isPortrait ? 16.5 : 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.formattedTotal,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: widget.isPortrait ? 28 : 22,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -1002,30 +1072,6 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'Tu pedido',
-                  style: TextStyle(
-                    color: Color(0xFFCBD5E1),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  widget.formattedTotal,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
-            ),
-          ),
           MouseRegion(
             cursor: SystemMouseCursors.click,
             onEnter: (_) => setState(() => _isHovered = true),
@@ -1039,27 +1085,27 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
                         widget.accentColor,
                       )
                     : widget.accentColor,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(20),
               ),
               child: TextButton.icon(
                 onPressed: widget.onCheckoutPressed,
-                icon: const Icon(
+                icon: Icon(
                   Icons.qr_code_2_rounded,
-                  size: 20,
-                  color: Color(0xFF08101E),
+                  size: widget.isPortrait ? 30 : 24,
+                  color: const Color(0xFF08101E),
                 ),
-                label: const Text(
+                label: Text(
                   'Finalizar pedido',
                   style: TextStyle(
-                    color: Color(0xFF08101E),
-                    fontSize: 14.5,
+                    color: const Color(0xFF08101E),
+                    fontSize: widget.isPortrait ? 20.5 : 17,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: widget.isPortrait ? 24 : 18,
+                    vertical: widget.isPortrait ? 22 : 16,
                   ),
                 ),
               ),
@@ -1097,7 +1143,9 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
   Widget build(BuildContext context) {
     final isSelected = _isHovered || widget.isHighlighted;
     final radius = BorderRadius.circular(22);
-    final isCompact = MediaQuery.sizeOf(context).width < 520;
+    final size = MediaQuery.sizeOf(context);
+    final isPortrait = size.height > size.width;
+    final isCompact = size.width < 520;
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -1126,8 +1174,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
             onTap: widget.onTap,
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 10 : 12,
-                vertical: isCompact ? 8 : 10,
+                horizontal: isCompact ? 11 : 13,
+                vertical: isCompact ? 9 : 11,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -1136,8 +1184,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                     borderRadius: BorderRadius.circular(14),
                     child: Image.asset(
                       widget.product.imageAsset,
-                      width: isCompact ? 50 : 60,
-                      height: isCompact ? 50 : 60,
+                      width: isCompact ? 54 : 62,
+                      height: isCompact ? 54 : 62,
                       fit: BoxFit.cover,
                     ),
                   ),
@@ -1153,23 +1201,23 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: isCompact ? 14.5 : 16,
+                            fontSize: isPortrait ? 20.5 : (isCompact ? 17 : 18.5),
                             fontWeight: FontWeight.w800,
                             height: 1.15,
                           ),
                         ),
-                        SizedBox(height: isCompact ? 2 : 3),
+                        SizedBox(height: isCompact ? 3 : 4),
                         Text(
                           widget.product.description,
-                          maxLines: isCompact ? 1 : 2,
+                          maxLines: isCompact ? 2 : 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: const Color(0xFFE2E8F0),
-                            fontSize: isCompact ? 12 : 12.5,
-                            height: 1.2,
+                            fontSize: isPortrait ? 15.5 : (isCompact ? 13.5 : 14.5),
+                            height: 1.22,
                           ),
                         ),
-                        SizedBox(height: isCompact ? 3 : 4),
+                        SizedBox(height: isCompact ? 4 : 5),
                         Text(
                           widget.product.allergens.isEmpty
                               ? '${widget.product.calories} · Sin alérgenos'
@@ -1178,7 +1226,7 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: const Color(0xFFFFE082),
-                            fontSize: isCompact ? 11 : 12,
+                            fontSize: isPortrait ? 14.5 : (isCompact ? 12.5 : 13.5),
                             fontWeight: FontWeight.w700,
                             height: 1.15,
                           ),
@@ -1193,72 +1241,86 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 4,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isPortrait ? 12 : 10,
+                            vertical: isPortrait ? 7 : 5,
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF2B1D04),
-                            borderRadius: BorderRadius.circular(11),
+                            borderRadius: BorderRadius.circular(13),
                             border: Border.all(
                               color: const Color(0xFFFFCA28),
-                              width: 1.3,
+                              width: 1.5,
                             ),
                           ),
                           child: Text(
                             widget.product.formattedPrice,
                             maxLines: 1,
-                            style: const TextStyle(
-                              color: Color(0xFFFFECB3),
-                              fontSize: 13,
+                            style: TextStyle(
+                              color: const Color(0xFFFFECB3),
+                              fontSize: isPortrait ? 18 : 15,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 6),
                         if (widget.quantityInCart > 0)
                           Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isPortrait ? 11 : 9,
+                              vertical: isPortrait ? 5 : 4,
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF06291A),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.circular(12),
                               border: Border.all(
                                 color: const Color(0xFF00E676),
-                                width: 1.2,
+                                width: 1.3,
                               ),
                             ),
                             child: Text(
                               '${widget.quantityInCart} uds',
                               maxLines: 1,
-                              style: const TextStyle(
-                                color: Color(0xFFB9F6CA),
-                                fontSize: 11,
+                              style: TextStyle(
+                                color: const Color(0xFFB9F6CA),
+                                fontSize: isPortrait ? 15 : 13,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                           )
                         else
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 13,
-                                color: Color(0xFFCBD5E1),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: isPortrait ? 11 : 9,
+                              vertical: isPortrait ? 5 : 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF16233B),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.28),
+                                width: 1.2,
                               ),
-                              SizedBox(width: 3),
-                              Text(
-                                'Añadir',
-                                style: TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.add_circle_outline_rounded,
+                                  size: isPortrait ? 16 : 14,
+                                  color: Colors.white,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Añadir',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: isPortrait ? 15.5 : 13,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                       ],
                     )
@@ -1270,8 +1332,8 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                         if (widget.quantityInCart > 0) ...[
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 7,
+                              horizontal: 12,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: const Color(0xFF06291A),
@@ -1287,47 +1349,61 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Color(0xFFB9F6CA),
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                           ),
                           const SizedBox(width: 8),
                         ] else ...[
-                          const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.add_circle_outline_rounded,
-                                size: 15,
-                                color: Color(0xFFCBD5E1),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF16233B),
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                width: 1.2,
                               ),
-                              SizedBox(width: 4),
-                              Text(
-                                'Añadir',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.add_circle_outline_rounded,
+                                  size: 17,
+                                  color: Colors.white,
                                 ),
-                              ),
-                            ],
+                                SizedBox(width: 5),
+                                Text(
+                                  'Añadir',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(width: 8),
                         ],
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 11,
-                            vertical: 7,
+                            horizontal: 13,
+                            vertical: 8,
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF2B1D04),
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
                               color: const Color(0xFFFFCA28),
-                              width: 1.4,
+                              width: 1.5,
                             ),
                           ),
                           child: Text(
@@ -1336,7 +1412,7 @@ class _HoverableProductCardState extends State<_HoverableProductCard> {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Color(0xFFFFECB3),
-                              fontSize: 14,
+                              fontSize: 15,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -1371,7 +1447,7 @@ class _AllergenBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(18),
@@ -1380,13 +1456,13 @@ class _AllergenBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: border),
-          const SizedBox(width: 6),
+          Icon(icon, size: 17, color: border),
+          const SizedBox(width: 7),
           Text(
             label,
             style: TextStyle(
               color: fg,
-              fontSize: 12,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -1399,11 +1475,13 @@ class _AllergenBadge extends StatelessWidget {
 class _DialogStepButton extends StatefulWidget {
   final IconData icon;
   final bool enabled;
+  final bool isPortrait;
   final VoidCallback onPressed;
 
   const _DialogStepButton({
     required this.icon,
     required this.enabled,
+    required this.isPortrait,
     required this.onPressed,
   });
 
@@ -1416,6 +1494,8 @@ class _DialogStepButtonState extends State<_DialogStepButton> {
 
   @override
   Widget build(BuildContext context) {
+    final dim = widget.isPortrait ? 76.0 : 62.0;
+
     return MouseRegion(
       cursor: widget.enabled
           ? SystemMouseCursors.click
@@ -1423,26 +1503,26 @@ class _DialogStepButtonState extends State<_DialogStepButton> {
       onEnter: (_) => setState(() => _isHovered = true),
       onExit: (_) => setState(() => _isHovered = false),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(20),
         onTap: widget.enabled ? widget.onPressed : null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 140),
-          width: 40,
-          height: 40,
+          width: dim,
+          height: dim,
           decoration: BoxDecoration(
             color: !widget.enabled
                 ? const Color(0xFF0B1426).withValues(alpha: 0.5)
                 : _isHovered
-                ? const Color(0xFF1F3154)
-                : const Color(0xFF0B1426),
-            borderRadius: BorderRadius.circular(12),
+                ? const Color(0xFF243963)
+                : const Color(0xFF13203B),
+            borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: !widget.enabled
-                  ? Colors.white.withValues(alpha: 0.12)
+                  ? Colors.white.withValues(alpha: 0.14)
                   : _isHovered
-                  ? Colors.white.withValues(alpha: 0.65)
-                  : Colors.white.withValues(alpha: 0.28),
-              width: 1.4,
+                  ? Colors.white.withValues(alpha: 0.78)
+                  : Colors.white.withValues(alpha: 0.42),
+              width: 1.8,
             ),
           ),
           child: Icon(
@@ -1450,7 +1530,7 @@ class _DialogStepButtonState extends State<_DialogStepButton> {
             color: widget.enabled
                 ? Colors.white
                 : Colors.white.withValues(alpha: 0.35),
-            size: 20,
+            size: widget.isPortrait ? 38 : 30,
           ),
         ),
       ),
@@ -1460,9 +1540,14 @@ class _DialogStepButtonState extends State<_DialogStepButton> {
 
 class _SubtleCancelButton extends StatefulWidget {
   final String label;
+  final bool isPortrait;
   final VoidCallback onPressed;
 
-  const _SubtleCancelButton({required this.label, required this.onPressed});
+  const _SubtleCancelButton({
+    required this.label,
+    required this.isPortrait,
+    required this.onPressed,
+  });
 
   @override
   State<_SubtleCancelButton> createState() => _SubtleCancelButtonState();
@@ -1480,24 +1565,30 @@ class _SubtleCancelButtonState extends State<_SubtleCancelButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered ? const Color(0xFF1A2947) : const Color(0xFF111C33),
-          borderRadius: BorderRadius.circular(14),
+          color: _isHovered ? const Color(0xFF1F3154) : const Color(0xFF14223D),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: _isHovered
-                ? Colors.white.withValues(alpha: 0.65)
-                : Colors.white.withValues(alpha: 0.28),
-            width: 1.3,
+                ? Colors.white.withValues(alpha: 0.78)
+                : Colors.white.withValues(alpha: 0.40),
+            width: 1.8,
           ),
         ),
         child: TextButton(
           onPressed: widget.onPressed,
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(
+              vertical: widget.isPortrait ? 24 : 18,
+              horizontal: 14,
+            ),
           ),
           child: Text(
             widget.label,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: widget.isPortrait ? 20.5 : 17.5,
+            ),
           ),
         ),
       ),
@@ -1508,11 +1599,13 @@ class _SubtleCancelButtonState extends State<_SubtleCancelButton> {
 class _SubtleConfirmButton extends StatefulWidget {
   final String label;
   final Color accentColor;
+  final bool isPortrait;
   final VoidCallback onPressed;
 
   const _SubtleConfirmButton({
     required this.label,
     required this.accentColor,
+    required this.isPortrait,
     required this.onPressed,
   });
 
@@ -1538,20 +1631,23 @@ class _SubtleConfirmButtonState extends State<_SubtleConfirmButton> {
                   widget.accentColor,
                 )
               : widget.accentColor,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(20),
         ),
         child: TextButton(
           onPressed: widget.onPressed,
           style: TextButton.styleFrom(
-            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+            padding: EdgeInsets.symmetric(
+              vertical: widget.isPortrait ? 24 : 18,
+              horizontal: 18,
+            ),
           ),
           child: Text(
             widget.label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF08101E),
+            style: TextStyle(
+              color: const Color(0xFF08101E),
               fontWeight: FontWeight.w900,
-              fontSize: 14,
+              fontSize: widget.isPortrait ? 21 : 18,
             ),
           ),
         ),
@@ -1561,9 +1657,13 @@ class _SubtleConfirmButtonState extends State<_SubtleConfirmButton> {
 }
 
 class _BackToServicesButton extends StatefulWidget {
+  final bool isPortrait;
   final VoidCallback onPressed;
 
-  const _BackToServicesButton({required this.onPressed});
+  const _BackToServicesButton({
+    required this.isPortrait,
+    required this.onPressed,
+  });
 
   @override
   State<_BackToServicesButton> createState() => _BackToServicesButtonState();
@@ -1582,31 +1682,42 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
           color: _isHovered ? const Color(0xCC16233B) : const Color(0x9908101E),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(
             color: _isHovered
                 ? Colors.white.withValues(alpha: 0.65)
-                : Colors.white.withValues(alpha: 0.30),
-            width: 1.3,
+                : Colors.white.withValues(alpha: 0.35),
+            width: 1.4,
           ),
         ),
         child: TextButton.icon(
           onPressed: widget.onPressed,
-          icon: const Icon(Icons.arrow_back, size: 18),
-          label: const Text(
+          icon: Icon(
+            Icons.arrow_back,
+            size: widget.isPortrait ? 22 : 19,
+          ),
+          label: Text(
             'Volver a servicios',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             softWrap: false,
-            style: TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: widget.isPortrait ? 16.5 : 14.5,
+            ),
           ),
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
-            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.isPortrait ? 18 : 14,
+              vertical: widget.isPortrait ? 13 : 9,
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+
 

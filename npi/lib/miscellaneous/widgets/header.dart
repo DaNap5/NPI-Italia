@@ -1,4 +1,4 @@
-// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
+﻿// Miscellanea naviga tra servizi universitari e categorie del Comedor e mostra il mock Leap Motion.
 // Questo widget presenta il titolo e il sottotitolo di una schermata.
 import 'package:flutter/material.dart';
 
@@ -18,29 +18,38 @@ class Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final isPortrait = size.height > size.width;
+    final effectiveTitleSize = isPortrait
+        ? (titleFontSize * 1.35).clamp(38.0, 64.0)
+        : titleFontSize;
+    final effectiveSubtitleSize = isPortrait
+        ? (subtitleFontSize * 1.2).clamp(16.0, 24.0)
+        : subtitleFontSize;
+
     return SizedBox(
       width: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
+        children: [
           Text(
             title,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
-              fontSize: titleFontSize,
-              fontWeight: FontWeight.w700,
+              fontSize: effectiveTitleSize,
+              fontWeight: FontWeight.w800,
               letterSpacing: 0.7,
-              height: 1.15,
+              height: 1.12,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: isPortrait ? 10 : 8),
           Text(
             subtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
-              fontSize: subtitleFontSize,
+              fontSize: effectiveSubtitleSize,
               letterSpacing: 0.3,
               height: 1.35,
             ),

@@ -44,7 +44,7 @@ class ServiceSectionView extends StatefulWidget {
 }
 
 class _ServiceSectionViewState extends State<ServiceSectionView> {
-  static const double _minItemHeight = 104.0;
+  static const double _minItemHeight = 165.0;
   int _itemsPerPage = 3;
 
   void _syncItemsPerPage(int nextPerPage) {
@@ -196,18 +196,19 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final compact = constraints.maxHeight < 680;
-            final horizontalPadding = (constraints.maxWidth * 0.055)
-                .clamp(16.0, 24.0)
+            final isPortrait = constraints.maxHeight > constraints.maxWidth;
+            final horizontalPadding = (constraints.maxWidth * 0.045)
+                .clamp(14.0, 24.0)
                 .toDouble();
-            final iconSize = compact ? 44.0 : 58.0;
+            final iconSize = compact ? 42.0 : 52.0;
             final isKioskWide = constraints.maxWidth >= 900;
 
             return Padding(
               padding: EdgeInsets.fromLTRB(
                 horizontalPadding,
-                compact ? 4 : 12,
+                compact ? 6 : 12,
                 horizontalPadding,
-                compact ? 16 : 28,
+                compact ? 14 : 24,
               ),
               child: Column(
                 children: [
@@ -216,6 +217,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                     children: [
                       Flexible(
                         child: _SectionBackButton(
+                          isPortrait: isPortrait,
                           onPressed: widget.onReturnToHome,
                         ),
                       ),
@@ -223,21 +225,22 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                       const LiveClockBadge(),
                     ],
                   ),
-                    Image.asset(
+                  SizedBox(height: isPortrait ? 6 : 2),
+                  Image.asset(
                     widget.service.imageAsset,
                     width: iconSize,
                     height: iconSize,
                     fit: BoxFit.contain,
                     semanticLabel: widget.service.title,
                   ),
-                  SizedBox(height: compact ? 1 : 4),
+                  SizedBox(height: compact ? 2 : 4),
                   Header(
                     title: widget.service.title,
                     subtitle: activeCat?.description ?? widget.service.description,
-                    titleFontSize: compact ? 23 : 29,
-                    subtitleFontSize: compact ? 12 : 13.5,
+                    titleFontSize: isPortrait ? (compact ? 29 : 36) : (compact ? 25 : 30),
+                    subtitleFontSize: isPortrait ? (compact ? 16.5 : 18) : (compact ? 13.5 : 15),
                   ),
-                  SizedBox(height: compact ? 4 : 8),
+                  SizedBox(height: isPortrait ? 12 : (compact ? 6 : 10)),
                   if (activeCat != null)
                     CafeteriaCategorySelector(
                       key: _pillsKey,
@@ -251,7 +254,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                       accentColor: widget.service.accentColor,
                       onCategorySelected: _selectCategory,
                     ),
-                  SizedBox(height: compact ? 6 : 10),
+                  SizedBox(height: isPortrait ? 14 : (compact ? 8 : 12)),
                   Expanded(
                     child: _isLoadingCategories
                         ? const Center(
@@ -302,24 +305,24 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                             textAlign: TextAlign.center,
                                             style: TextStyle(
                                               color: Colors.white,
-                                              fontSize: compact ? 19 : 23,
+                                              fontSize: isPortrait ? (compact ? 25 : 30) : (compact ? 21 : 25),
                                               fontWeight: FontWeight.w800,
                                             ),
                                           ),
-                                          SizedBox(height: compact ? 8 : 12),
+                                          SizedBox(height: compact ? 10 : 14),
                                           Expanded(
                                             child: LayoutBuilder(
                                               builder:
                                                   (context, listConstraints) {
                                                 final spacing =
-                                                    compact ? 8.0 : 12.0;
+                                                    compact ? 10.0 : 14.0;
                                                 final adaptivePerPage =
                                                     ((listConstraints.maxHeight +
                                                                 spacing) /
                                                             (_minItemHeight +
                                                                 spacing))
                                                         .floor()
-                                                        .clamp(1, 6);
+                                                        .clamp(1, 4);
 
                                                 _syncItemsPerPage(
                                                   adaptivePerPage,
@@ -357,6 +360,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                                           accentColor: widget
                                                               .service
                                                               .accentColor,
+                                                          isPortrait: isPortrait,
                                                           isHighlighted:
                                                               _highlightedItemIndex ==
                                                                   index,
@@ -382,42 +386,51 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
-                                                IconButton(
-                                                  onPressed: () =>
-                                                      _changeItemPage(-1),
-                                                  icon: const Icon(
-                                                    Icons.chevron_left_rounded,
-                                                    color: Colors.white,
+                                                Material(
+                                                  color: const Color(0xFF16233B),
+                                                  borderRadius: BorderRadius.circular(18),
+                                                  child: IconButton(
+                                                    onPressed: () =>
+                                                        _changeItemPage(-1),
+                                                    iconSize: isPortrait ? 44 : 34,
+                                                    padding: EdgeInsets.all(isPortrait ? 16 : 12),
+                                                    icon: const Icon(
+                                                      Icons.chevron_left_rounded,
+                                                      color: Colors.white,
+                                                    ),
+                                                    tooltip: 'Página anterior',
                                                   ),
-                                                  tooltip: 'Página anterior',
                                                 ),
                                                 Padding(
                                                   padding:
                                                       const EdgeInsets.symmetric(
-                                                        horizontal: 12,
+                                                        horizontal: 18,
                                                       ),
                                                   child: Text(
                                                     '${_itemPageIndex + 1} / $_itemPageCount',
                                                     style: TextStyle(
-                                                      color: Colors.white
-                                                          .withValues(
-                                                        alpha: 0.9,
-                                                      ),
+                                                      color: Colors.white,
                                                       fontSize:
-                                                          compact ? 13 : 15,
+                                                          isPortrait ? 22 : 17,
                                                       fontWeight:
-                                                          FontWeight.w800,
+                                                          FontWeight.w900,
                                                     ),
                                                   ),
                                                 ),
-                                                IconButton(
-                                                  onPressed: () =>
-                                                      _changeItemPage(1),
-                                                  icon: const Icon(
-                                                    Icons.chevron_right_rounded,
-                                                    color: Colors.white,
+                                                Material(
+                                                  color: const Color(0xFF16233B),
+                                                  borderRadius: BorderRadius.circular(18),
+                                                  child: IconButton(
+                                                    onPressed: () =>
+                                                        _changeItemPage(1),
+                                                    iconSize: isPortrait ? 44 : 34,
+                                                    padding: EdgeInsets.all(isPortrait ? 16 : 12),
+                                                    icon: const Icon(
+                                                      Icons.chevron_right_rounded,
+                                                      color: Colors.white,
+                                                    ),
+                                                    tooltip: 'Página siguiente',
                                                   ),
-                                                  tooltip: 'Página siguiente',
                                                 ),
                                               ],
                                             ),
@@ -571,12 +584,14 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 class _HoverableSectionItemCard extends StatefulWidget {
   final ServiceSectionItem item;
   final Color accentColor;
+  final bool isPortrait;
   final bool isHighlighted;
   final VoidCallback onTap;
 
   const _HoverableSectionItemCard({
     required this.item,
     required this.accentColor,
+    required this.isPortrait,
     required this.isHighlighted,
     required this.onTap,
   });
@@ -592,7 +607,7 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
   @override
   Widget build(BuildContext context) {
     final isSelected = _isHovered || widget.isHighlighted;
-    final radius = BorderRadius.circular(20);
+    final radius = BorderRadius.circular(22);
     final isCompact = MediaQuery.sizeOf(context).width < 560;
     final actionText = widget.item.isTuiActivation
         ? 'Validar TUI'
@@ -613,7 +628,7 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
             color: isSelected
                 ? widget.accentColor
                 : Colors.white.withValues(alpha: 0.20),
-            width: isSelected ? 1.8 : 1.1,
+            width: isSelected ? 2.0 : 1.2,
           ),
         ),
         child: Material(
@@ -626,41 +641,41 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
             onTap: widget.onTap,
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isCompact ? 10 : 14,
-                vertical: isCompact ? 8 : 12,
+                horizontal: isCompact ? 14 : 16,
+                vertical: isCompact ? 12 : 14,
               ),
               child: isCompact
                   ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Container(
-                              width: 34,
-                              height: 34,
+                              width: 42,
+                              height: 42,
                               decoration: BoxDecoration(
                                 color: widget.accentColor.withValues(alpha: 0.16),
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: widget.accentColor.withValues(alpha: 0.65),
-                                  width: 1.3,
+                                  width: 1.4,
                                 ),
                               ),
                               child: Icon(
                                 widget.item.icon,
                                 color: widget.accentColor,
-                                size: 18,
+                                size: 22,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 widget.item.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 14.5,
+                                  fontSize: widget.isPortrait ? 26 : 23,
                                   fontWeight: FontWeight.w800,
                                   height: 1.15,
                                 ),
@@ -669,17 +684,17 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                           ],
                         ),
                         if (widget.item.subtitle.isNotEmpty) ...[
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 6),
                           Text(
                             widget.item.subtitle,
-                            style: const TextStyle(
-                              color: Color(0xFFE2E8F0),
-                              fontSize: 12,
-                              height: 1.2,
+                            style: TextStyle(
+                              color: const Color(0xFFE2E8F0),
+                              fontSize: widget.isPortrait ? 19.5 : 17.5,
+                              height: 1.22,
                             ),
                           ),
                         ],
-                        const SizedBox(height: 5),
+                        const SizedBox(height: 8),
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
@@ -688,24 +703,24 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                                 widget.item.schedule,
                                 style: TextStyle(
                                   color: widget.accentColor,
-                                  fontSize: 11,
+                                  fontSize: widget.isPortrait ? 18 : 16.5,
                                   fontWeight: FontWeight.w700,
                                   height: 1.15,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: widget.isPortrait ? 16 : 13,
+                                vertical: widget.isPortrait ? 10 : 8,
                               ),
                               decoration: BoxDecoration(
-                                color: widget.accentColor.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(12),
+                                color: widget.accentColor.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: widget.accentColor.withValues(alpha: 0.70),
-                                  width: 1.2,
+                                  width: 1.4,
                                 ),
                               ),
                               child: Row(
@@ -713,16 +728,16 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                                 children: [
                                   Icon(
                                     actionIcon,
-                                    size: 13,
+                                    size: widget.isPortrait ? 20 : 17,
                                     color: widget.accentColor,
                                   ),
-                                  const SizedBox(width: 4),
+                                  const SizedBox(width: 6),
                                   Text(
                                     actionText,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: widget.isPortrait ? 19.5 : 18.5,
+                                      fontWeight: FontWeight.w800,
                                     ),
                                   ),
                                 ],
@@ -735,8 +750,8 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                   : Row(
                       children: [
                         Container(
-                          width: 54,
-                          height: 54,
+                          width: 56,
+                          height: 56,
                           decoration: BoxDecoration(
                             color: widget.accentColor.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(15),
@@ -761,7 +776,7 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                                 widget.item.title,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 16.5,
+                                  fontSize: 25,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -770,7 +785,7 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                                 widget.item.subtitle,
                                 style: const TextStyle(
                                   color: Color(0xFFE2E8F0),
-                                  fontSize: 13.5,
+                                  fontSize: 18.5,
                                   height: 1.3,
                                 ),
                               ),
@@ -779,22 +794,22 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                                 widget.item.schedule,
                                 style: TextStyle(
                                   color: widget.accentColor,
-                                  fontSize: 12.5,
+                                  fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 13,
-                            vertical: 9,
+                            horizontal: 18,
+                            vertical: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: widget.accentColor.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(16),
+                            color: widget.accentColor.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(15),
                             border: Border.all(
                               color: widget.accentColor.withValues(alpha: 0.70),
                               width: 1.4,
@@ -805,16 +820,16 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
                             children: [
                               Icon(
                                 actionIcon,
-                                size: 17,
+                                size: 21,
                                 color: widget.accentColor,
                               ),
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 7),
                               Text(
                                 actionText,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 19.5,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ],
@@ -829,10 +844,15 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
     );
   }
 }
+
 class _SectionBackButton extends StatefulWidget {
+  final bool isPortrait;
   final VoidCallback onPressed;
 
-  const _SectionBackButton({required this.onPressed});
+  const _SectionBackButton({
+    required this.isPortrait,
+    required this.onPressed,
+  });
 
   @override
   State<_SectionBackButton> createState() => _SectionBackButtonState();
@@ -850,32 +870,42 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered ? const Color(0xCC16233B) : const Color(0x9908101E),
-          borderRadius: BorderRadius.circular(20),
+          color: _isHovered ? const Color(0xEE1D2E4F) : const Color(0xCC0D192E),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(
             color: _isHovered
-                ? Colors.white.withValues(alpha: 0.65)
-                : Colors.white.withValues(alpha: 0.30),
-            width: 1.3,
+                ? Colors.white.withValues(alpha: 0.85)
+                : Colors.white.withValues(alpha: 0.45),
+            width: 1.8,
           ),
         ),
         child: TextButton.icon(
           onPressed: widget.onPressed,
-          icon: const Icon(Icons.arrow_back, size: 18),
-          label: const Text(
+          icon: Icon(
+            Icons.arrow_back,
+            size: widget.isPortrait ? 28 : 23,
+          ),
+          label: Text(
             'Volver a servicios',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             softWrap: false,
-            style: TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: widget.isPortrait ? 26 : 23,
+            ),
           ),
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
-            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.isPortrait ? 24 : 18,
+              vertical: widget.isPortrait ? 18 : 13,
+            ),
           ),
         ),
       ),
     );
   }
 }
+
 

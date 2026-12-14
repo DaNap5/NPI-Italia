@@ -19,11 +19,12 @@ class CafeteriaCategorySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selectedColor = accentColor ?? const Color(0xFFFFBE47);
+    final isPortrait = MediaQuery.sizeOf(context).height > MediaQuery.sizeOf(context).width;
 
     return Wrap(
       alignment: WrapAlignment.center,
-      spacing: 10,
-      runSpacing: 8,
+      spacing: isPortrait ? 12 : 10,
+      runSpacing: isPortrait ? 10 : 8,
       children: [
         for (final option in categories)
           _CategoryPillButton(
@@ -31,6 +32,7 @@ class CafeteriaCategorySelector extends StatelessWidget {
             selected: option == selectedCategory,
             highlighted: option == highlightedCategory,
             selectedColor: selectedColor,
+            isPortrait: isPortrait,
             onTap: () => onCategorySelected(option),
           ),
       ],
@@ -43,6 +45,7 @@ class _CategoryPillButton extends StatefulWidget {
   final bool selected;
   final bool highlighted;
   final Color selectedColor;
+  final bool isPortrait;
   final VoidCallback onTap;
 
   const _CategoryPillButton({
@@ -50,6 +53,7 @@ class _CategoryPillButton extends StatefulWidget {
     required this.selected,
     required this.highlighted,
     required this.selectedColor,
+    required this.isPortrait,
     required this.onTap,
   });
 
@@ -78,41 +82,44 @@ class _CategoryPillButtonState extends State<_CategoryPillButton> {
       onExit: (_) => setState(() => _isHovered = false),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(26),
         child: InkWell(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(26),
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 140),
-            padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.isPortrait ? 22 : 18,
+              vertical: widget.isPortrait ? 15 : 12,
+            ),
             decoration: BoxDecoration(
               color: bgColor,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(26),
               border: Border.all(
                 color: widget.selected
                     ? const Color(0xFF0F172A)
                     : isHighlighted
                     ? widget.selectedColor
                     : const Color(0xFFCBD5E1),
-                width: (widget.selected || isHighlighted) ? 1.8 : 1.2,
+                width: (widget.selected || isHighlighted) ? 2.0 : 1.3,
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.selected) ...[
-                  const Icon(
+                  Icon(
                     Icons.check_rounded,
-                    size: 18,
-                    color: Color(0xFF0F172A),
+                    size: widget.isPortrait ? 22 : 19,
+                    color: const Color(0xFF0F172A),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 7),
                 ],
                 Text(
                   widget.label,
-                  style: const TextStyle(
-                    color: Color(0xFF0F172A),
-                    fontSize: 16.5,
+                  style: TextStyle(
+                    color: const Color(0xFF0F172A),
+                    fontSize: widget.isPortrait ? 20.5 : 18.5,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -124,3 +131,4 @@ class _CategoryPillButtonState extends State<_CategoryPillButton> {
     );
   }
 }
+
