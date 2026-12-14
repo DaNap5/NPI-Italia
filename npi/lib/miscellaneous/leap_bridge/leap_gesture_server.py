@@ -290,9 +290,9 @@ class LeapBridgeListener(leap.Listener):
                 and now >= self.nav_blocked_until
             ):
                 if norm_x <= -left_thresh:
-                    candidate_l = "tiltLeft"
-                elif norm_x >= right_thresh:
                     candidate_l = "tiltRight"
+                elif norm_x >= right_thresh:
+                    candidate_l = "tiltLeft"
 
             if candidate_l != self.tilt_l_candidate:
                 self.tilt_l_candidate = candidate_l
