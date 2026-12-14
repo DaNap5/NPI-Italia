@@ -66,6 +66,10 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   int? _highlightedItemIndex;
   final GlobalKey _pillsKey = GlobalKey();
   final GlobalKey _listKey = GlobalKey();
+  final GlobalKey _prevPageKey = GlobalKey();
+  final GlobalKey _nextPageKey = GlobalKey();
+  bool _isPrevPageHighlighted = false;
+  bool _isNextPageHighlighted = false;
   bool _isLoadingCategories = true;
   String? _categoryLoadError;
   bool _isModalOpen = false;
@@ -225,7 +229,6 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                       const LiveClockBadge(),
                     ],
                   ),
-                  SizedBox(height: isPortrait ? 6 : 2),
                   Image.asset(
                     widget.service.imageAsset,
                     width: iconSize,
@@ -386,19 +389,15 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                               mainAxisAlignment:
                                                   MainAxisAlignment.center,
                                               children: [
-                                                Material(
-                                                  color: const Color(0xFF16233B),
-                                                  borderRadius: BorderRadius.circular(18),
-                                                  child: IconButton(
-                                                    onPressed: () =>
-                                                        _changeItemPage(-1),
-                                                    iconSize: isPortrait ? 44 : 34,
-                                                    padding: EdgeInsets.all(isPortrait ? 16 : 12),
-                                                    icon: const Icon(
-                                                      Icons.chevron_left_rounded,
-                                                      color: Colors.white,
-                                                    ),
-                                                    tooltip: 'Página anterior',
+                                                IconButton(
+                                                  key: _prevPageKey,
+                                                  onPressed: () =>
+                                                      _changeItemPage(-1),
+                                                  icon: Icon(
+                                                    Icons.chevron_left_rounded,
+                                                    color: _isPrevPageHighlighted
+                                                        ? widget.service.accentColor
+                                                        : Colors.white,
                                                   ),
                                                 ),
                                                 Padding(
@@ -417,19 +416,15 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                                                     ),
                                                   ),
                                                 ),
-                                                Material(
-                                                  color: const Color(0xFF16233B),
-                                                  borderRadius: BorderRadius.circular(18),
-                                                  child: IconButton(
-                                                    onPressed: () =>
-                                                        _changeItemPage(1),
-                                                    iconSize: isPortrait ? 44 : 34,
-                                                    padding: EdgeInsets.all(isPortrait ? 16 : 12),
-                                                    icon: const Icon(
-                                                      Icons.chevron_right_rounded,
-                                                      color: Colors.white,
-                                                    ),
-                                                    tooltip: 'Página siguiente',
+                                                IconButton(
+                                                  key: _nextPageKey,
+                                                  onPressed: () =>
+                                                      _changeItemPage(1),
+                                                  icon: Icon(
+                                                    Icons.chevron_right_rounded,
+                                                    color: _isNextPageHighlighted
+                                                        ? widget.service.accentColor
+                                                        : Colors.white,
                                                   ),
                                                 ),
                                               ],
@@ -488,10 +483,14 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     if (event is LeapHandTracking) {
       if (!event.isHandDetected) {
         if (_highlightedCategoryIndex != null ||
-            _highlightedItemIndex != null) {
+            _highlightedItemIndex != null ||
+            _isPrevPageHighlighted ||
+            _isNextPageHighlighted) {
           setState(() {
             _highlightedCategoryIndex = null;
             _highlightedItemIndex = null;
+            _isPrevPageHighlighted = false;
+            _isNextPageHighlighted = false;
           });
         }
         return;
@@ -504,10 +503,16 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       );
 
       final pillsRect = _globalRectOf(_pillsKey);
+      final prevRect =
+          _itemPageCount > 1 ? _globalRectOf(_prevPageKey)?.inflate(8) : null;
+      final nextRect =
+          _itemPageCount > 1 ? _globalRectOf(_nextPageKey)?.inflate(8) : null;
       final listRect = _globalRectOf(_listKey);
 
       int? nextCat;
       int? nextItem;
+      bool nextPrev = false;
+      bool nextNext = false;
 
       if (pillsRect != null &&
           pillsRect.inflate(8).contains(pointer) &&
@@ -515,6 +520,10 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         final relX = ((pointer.dx - pillsRect.left) / pillsRect.width)
             .clamp(0.0, 0.9999);
         nextCat = (relX * _categories.length).floor();
+      } else if (prevRect != null && prevRect.contains(pointer)) {
+        nextPrev = true;
+      } else if (nextRect != null && nextRect.contains(pointer)) {
+        nextNext = true;
       } else if (listRect != null &&
           listRect.contains(pointer) &&
           _itemPageEnd > _itemPageStart) {
@@ -525,10 +534,14 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       }
 
       if (_highlightedCategoryIndex != nextCat ||
-          _highlightedItemIndex != nextItem) {
+          _highlightedItemIndex != nextItem ||
+          _isPrevPageHighlighted != nextPrev ||
+          _isNextPageHighlighted != nextNext) {
         setState(() {
           _highlightedCategoryIndex = nextCat;
           _highlightedItemIndex = nextItem;
+          _isPrevPageHighlighted = nextPrev;
+          _isNextPageHighlighted = nextNext;
         });
       }
       return;
@@ -541,33 +554,35 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         final hoveredCat = _highlightedCategoryIndex;
         if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
           _selectCategory(_categories[hoveredCat].title);
+        } else if (_isPrevPageHighlighted) {
+          _changeItemPage(-1);
+        } else if (_isNextPageHighlighted) {
+          _changeItemPage(1);
         } else if (_highlightedItemIndex != null && items.isNotEmpty) {
           _openItemModal(
             items[_highlightedItemIndex!.clamp(0, items.length - 1)],
           );
         }
         break;
-      case LeapGestureType.swipeLeft:
+      case LeapGestureType.tiltLeft:
         _cycleCategory(1);
         break;
-      case LeapGestureType.swipeRight:
+      case LeapGestureType.tiltRight:
         _cycleCategory(-1);
         break;
-      case LeapGestureType.swipeUp:
+      case LeapGestureType.tiltUp:
         widget.onNext?.call();
         break;
-      case LeapGestureType.swipeDown:
-        widget.onPrevious?.call();
-        break;
-      case LeapGestureType.tiltUp:
-        _changeItemPage(1);
-        break;
       case LeapGestureType.tiltDown:
-        _changeItemPage(-1);
+        widget.onPrevious?.call();
         break;
       case LeapGestureType.closedFist:
         widget.onReturnToHome();
         break;
+      case LeapGestureType.swipeLeft:
+      case LeapGestureType.swipeRight:
+      case LeapGestureType.swipeUp:
+      case LeapGestureType.swipeDown:
       case LeapGestureType.openHand:
         break;
     }

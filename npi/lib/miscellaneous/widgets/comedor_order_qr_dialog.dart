@@ -70,20 +70,18 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
     if (!mounted || event is! LeapGestureDetected) return;
 
     switch (event.gesture) {
-      case LeapGestureType.swipeLeft:
-        setState(() {
-          _isTakeaway = !_isTakeaway;
-        });
-        break;
       case LeapGestureType.closedFist:
-      case LeapGestureType.swipeRight:
         Navigator.of(context).maybePop();
         break;
       case LeapGestureType.pinch:
+      case LeapGestureType.swipeLeft:
+      case LeapGestureType.swipeRight:
       case LeapGestureType.swipeUp:
       case LeapGestureType.swipeDown:
       case LeapGestureType.tiltUp:
       case LeapGestureType.tiltDown:
+      case LeapGestureType.tiltLeft:
+      case LeapGestureType.tiltRight:
       case LeapGestureType.openHand:
         break;
     }
