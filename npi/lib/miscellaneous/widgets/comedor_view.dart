@@ -276,8 +276,9 @@ class _ComedorViewState extends State<ComedorView> {
           ? _globalRectOf(_nextPageKey)?.inflate(8)
           : null;
       final listRect = _globalRectOf(_listKey);
-      final checkoutRect =
-          _cartItems.isNotEmpty ? _globalRectOf(_checkoutKey) : null;
+      final checkoutRect = _cartItems.isNotEmpty
+          ? _globalRectOf(_checkoutKey)?.inflate(8)
+          : null;
 
       bool nextBack = false;
       int? nextCat;
@@ -419,77 +420,11 @@ class _ComedorViewState extends State<ComedorView> {
     try {
       final shouldLeave = await showDialog<bool>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
-          backgroundColor: const Color(0xFF0A1222),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: Color(0xFFFFCA28), width: 1.6),
-          ),
-          insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-          contentPadding: const EdgeInsets.fromLTRB(24, 14, 24, 12),
-          actionsPadding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
-          title: const Row(
-            children: [
-              Icon(
-                Icons.warning_amber_rounded,
-                color: Color(0xFFFFCA28),
-                size: 34,
-              ),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  '¿Salir del Comedor?',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          content: const Text(
-            'Tienes productos en tu pedido. Si cambias de sección ahora, se perderá todo el carrito.',
-            style: TextStyle(
-              color: Color(0xFFE2E8F0),
-              fontSize: 19.5,
-              height: 1.45,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
-              ),
-              child: const Text(
-                'Seguir pidiendo',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 19,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFFFCA28),
-                foregroundColor: const Color(0xFF08101E),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text(
-                'Salir y vaciar',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
-              ),
-            ),
-          ],
+        builder: (_) => _ExitComedorConfirmDialog(
+          accentColor: const Color(0xFFFFCA28),
+          leapEvents: widget.leapEvents,
         ),
       );
-
       if (shouldLeave == true && mounted) {
         setState(() => _cartItems.clear());
         onConfirmExit();
@@ -538,7 +473,6 @@ class _ComedorViewState extends State<ComedorView> {
                           isHighlighted: _isBackHighlighted,
                           onPressed: () =>
                               _confirmExitIfCartNotEmpty(widget.onReturnToHome),
-                          isPortrait: isPortrait,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -758,6 +692,7 @@ class _ComedorViewState extends State<ComedorView> {
                       formattedTotal: _formattedCartTotal,
                       accentColor: service.accentColor,
                       isPortrait: isPortrait,
+                      isHighlighted: _isCheckoutHighlighted,
                       onCheckoutPressed: () =>
                           _openFinalOrderQrDialog(service.accentColor),
                     ),
@@ -1041,6 +976,7 @@ class _BottomOrderCheckoutBar extends StatefulWidget {
   final String formattedTotal;
   final Color accentColor;
   final bool isPortrait;
+  final bool isHighlighted;
   final VoidCallback onCheckoutPressed;
 
   const _BottomOrderCheckoutBar({
@@ -1049,6 +985,7 @@ class _BottomOrderCheckoutBar extends StatefulWidget {
     required this.formattedTotal,
     required this.accentColor,
     required this.isPortrait,
+    this.isHighlighted = false,
     required this.onCheckoutPressed,
   });
 
@@ -1062,112 +999,171 @@ class _BottomOrderCheckoutBarState extends State<_BottomOrderCheckoutBar> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        color: const Color(0xEC0A1222),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: widget.accentColor.withValues(alpha: 0.80),
-          width: 1.6,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF16233B),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.shopping_bag_rounded,
-                  size: 24,
-                  color: widget.accentColor,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '${widget.itemCount}',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
+    final active = _isHovered || widget.isHighlighted;
+    final textTheme = Theme.of(context).textTheme;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 500;
+        final isKioskPortrait = widget.isPortrait && !isNarrow;
+
+        final bagBadge = Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: isNarrow ? 12 : (isKioskPortrait ? 18 : 16),
+            vertical: isNarrow ? 10 : (isKioskPortrait ? 15 : 13),
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xFF16233B),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.24),
+              width: 1.5,
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Tu pedido',
-                  style: TextStyle(
-                    color: Color(0xFFCBD5E1),
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.shopping_bag_rounded,
+                size: isNarrow ? 24 : (isKioskPortrait ? 32 : 28),
+                color: widget.accentColor,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${widget.itemCount}',
+                style: textTheme.titleLarge?.copyWith(
+                  color: Colors.white,
+                  fontSize: isNarrow ? 19 : (isKioskPortrait ? 25 : 22),
+                  fontWeight: FontWeight.w900,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  widget.formattedTotal,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+        );
+
+        final totalInfo = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Tu pedido',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.labelLarge?.copyWith(
+                color: const Color(0xFFCBD5E1),
+                fontSize: isNarrow ? 13.5 : (isKioskPortrait ? 17.5 : 16),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              widget.formattedTotal,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.headlineSmall?.copyWith(
+                color: Colors.white,
+                fontSize: isNarrow ? 22 : (isKioskPortrait ? 30 : 26),
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ],
+        );
+
+        final checkoutButton = AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          decoration: BoxDecoration(
+            color: active
+                ? Color.alphaBlend(
+                    Colors.white.withValues(alpha: 0.14),
+                    widget.accentColor,
+                  )
+                : widget.accentColor,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: active ? Colors.white : Colors.transparent,
+              width: 2.0,
             ),
           ),
-          const SizedBox(width: 12),
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            onEnter: (_) => setState(() => _isHovered = true),
-            onExit: (_) => setState(() => _isHovered = false),
+          child: TextButton.icon(
+            onPressed: widget.onCheckoutPressed,
+            icon: Icon(
+              Icons.qr_code_2_rounded,
+              size: isNarrow ? 24 : (isKioskPortrait ? 32 : 28),
+              color: const Color(0xFF08101E),
+            ),
+            label: Text(
+              'Finalizar pedido',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textTheme.titleMedium?.copyWith(
+                color: const Color(0xFF08101E),
+                fontSize: isNarrow ? 17.5 : (isKioskPortrait ? 22 : 20),
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.symmetric(
+                horizontal: isNarrow ? 18 : (isKioskPortrait ? 28 : 26),
+                vertical: isNarrow ? 16 : (isKioskPortrait ? 22 : 19),
+              ),
+            ),
+          ),
+        );
+
+        return MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _isHovered = true),
+          onExit: (_) => setState(() => _isHovered = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onCheckoutPressed,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 140),
+              padding: EdgeInsets.symmetric(
+                horizontal: isNarrow ? 16 : (isKioskPortrait ? 24 : 22),
+                vertical: isNarrow ? 14 : (isKioskPortrait ? 20 : 18),
+              ),
               decoration: BoxDecoration(
-                color: _isHovered
-                    ? Color.alphaBlend(
-                        Colors.black.withValues(alpha: 0.14),
-                        widget.accentColor,
-                      )
-                    : widget.accentColor,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: TextButton.icon(
-                onPressed: widget.onCheckoutPressed,
-                icon: Icon(
-                  Icons.qr_code_2_rounded,
-                  size: 25,
-                  color: Color(0xFF08101E),
-                ),
-                label: Text(
-                  'Finalizar pedido',
-                  style: TextStyle(
-                    color: Color(0xFF08101E),
-                    fontSize: 19,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 14,
-                  ),
+                color: active
+                    ? const Color(0xF5101D36)
+                    : const Color(0xEC0A1222),
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(
+                  color: active
+                      ? widget.accentColor
+                      : widget.accentColor.withValues(alpha: 0.85),
+                  width: active ? 2.8 : 2.0,
                 ),
               ),
+              child: isNarrow
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            bagBadge,
+                            const SizedBox(width: 14),
+                            Expanded(child: totalInfo),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        checkoutButton,
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        bagBadge,
+                        const SizedBox(width: 18),
+                        Expanded(child: totalInfo),
+                        const SizedBox(width: 14),
+                        checkoutButton,
+                      ],
+                    ),
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -1685,6 +1681,320 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
             padding: EdgeInsets.symmetric(
               horizontal: widget.isPortrait ? 24 : 18,
               vertical: widget.isPortrait ? 18 : 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+enum _ExitDialogAction { stay, leave }
+
+class _ExitComedorConfirmDialog extends StatefulWidget {
+  final Color accentColor;
+  final Stream<LeapEvent> leapEvents;
+
+  const _ExitComedorConfirmDialog({
+    required this.accentColor,
+    required this.leapEvents,
+  });
+
+  @override
+  State<_ExitComedorConfirmDialog> createState() =>
+      _ExitComedorConfirmDialogState();
+}
+
+class _ExitComedorConfirmDialogState extends State<_ExitComedorConfirmDialog> {
+  final GlobalKey _stayButtonKey = GlobalKey();
+  final GlobalKey _leaveButtonKey = GlobalKey();
+  _ExitDialogAction? _leapHoveredAction;
+  StreamSubscription<LeapEvent>? _leapSub;
+  bool _didClose = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _leapSub = widget.leapEvents.listen(_handleLeapEvent);
+  }
+
+  @override
+  void dispose() {
+    _leapSub?.cancel();
+    super.dispose();
+  }
+
+  void _closeWith(bool shouldLeave) {
+    if (_didClose || !mounted) return;
+    _didClose = true;
+    Navigator.of(context).pop(shouldLeave);
+  }
+
+  Rect? _globalRectOf(GlobalKey key) {
+    final box = key.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !box.attached) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  void _handleLeapEvent(LeapEvent event) {
+    if (!mounted || _didClose) return;
+
+    if (event is LeapHandTracking) {
+      if (!event.isHandDetected) {
+        if (_leapHoveredAction != null) {
+          setState(() => _leapHoveredAction = null);
+        }
+        return;
+      }
+
+      final size = MediaQuery.sizeOf(context);
+      final pointer = Offset(
+        event.normalizedX.clamp(0.0, 1.0) * size.width,
+        event.normalizedY.clamp(0.0, 1.0) * size.height,
+      );
+
+      final stayRect = _globalRectOf(_stayButtonKey)?.inflate(10);
+      final leaveRect = _globalRectOf(_leaveButtonKey)?.inflate(10);
+
+      _ExitDialogAction? nextAction;
+      if (stayRect != null && stayRect.contains(pointer)) {
+        nextAction = _ExitDialogAction.stay;
+      } else if (leaveRect != null && leaveRect.contains(pointer)) {
+        nextAction = _ExitDialogAction.leave;
+      }
+
+      if (_leapHoveredAction != nextAction) {
+        setState(() => _leapHoveredAction = nextAction);
+      }
+      return;
+    }
+
+    if (event is! LeapGestureDetected) return;
+
+    switch (event.gesture) {
+      case LeapGestureType.pinch:
+        if (_leapHoveredAction == _ExitDialogAction.stay) {
+          _closeWith(false);
+        } else if (_leapHoveredAction == _ExitDialogAction.leave) {
+          _closeWith(true);
+        }
+        break;
+      case LeapGestureType.closedFist:
+        _closeWith(false);
+        break;
+      case LeapGestureType.swipeUp:
+      case LeapGestureType.swipeDown:
+      case LeapGestureType.swipeLeft:
+      case LeapGestureType.swipeRight:
+      case LeapGestureType.tiltUp:
+      case LeapGestureType.tiltDown:
+      case LeapGestureType.tiltLeft:
+      case LeapGestureType.tiltRight:
+      case LeapGestureType.openHand:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final isCompactWidth = size.width < 520;
+    final isKioskPortrait = size.height > size.width && !isCompactWidth;
+    final textTheme = Theme.of(context).textTheme;
+
+    final stayButton = _ExitDialogActionButton(
+      key: _stayButtonKey,
+      label: 'Seguir pidiendo',
+      isPrimary: false,
+      accentColor: widget.accentColor,
+      isCompactWidth: isCompactWidth,
+      isKioskPortrait: isKioskPortrait,
+      isHighlighted: _leapHoveredAction == _ExitDialogAction.stay,
+      onPressed: () => _closeWith(false),
+    );
+
+    final leaveButton = _ExitDialogActionButton(
+      key: _leaveButtonKey,
+      label: 'Salir y vaciar',
+      isPrimary: true,
+      accentColor: widget.accentColor,
+      isCompactWidth: isCompactWidth,
+      isKioskPortrait: isKioskPortrait,
+      isHighlighted: _leapHoveredAction == _ExitDialogAction.leave,
+      onPressed: () => _closeWith(true),
+    );
+
+    return Dialog(
+      backgroundColor: const Color(0xFF0A1222),
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: isCompactWidth ? 16 : 28,
+        vertical: 24,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(30),
+        side: BorderSide(color: widget.accentColor, width: 2.2),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 700,
+          maxHeight: size.height * 0.90,
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(
+            isCompactWidth ? 22 : (isKioskPortrait ? 28 : 30),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: widget.accentColor,
+                      size: isCompactWidth ? 32 : (isKioskPortrait ? 40 : 38),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        '¿Salir del Comedor?',
+                        style: textTheme.headlineSmall?.copyWith(
+                          color: Colors.white,
+                          fontSize: isCompactWidth
+                              ? 22
+                              : (isKioskPortrait ? 30 : 28),
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Tienes productos en tu pedido. Si cambias de sección ahora, se perderá todo el carrito.',
+                  style: textTheme.bodyLarge?.copyWith(
+                    color: const Color(0xFFE2E8F0),
+                    fontSize: isCompactWidth
+                        ? 16.5
+                        : (isKioskPortrait ? 21 : 19.5),
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 26),
+                if (isCompactWidth)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      leaveButton,
+                      const SizedBox(height: 12),
+                      stayButton,
+                    ],
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(child: stayButton),
+                      const SizedBox(width: 16),
+                      Expanded(child: leaveButton),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ExitDialogActionButton extends StatefulWidget {
+  final String label;
+  final bool isPrimary;
+  final Color accentColor;
+  final bool isCompactWidth;
+  final bool isKioskPortrait;
+  final bool isHighlighted;
+  final VoidCallback onPressed;
+
+  const _ExitDialogActionButton({
+    super.key,
+    required this.label,
+    required this.isPrimary,
+    required this.accentColor,
+    required this.isCompactWidth,
+    required this.isKioskPortrait,
+    required this.isHighlighted,
+    required this.onPressed,
+  });
+
+  @override
+  State<_ExitDialogActionButton> createState() =>
+      _ExitDialogActionButtonState();
+}
+
+class _ExitDialogActionButtonState extends State<_ExitDialogActionButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final active = _isHovered || widget.isHighlighted;
+    final radius = BorderRadius.circular(20);
+
+    final bgColor = widget.isPrimary
+        ? (active
+              ? Color.alphaBlend(
+                  Colors.white.withValues(alpha: 0.14),
+                  widget.accentColor,
+                )
+              : widget.accentColor)
+        : (active ? const Color(0xFF1F3154) : const Color(0xFF14223D));
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 140),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: radius,
+          border: Border.all(
+            color: widget.isPrimary
+                ? (active ? Colors.white : widget.accentColor)
+                : (active
+                      ? widget.accentColor
+                      : Colors.white.withValues(alpha: 0.42)),
+            width: active ? 2.4 : 1.8,
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            borderRadius: radius,
+            onTap: widget.onPressed,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: widget.isCompactWidth ? 16 : 20,
+                vertical: widget.isCompactWidth
+                    ? 16
+                    : (widget.isKioskPortrait ? 22 : 19),
+              ),
+              child: Text(
+                widget.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: widget.isPrimary
+                      ? const Color(0xFF08101E)
+                      : Colors.white,
+                  fontSize: widget.isCompactWidth
+                      ? 17.5
+                      : (widget.isKioskPortrait ? 21 : 19.5),
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
             ),
           ),
         ),

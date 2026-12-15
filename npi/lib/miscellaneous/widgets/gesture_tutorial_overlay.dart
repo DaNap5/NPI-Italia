@@ -104,7 +104,7 @@ class _GestureTutorialOverlayState extends State<GestureTutorialOverlay> {
     final size = MediaQuery.sizeOf(context);
     final isPortrait = size.height > size.width;
     final isHome = widget.mode == TutorialMode.home;
-    final accent = isHome ? const Color(0xFF64FFDA) : const Color(0xFFFFCA28);
+    final accent = isHome ? const Color(0xFF64FFDA) : const Color.fromARGB(255, 254, 98, 26);
 
     final steps = isHome
         ? const [
