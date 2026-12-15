@@ -538,6 +538,7 @@ class _ComedorViewState extends State<ComedorView> {
                           isHighlighted: _isBackHighlighted,
                           onPressed: () =>
                               _confirmExitIfCartNotEmpty(widget.onReturnToHome),
+                          isPortrait: isPortrait,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -1654,20 +1655,20 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: active ? const Color(0xCC16233B) : const Color(0x9908101E),
-          borderRadius: BorderRadius.circular(24),
+          color: active ? const Color(0xEE1D2E4F) : const Color(0xCC0D192E),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(
             color: active
-                ? Colors.white.withValues(alpha: 0.65)
-                : Colors.white.withValues(alpha: 0.35),
-            width: 1.4,
+              ? Colors.white.withValues(alpha: 0.85)
+              : Colors.white.withValues(alpha: 0.45),
+             width: 1.8,
           ),
         ),
         child: TextButton.icon(
           onPressed: widget.onPressed,
           icon: Icon(
             Icons.arrow_back,
-            size: widget.isPortrait ? 22 : 19,
+            size: widget.isPortrait ? 28 : 23,
           ),
           label: Text(
             'Volver a servicios',
@@ -1675,15 +1676,15 @@ class _BackToServicesButtonState extends State<_BackToServicesButton> {
             overflow: TextOverflow.ellipsis,
             softWrap: false,
             style: TextStyle(
-              fontWeight: FontWeight.w800,
-              fontSize: widget.isPortrait ? 16.5 : 14.5,
+              fontWeight: FontWeight.w900,
+              fontSize: widget.isPortrait ? 26 : 23,
             ),
           ),
           style: TextButton.styleFrom(
             foregroundColor: Colors.white,
             padding: EdgeInsets.symmetric(
-              horizontal: widget.isPortrait ? 18 : 14,
-              vertical: widget.isPortrait ? 13 : 9,
+              horizontal: widget.isPortrait ? 24 : 18,
+              vertical: widget.isPortrait ? 18 : 13,
             ),
           ),
         ),

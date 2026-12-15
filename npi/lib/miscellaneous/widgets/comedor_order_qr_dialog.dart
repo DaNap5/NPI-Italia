@@ -32,6 +32,7 @@ class ComedorOrderQrDialog extends StatefulWidget {
 class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
   late List<ComedorCartItem> _items;
   bool _isTakeaway = false;
+  final bool _mobileConfirmed = false;
   late final String _orderCode;
   StreamSubscription<LeapEvent>? _leapSub;
 

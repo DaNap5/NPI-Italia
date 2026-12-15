@@ -101,6 +101,8 @@ class _GestureTutorialOverlayState extends State<GestureTutorialOverlay> {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final isPortrait = size.height > size.width;
     final isHome = widget.mode == TutorialMode.home;
     final accent = isHome ? const Color(0xFF64FFDA) : const Color(0xFFFFCA28);
 
@@ -147,191 +149,232 @@ class _GestureTutorialOverlayState extends State<GestureTutorialOverlay> {
           ];
 
     return ColoredBox(
-      color: const Color(0xCC040914),
+      color: const Color(0xD9040914),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: BoxConstraints(
+            maxWidth: 640,
+            maxHeight: size.height * 0.90,
+          ),
           child: Container(
-            margin: const EdgeInsets.all(24),
-            padding: const EdgeInsets.all(24),
+            margin: EdgeInsets.symmetric(
+              horizontal: isPortrait ? 14 : 24,
+              vertical: isPortrait ? 20 : 24,
+            ),
+            padding: EdgeInsets.all(isPortrait ? 22 : 26),
             decoration: BoxDecoration(
               color: const Color(0xFF0A1222),
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: accent, width: 1.8),
+              border: Border.all(color: accent, width: 2.0),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x99000000),
+                  color: Color(0xAA000000),
                   blurRadius: 28,
                   offset: Offset(0, 14),
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.touch_app_rounded, color: accent, size: 28),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        isHome
-                            ? 'Guía rápida · Pantalla principal'
-                            : 'Guía rápida · Navegación en secciones',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: isPortrait ? 44 : 40,
+                        height: isPortrait ? 44 : 40,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: accent.withValues(alpha: 0.45),
+                          ),
                         ),
+                        child: Icon(
+                          Icons.touch_app_rounded,
+                          color: accent,
+                          size: isPortrait ? 25 : 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          isHome
+                              ? 'Guía rápida · Pantalla principal'
+                              : 'Guía rápida · Navegación en secciones',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: isPortrait ? 22 : 20,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: isPortrait ? 16 : 14),
+                  for (var i = 0; i < steps.length; i++) ...[
+                    if (i > 0) SizedBox(height: isPortrait ? 12 : 10),
+                    Container(
+                      padding: EdgeInsets.all(isPortrait ? 14 : 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF111C33),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.20),
+                          width: 1.4,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: isPortrait ? 48 : 44,
+                            height: isPortrait ? 48 : 44,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              steps[i].icon,
+                              color: accent,
+                              size: isPortrait ? 25 : 22,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  steps[i].title,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: isPortrait ? 16.5 : 15.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  steps[i].description,
+                                  style: TextStyle(
+                                    color: const Color(0xFFE2E8F0),
+                                    fontSize: isPortrait ? 14 : 13,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 16),
-                for (var i = 0; i < steps.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 10),
+                  SizedBox(height: isPortrait ? 16 : 14),
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF111C33),
-                      borderRadius: BorderRadius.circular(16),
+                      color: const Color(0xFF111C33).withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(14),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.14),
                       ),
                     ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(steps[i].icon, color: accent, size: 22),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                steps[i].title,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                steps[i].description,
-                                style: const TextStyle(
-                                  color: Color(0xFFCBD5E1),
-                                  fontSize: 13,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      'Consejo: cierra el puño en cualquier momento para omitir todos los tutoriales.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: const Color(0xFFCBD5E1),
+                        fontSize: isPortrait ? 13.5 : 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
+                  ),
+                  SizedBox(height: isPortrait ? 18 : 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: AnimatedContainer(
+                          key: _skipAllKey,
+                          duration: const Duration(milliseconds: 140),
+                          decoration: BoxDecoration(
+                            color: _isSkipHighlighted
+                                ? const Color(0xFF243963)
+                                : const Color(0xFF13203B),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: _isSkipHighlighted
+                                  ? accent
+                                  : Colors.white.withValues(alpha: 0.38),
+                              width: _isSkipHighlighted ? 2.0 : 1.5,
+                            ),
+                          ),
+                          child: TextButton(
+                            onPressed: widget.onSkipAll,
+                            style: TextButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              padding: EdgeInsets.symmetric(
+                                vertical: isPortrait ? 18 : 14,
+                                horizontal: 12,
+                              ),
+                            ),
+                            child: Text(
+                              'Ya conozco los gestos',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: isPortrait ? 16 : 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: AnimatedContainer(
+                          key: _dismissKey,
+                          duration: const Duration(milliseconds: 140),
+                          decoration: BoxDecoration(
+                            color: _isDismissHighlighted
+                                ? Color.alphaBlend(
+                                    Colors.white.withValues(alpha: 0.18),
+                                    accent,
+                                  )
+                                : accent,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: _isDismissHighlighted
+                                  ? Colors.white
+                                  : Colors.transparent,
+                              width: 2.0,
+                            ),
+                          ),
+                          child: TextButton(
+                            onPressed: widget.onDismiss,
+                            style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFF08101E),
+                              padding: EdgeInsets.symmetric(
+                                vertical: isPortrait ? 18 : 14,
+                                horizontal: 12,
+                              ),
+                            ),
+                            child: Text(
+                              'Entendido',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: isPortrait ? 17 : 15,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-                const SizedBox(height: 14),
-                Text(
-                  'Consejo: cierra el puño en cualquier momento para omitir todos los tutoriales.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.65),
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AnimatedContainer(
-                        key: _skipAllKey,
-                        duration: const Duration(milliseconds: 140),
-                        decoration: BoxDecoration(
-                          color: _isSkipHighlighted
-                              ? const Color(0xFF1F3154)
-                              : const Color(0xFF111C33),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: _isSkipHighlighted
-                                ? accent
-                                : Colors.white.withValues(alpha: 0.30),
-                            width: _isSkipHighlighted ? 2.0 : 1.3,
-                          ),
-                        ),
-                        child: TextButton(
-                          onPressed: widget.onSkipAll,
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                              horizontal: 10,
-                            ),
-                          ),
-                          child: const Text(
-                            'Ya conozco los gestos',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: AnimatedContainer(
-                        key: _dismissKey,
-                        duration: const Duration(milliseconds: 140),
-                        decoration: BoxDecoration(
-                          color: _isDismissHighlighted
-                              ? Color.alphaBlend(
-                                  Colors.white.withValues(alpha: 0.18),
-                                  accent,
-                                )
-                              : accent,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: _isDismissHighlighted
-                                ? Colors.white
-                                : Colors.transparent,
-                            width: 2.0,
-                          ),
-                        ),
-                        child: TextButton(
-                          onPressed: widget.onDismiss,
-                          style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF08101E),
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 14,
-                              horizontal: 10,
-                            ),
-                          ),
-                          child: const Text(
-                            'Entendido',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 14.5,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
           ),
         ),
