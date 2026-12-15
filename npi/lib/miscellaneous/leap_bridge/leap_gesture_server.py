@@ -39,13 +39,13 @@ FIST_EXIT = 0.30
 FIST_HOLD = 0.65
 
 # 5. Soglie e hold time per Tilt Verticale (cambio sezione — usa palm.direction.y)
-TILT_V_ENTER = 0.65
+TILT_V_ENTER = 0.60
 TILT_V_EXIT = 0.25
 TILT_V_HOLD = 0.35
 
 # 6. Soglie e hold time per Tilt Laterale (cambio pillola — usa palm.normal.x)
 TILT_L_ENTER = 0.72
-TILT_L_PRONATION_ENTER = 0.67
+TILT_L_PRONATION_ENTER = 0.60
 TILT_L_EXIT = 0.28
 TILT_L_HOLD = 0.35
 TILT_MAX_GRAB = 0.60
@@ -256,9 +256,9 @@ class LeapBridgeListener(leap.Listener):
             candidate_v = None
             if grab < TILT_MAX_GRAB and speed < MAX_SPEED_NAV and now >= self.nav_blocked_until:
                 if dir_y >= TILT_V_ENTER:
-                    candidate_v = "tiltUp"
-                elif dir_y <= -TILT_V_ENTER:
                     candidate_v = "tiltDown"
+                elif dir_y <= -TILT_V_ENTER:
+                    candidate_v = "tiltUp"
 
             if candidate_v != self.tilt_v_candidate:
                 self.tilt_v_candidate = candidate_v
@@ -290,9 +290,9 @@ class LeapBridgeListener(leap.Listener):
                 and now >= self.nav_blocked_until
             ):
                 if norm_x <= -left_thresh:
-                    candidate_l = "tiltLeft"
-                elif norm_x >= right_thresh:
                     candidate_l = "tiltRight"
+                elif norm_x >= right_thresh:
+                    candidate_l = "tiltLeft"
 
             if candidate_l != self.tilt_l_candidate:
                 self.tilt_l_candidate = candidate_l

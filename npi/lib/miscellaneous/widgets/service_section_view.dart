@@ -62,12 +62,17 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   late List<ServiceSectionCategory> _categories;
   int _selectedCategoryIndex = 0;
   int _itemPageIndex = 0;
+  bool _isBackHighlighted = false;
   int? _highlightedCategoryIndex;
   int? _highlightedItemIndex;
+
+  final GlobalKey _backButtonKey = GlobalKey();
   final GlobalKey _pillsKey = GlobalKey();
   final GlobalKey _listKey = GlobalKey();
   final GlobalKey _prevPageKey = GlobalKey();
   final GlobalKey _nextPageKey = GlobalKey();
+  List<GlobalKey> _pillKeys = const [];
+
   bool _isPrevPageHighlighted = false;
   bool _isNextPageHighlighted = false;
   bool _isLoadingCategories = true;
@@ -79,6 +84,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
   void initState() {
     super.initState();
     _categories = widget.categories;
+    _pillKeys = List.generate(_categories.length, (_) => GlobalKey());
     _isLoadingCategories = _categories.isEmpty;
     _loadCategoriesFromJson();
     _subscribeToLeapEvents();
@@ -100,6 +106,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
       }
       setState(() {
         _categories = sectionCategories;
+        _pillKeys = List.generate(sectionCategories.length, (_) => GlobalKey());
         _selectedCategoryIndex = 0;
         _itemPageIndex = 0;
         _isLoadingCategories = false;
@@ -124,18 +131,22 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service.id != widget.service.id) {
       _categories = widget.categories;
+      _pillKeys = List.generate(_categories.length, (_) => GlobalKey());
       _selectedCategoryIndex = 0;
       _itemPageIndex = 0;
       _isLoadingCategories = _categories.isEmpty;
       _categoryLoadError = null;
+      _isBackHighlighted = false;
       _highlightedCategoryIndex = null;
       _highlightedItemIndex = null;
       _loadCategoriesFromJson();
     } else if (oldWidget.categories != widget.categories) {
       _categories = widget.categories;
+      _pillKeys = List.generate(_categories.length, (_) => GlobalKey());
       _selectedCategoryIndex =
           _selectedCategoryIndex.clamp(0, _categories.length - 1);
       _itemPageIndex = 0;
+      _isBackHighlighted = false;
       _highlightedCategoryIndex = null;
       _highlightedItemIndex = null;
     }
@@ -221,7 +232,9 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                     children: [
                       Flexible(
                         child: _SectionBackButton(
+                          key: _backButtonKey,
                           isPortrait: isPortrait,
+                          isHighlighted: _isBackHighlighted,
                           onPressed: widget.onReturnToHome,
                         ),
                       ),
@@ -247,6 +260,7 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
                   if (activeCat != null)
                     CafeteriaCategorySelector(
                       key: _pillsKey,
+                      itemKeys: _pillKeys,
                       categories: _categories
                           .map((category) => category.title)
                           .toList(growable: false),
@@ -482,11 +496,13 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
     if (event is LeapHandTracking) {
       if (!event.isHandDetected) {
-        if (_highlightedCategoryIndex != null ||
+        if (_isBackHighlighted ||
+            _highlightedCategoryIndex != null ||
             _highlightedItemIndex != null ||
             _isPrevPageHighlighted ||
             _isNextPageHighlighted) {
           setState(() {
+            _isBackHighlighted = false;
             _highlightedCategoryIndex = null;
             _highlightedItemIndex = null;
             _isPrevPageHighlighted = false;
@@ -502,42 +518,55 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
         event.normalizedY.clamp(0.0, 1.0) * screenSize.height,
       );
 
-      final pillsRect = _globalRectOf(_pillsKey);
-      final prevRect =
-          _itemPageCount > 1 ? _globalRectOf(_prevPageKey)?.inflate(8) : null;
-      final nextRect =
-          _itemPageCount > 1 ? _globalRectOf(_nextPageKey)?.inflate(8) : null;
+      final backRect = _globalRectOf(_backButtonKey)?.inflate(10);
+      final prevRect = _itemPageCount > 1
+          ? _globalRectOf(_prevPageKey)?.inflate(8)
+          : null;
+      final nextRect = _itemPageCount > 1
+          ? _globalRectOf(_nextPageKey)?.inflate(8)
+          : null;
       final listRect = _globalRectOf(_listKey);
 
+      bool nextBack = false;
       int? nextCat;
       int? nextItem;
       bool nextPrev = false;
       bool nextNext = false;
 
-      if (pillsRect != null &&
-          pillsRect.inflate(8).contains(pointer) &&
-          _categories.isNotEmpty) {
-        final relX = ((pointer.dx - pillsRect.left) / pillsRect.width)
-            .clamp(0.0, 0.9999);
-        nextCat = (relX * _categories.length).floor();
-      } else if (prevRect != null && prevRect.contains(pointer)) {
-        nextPrev = true;
-      } else if (nextRect != null && nextRect.contains(pointer)) {
-        nextNext = true;
-      } else if (listRect != null &&
-          listRect.contains(pointer) &&
-          _itemPageEnd > _itemPageStart) {
-        final visibleCount = _itemPageEnd - _itemPageStart;
-        final relY = ((pointer.dy - listRect.top) / listRect.height)
-            .clamp(0.0, 0.9999);
-        nextItem = _itemPageStart + (relY * visibleCount).floor();
+      if (backRect != null && backRect.contains(pointer)) {
+        nextBack = true;
+      } else {
+        for (var i = 0; i < _pillKeys.length; i++) {
+          final rect = _globalRectOf(_pillKeys[i])?.inflate(6);
+          if (rect != null && rect.contains(pointer)) {
+            nextCat = i;
+            break;
+          }
+        }
       }
 
-      if (_highlightedCategoryIndex != nextCat ||
+      if (!nextBack && nextCat == null) {
+        if (prevRect != null && prevRect.contains(pointer)) {
+          nextPrev = true;
+        } else if (nextRect != null && nextRect.contains(pointer)) {
+          nextNext = true;
+        } else if (listRect != null &&
+            listRect.contains(pointer) &&
+            _itemPageEnd > _itemPageStart) {
+          final visibleCount = _itemPageEnd - _itemPageStart;
+          final relY = ((pointer.dy - listRect.top) / listRect.height)
+              .clamp(0.0, 0.9999);
+          nextItem = _itemPageStart + (relY * visibleCount).floor();
+        }
+      }
+
+      if (_isBackHighlighted != nextBack ||
+          _highlightedCategoryIndex != nextCat ||
           _highlightedItemIndex != nextItem ||
           _isPrevPageHighlighted != nextPrev ||
           _isNextPageHighlighted != nextNext) {
         setState(() {
+          _isBackHighlighted = nextBack;
           _highlightedCategoryIndex = nextCat;
           _highlightedItemIndex = nextItem;
           _isPrevPageHighlighted = nextPrev;
@@ -551,6 +580,10 @@ class _ServiceSectionViewState extends State<ServiceSectionView> {
 
     switch (event.gesture) {
       case LeapGestureType.pinch:
+        if (_isBackHighlighted) {
+          widget.onReturnToHome();
+          break;
+        }
         final hoveredCat = _highlightedCategoryIndex;
         if (hoveredCat != null && hoveredCat != _selectedCategoryIndex) {
           _selectCategory(_categories[hoveredCat].title);
@@ -862,10 +895,13 @@ class _HoverableSectionItemCardState extends State<_HoverableSectionItemCard> {
 
 class _SectionBackButton extends StatefulWidget {
   final bool isPortrait;
+  final bool isHighlighted;
   final VoidCallback onPressed;
 
   const _SectionBackButton({
+    super.key,
     required this.isPortrait,
+    this.isHighlighted = false,
     required this.onPressed,
   });
 
@@ -878,6 +914,7 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
 
   @override
   Widget build(BuildContext context) {
+    final active = _isHovered || widget.isHighlighted;
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _isHovered = true),
@@ -885,10 +922,10 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         decoration: BoxDecoration(
-          color: _isHovered ? const Color(0xEE1D2E4F) : const Color(0xCC0D192E),
+          color: active ? const Color(0xEE1D2E4F) : const Color(0xCC0D192E),
           borderRadius: BorderRadius.circular(26),
           border: Border.all(
-            color: _isHovered
+            color: active
                 ? Colors.white.withValues(alpha: 0.85)
                 : Colors.white.withValues(alpha: 0.45),
             width: 1.8,
@@ -922,5 +959,3 @@ class _SectionBackButtonState extends State<_SectionBackButton> {
     );
   }
 }
-
-

@@ -487,33 +487,20 @@ class _ComedorOrderQrDialogState extends State<ComedorOrderQrDialog> {
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _SubtleSolidButton(
-                        label: _mobileConfirmed
-                            ? 'Nuevo pedido'
-                            : 'Seguir añadiendo',
-                        accentColor: widget.accentColor,
-                        isPortrait: isPortrait,
-                        onPressed: () {
-                          if (_mobileConfirmed) {
-                            widget.onOrderCompleted();
-                          }
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    ),
-                  ],
+            ), // Container
+                const SizedBox(height: 22),
+                _SubtleSolidButton(
+                  label: 'Seguir añadiendo',
+                  accentColor: widget.accentColor,
+                  isPortrait: isPortrait,
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
-    );
+            ), // Column
+          ), // SingleChildScrollView
+        ), // Padding
+      ), // ConstrainedBox
+    ); // Dialog
   }
 }
 
