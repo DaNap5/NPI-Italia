@@ -43,6 +43,7 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
   _DialogLeapTarget? _leapHoveredTarget;
   late final String _tuiValidationRef;
   StreamSubscription<LeapEvent>? _leapSub;
+  DateTime _lastFlipAt = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
@@ -85,9 +86,14 @@ class _ServiceItemQrDialogState extends State<ServiceItemQrDialog> {
 
   void _toggleTransportSchedule() {
     if (!mounted) return;
+    final now = DateTime.now();
+    if (now.difference(_lastFlipAt) < const Duration(milliseconds: 450)) {
+      return;
+    }
+    _lastFlipAt = now;
     setState(() => _showTransportSchedule = !_showTransportSchedule);
   }
-
+  
   Rect? _globalRectOf(GlobalKey key) {
     final box = key.currentContext?.findRenderObject() as RenderBox?;
     if (box == null || !box.hasSize || !box.attached) return null;

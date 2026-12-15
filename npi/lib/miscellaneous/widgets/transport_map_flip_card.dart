@@ -125,6 +125,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: _handleTap,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
