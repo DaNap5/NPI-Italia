@@ -49,6 +49,9 @@ class TransportMapFlipCard extends StatefulWidget {
   final Color accentColor;
   final List<BusStopPin> stops;
   final List<BusScheduleRow> schedules;
+  final bool? showSchedule;
+  final bool isHighlighted;
+  final VoidCallback? onToggle;
 
   const TransportMapFlipCard({
     super.key,
@@ -56,6 +59,9 @@ class TransportMapFlipCard extends StatefulWidget {
     required this.accentColor,
     required this.stops,
     required this.schedules,
+    this.showSchedule,
+    this.isHighlighted = false,
+    this.onToggle,
   });
 
   @override
@@ -66,7 +72,9 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _animation;
-  bool _showSchedule = false;
+  bool _internalShowSchedule = false;
+
+  bool get _isShowingSchedule => widget.showSchedule ?? _internalShowSchedule;
 
   @override
   void initState() {
@@ -74,6 +82,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
+      value: _isShowingSchedule ? 1.0 : 0.0,
     );
     _animation = CurvedAnimation(
       parent: _controller,
@@ -82,24 +91,41 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
   }
 
   @override
+  void didUpdateWidget(covariant TransportMapFlipCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.showSchedule != null &&
+        widget.showSchedule != oldWidget.showSchedule) {
+      _animateTo(widget.showSchedule!);
+    }
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
   }
 
-  void _toggleFlip() {
-    setState(() => _showSchedule = !_showSchedule);
-    if (_showSchedule) {
+  void _animateTo(bool showBack) {
+    if (showBack) {
       _controller.forward();
     } else {
       _controller.reverse();
     }
   }
 
+  void _handleTap() {
+    if (widget.onToggle != null) {
+      widget.onToggle!();
+      return;
+    }
+    setState(() => _internalShowSchedule = !_internalShowSchedule);
+    _animateTo(_internalShowSchedule);
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: _toggleFlip,
+      onTap: _handleTap,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: AspectRatio(
@@ -119,7 +145,7 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
                     ? Transform(
                         alignment: Alignment.center,
                         transform: Matrix4.identity()..rotateY(math.pi),
-                        child: _buildScheduleBack(),
+                        child: _buildScheduleBack(context),
                       )
                     : _buildMapFront(),
               );
@@ -131,19 +157,22 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
   }
 
   Widget _buildMapFront() {
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
       decoration: BoxDecoration(
         color: const Color(0xFF0E1A30),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: widget.accentColor.withValues(alpha: 0.75),
-          width: 1.5,
+          color: widget.isHighlighted
+              ? Colors.white
+              : widget.accentColor.withValues(alpha: 0.75),
+          width: widget.isHighlighted ? 2.6 : 1.5,
         ),
       ),
       clipBehavior: Clip.antiAlias,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final pinWidth = (constraints.maxWidth * 0.048).clamp(22.0, 38.0);
+          final pinWidth = (constraints.maxWidth * 0.052).clamp(24.0, 46.0);
           final pinHeight = pinWidth * 1.32;
 
           return Stack(
@@ -183,99 +212,115 @@ class _TransportMapFlipCardState extends State<TransportMapFlipCard>
     );
   }
 
-  Widget _buildScheduleBack() {
-    return Container(
-      padding: const EdgeInsets.all(18),
+  Widget _buildScheduleBack(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 140),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: const Color(0xFF111C33),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: widget.accentColor, width: 1.5),
+        border: Border.all(
+          color: widget.isHighlighted ? Colors.white : widget.accentColor,
+          width: widget.isHighlighted ? 2.6 : 1.5,
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isLargeCard = constraints.maxWidth >= 520;
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Horarios de transporte',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Horarios de transporte',
+                    style: textTheme.titleLarge?.copyWith(
+                      color: Colors.white,
+                      fontSize: isLargeCard ? 22 : 18,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  Icon(
+                    Icons.map_rounded,
+                    size: isLargeCard ? 26 : 20,
+                    color: widget.accentColor,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: widget.schedules.length,
+                  separatorBuilder: (_, _) => Divider(
+                    color: Colors.white.withValues(alpha: 0.12),
+                    height: isLargeCard ? 18 : 14,
+                  ),
+                  itemBuilder: (_, index) {
+                    final row = widget.schedules[index];
+                    return Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isLargeCard ? 12 : 9,
+                            vertical: isLargeCard ? 6 : 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: widget.accentColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            row.line,
+                            style: textTheme.labelLarge?.copyWith(
+                              color: const Color(0xFF08101E),
+                              fontSize: isLargeCard ? 15 : 12.5,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            row.destination,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodyLarge?.copyWith(
+                              color: Colors.white,
+                              fontSize: isLargeCard ? 18 : 15.5,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          row.frequency,
+                          style: textTheme.bodyLarge?.copyWith(
+                            color: const Color(0xFFFFE082),
+                            fontSize: isLargeCard ? 17.5 : 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
-              Icon(Icons.map_rounded, size: 20, color: widget.accentColor),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: ListView.separated(
-              itemCount: widget.schedules.length,
-              separatorBuilder: (_, _) => Divider(
-                color: Colors.white.withValues(alpha: 0.12),
-                height: 14,
+              const SizedBox(height: 8),
+              Text(
+                'Toca para volver al mapa',
+                textAlign: TextAlign.center,
+                style: textTheme.labelMedium?.copyWith(
+                  color: const Color(0xFF93C5FD),
+                  fontSize: isLargeCard ? 14 : 12,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-              itemBuilder: (_, index) {
-                final row = widget.schedules[index];
-                return Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: widget.accentColor,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        row.line,
-                        style: const TextStyle(
-                          color: Color(0xFF08101E),
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        row.destination,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      row.frequency,
-                      style: const TextStyle(
-                        color: Color(0xFFFFE082),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Toca para volver al mapa',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color(0xFF93C5FD),
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -333,9 +378,12 @@ class _PinPainter extends CustomPainter {
     final path = Path()
       ..moveTo(r, h)
       ..cubicTo(
-        w * 0.14, h * 0.66,
-        0, h * 0.48,
-        0, r,
+        w * 0.14,
+        h * 0.66,
+        0,
+        h * 0.48,
+        0,
+        r,
       )
       ..arcToPoint(
         Offset(w, r),
@@ -343,9 +391,12 @@ class _PinPainter extends CustomPainter {
         clockwise: true,
       )
       ..cubicTo(
-        w, h * 0.48,
-        w * 0.86, h * 0.66,
-        r, h,
+        w,
+        h * 0.48,
+        w * 0.86,
+        h * 0.66,
+        r,
+        h,
       )
       ..close();
 
@@ -368,4 +419,3 @@ class _PinPainter extends CustomPainter {
   bool shouldRepaint(covariant _PinPainter oldDelegate) =>
       oldDelegate.color != color;
 }
-

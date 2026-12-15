@@ -121,9 +121,19 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
 
   void _enterScreensaver() {
     if (!mounted || _isScreensaverVisible) return;
-    if (_isDialogOpen) {
-      Navigator.of(context).maybePop();
+
+    final pageRoute = ModalRoute.of(context);
+    final rootNav = Navigator.of(context, rootNavigator: true);
+    final localNav = Navigator.of(context);
+
+    bool isTargetRoute(Route<dynamic> route) =>
+        (pageRoute != null && identical(route, pageRoute)) || route.isFirst;
+
+    rootNav.popUntil(isTargetRoute);
+    if (localNav != rootNav) {
+      localNav.popUntil(isTargetRoute);
     }
+
     if (_pageController.hasClients && _currentPage != 0) {
       _pageController.jumpToPage(0);
     }
@@ -131,6 +141,7 @@ class _MiscellaneousPageState extends State<MiscellaneousPage> {
       _currentPage = 0;
       _highlightedServiceIndex = null;
       _isTutorialButtonHighlighted = false;
+      _isDialogOpen = false;
       _isScreensaverVisible = true;
       _skipAllTutorials = false;
       _hasSeenHomeTutorial = false;
